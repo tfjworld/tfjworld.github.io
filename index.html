@@ -118,7 +118,7 @@ body.mobile #touch{display:block;position:absolute;inset:0;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.82);border:2px solid #2b3a55;pointer-events:none}
 #acts{position:absolute;bottom:calc(12% + 4px);right:max(14px,env(safe-area-inset-right));width:230px;height:220px;pointer-events:none}
 #acts .tb{position:absolute;pointer-events:auto}
-#acts [data-k=atk]{inset-inline-end:0;bottom:0}#acts [data-k=jump]{inset-inline-end:84px;bottom:-4px}#acts [data-k=skill]{inset-inline-end:2px;bottom:82px}#acts [data-k=pray]{inset-inline-end:70px;bottom:74px}#acts .talk{inset-inline-end:0;bottom:152px}
+#acts [data-k=atk]{inset-inline-end:84px;bottom:-4px}#acts [data-k=jump]{inset-inline-end:0;bottom:0}#acts [data-k=skill]{inset-inline-end:2px;bottom:82px}#acts [data-k=pray]{inset-inline-end:70px;bottom:74px}#acts .talk{inset-inline-end:0;bottom:152px}
 .ov.on~#touch,#chat.on~#touch{display:none!important}
 .tb{width:58px;height:58px;border-radius:50%;border:2px solid #2b3a55;background:rgba(255,255,255,.88);font:14px 'Jua',sans-serif;color:#2b1d14;touch-action:none;padding:0;user-select:none;-webkit-user-select:none}
 .tb.big{width:76px;height:76px;font-size:16px;background:rgba(255,154,31,.95);color:#fff}
@@ -153,6 +153,8 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
 .acct[hidden]{display:none}.acct{display:flex;align-items:center;gap:8px;margin-right:10px;font-size:14px;color:#b9bcc2}.acct .btn.sm{min-height:30px;padding:2px 10px;font-size:13px}.tright{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .panel.login{max-width:420px}.panel.login .grp input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #d9c3a5;background:#fff;color:#65554b;font-size:17px}.panel.login .lgLinks{justify-content:space-between}.panel.login .lgLinks .btn{background:transparent;border-color:transparent;box-shadow:none;text-decoration:underline;font-size:14px}.lgMsg{min-height:1.3em;color:#b5543f;font-size:14px;margin:6px 0 0}.lgMsg.ok{color:#4f8a5f}
 .rkList{max-height:min(330px,48vh);overflow:auto}.li.rk{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px}.rkN{text-align:center;font-size:17px}.rkName small{display:block;font-size:12px;opacity:.65}.rkV{font-weight:700;color:#4f8a5f}.li.rk.me{background:#fff1c9;border-radius:10px;outline:2px solid #e3b85c}.rkGap{text-align:center;opacity:.5}
+.setSec{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6e4}.setSec b{display:block;margin-bottom:4px}.setRow input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #d9c3a5;background:#fff;color:#65554b;font-size:16px}
+#tSwap{display:none!important}
 </style>
 </head>
 <body>
@@ -184,7 +186,7 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
       <div class="mk">
         <canvas id="pv" width="150" height="180"></canvas>
         <div>
-          <div class="grp"><span data-t="nameLbl"></span><input type="text" id="nm" maxlength="10" data-tp="namePh"></div>
+          <div class="grp"><span data-t="nameLbl"></span><input type="text" id="nm" maxlength="12" autocomplete="off" data-tp="namePh"></div>
           <div class="grp"><span data-t="skinLbl"></span><div class="sws" id="swS"></div></div>
           <div class="grp"><span data-t="hairLbl"></span><div class="sws" id="swH"></div></div>
           <div class="grp"><span data-t="hairColorLbl"></span><div class="sws" id="swHC"></div></div>
@@ -192,12 +194,13 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
         </div>
       </div>
       <div class="row"><button class="btn" id="bCont" hidden data-t="continueSaved"></button><button class="btn main" id="bMake" data-t="start"></button><button class="btn main" id="bAdmin" hidden></button></div>
+      <p class="lgMsg" id="mkMsg" role="status"></p>
       <div class="row" id="admGate" hidden><input id="admCode" type="password" placeholder="관리자 코드 / Admin code" autocomplete="off" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #d9c3a5;background:#fffaf0;color:#65554b"><button class="btn" id="admGo">OK</button><span id="admMsg" style="font-size:13px;color:#b5543f"></span></div>
     </div></div>
     <section id="atlasScreen" hidden aria-label="World map"></section><div class="ov" id="ovDlg"><div class="panel" id="dlgP"></div></div>
     <div id="chat"><input type="text" id="chatIn" maxlength="80" data-tp="chatPh"><button class="btn main" id="chatGo" data-t="send"></button></div>
     <div id="touch" aria-hidden="false">
-      <div id="tmenu"><button type="button" id="tBag" data-t="pBag"></button><button type="button" id="tRank" data-t="pRank"></button><button type="button" id="tChat" data-t="pChat"></button><button type="button" id="tSwap" data-t="swapLR"></button></div>
+      <div id="tmenu"><button type="button" id="tBag" data-t="pBag"></button><button type="button" id="tRank" data-t="pRank"></button><button type="button" id="tSet" data-t="pSet"></button><button type="button" id="tChat" data-t="pChat"></button><button type="button" id="tSwap" data-t="swapLR"></button></div>
       <div id="joy" role="application" aria-label="joystick"><div id="knob"></div></div>
       <div id="acts"><button type="button" class="tb talk" id="tTalk" data-k="up" data-t="tTalk"></button><button type="button" class="tb" data-k="pray" data-t="pPray"></button><button type="button" class="tb" data-k="skill" data-t="pSkill"></button><button type="button" class="tb big" data-k="jump" data-t="pJump"></button><button type="button" class="tb big" data-k="atk" data-t="pSword"></button></div>
     </div>
@@ -215,10 +218,11 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
     <span><kbd>Enter</kbd> <i data-t="kChat"></i></span>
     <span><kbd>I</kbd> <i data-t="kBag"></i></span>
     <span><kbd>R</kbd> <i data-t="kRank"></i></span>
+    <span><kbd>S</kbd> <i data-t="kSet"></i></span>
   </div>
   <div class="pad">
     <div><button data-k="left" aria-label="left">◀</button><button data-k="up" aria-label="up">▲</button><button data-k="down" aria-label="down">▼</button><button data-k="right" aria-label="right">▶</button></div>
-    <div><button data-k="pray" data-t="pPray"></button><button data-k="skill" data-t="pSkill"></button><button data-k="atk" class="big" data-t="pSword"></button><button data-k="jump" class="big" data-t="pJump"></button><button id="padChat" data-t="pChat"></button><button id="padInv" data-t="pBag"></button><button id="padRank" data-t="pRank"></button></div>
+    <div><button data-k="pray" data-t="pPray"></button><button data-k="skill" data-t="pSkill"></button><button data-k="jump" class="big" data-t="pJump"></button><button data-k="atk" class="big" data-t="pSword"></button><button id="padChat" data-t="pChat"></button><button id="padInv" data-t="pBag"></button><button id="padRank" data-t="pRank"></button><button id="padSet" data-t="pSet"></button></div>
   </div>
   <p class="note" data-t="note"></p>
 </div>

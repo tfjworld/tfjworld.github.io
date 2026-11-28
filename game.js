@@ -235,6 +235,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Enter'&&mode==='play'){openChat();e.preventDefault();return}
   if(e.code==='KeyI'&&mode==='play'){flow(inventory);e.preventDefault();return}
   if(e.code==='KeyR'&&mode==='play'){flow(ranking);e.preventDefault();return}
+  if(e.code==='KeyS'&&mode==='play'){flow(settings);e.preventDefault();return}
   const k=km[e.code];if(k&&mode==='play'){if(!keys[k])keys[k+'P']=true;keys[k]=true;e.preventDefault()}
 });
 addEventListener('keyup',e=>{const k=km[e.code];if(k)keys[k]=false});
@@ -244,6 +245,7 @@ document.querySelectorAll('.pad button[data-k]').forEach(b=>{const k=b.dataset.k
 $('padChat').addEventListener('click',()=>{if(mode==='play')openChat()});
 $('padInv').addEventListener('click',()=>{if(mode==='play')flow(inventory)});
 $('padRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
+$('padSet').addEventListener('click',()=>{if(mode==='play')flow(settings)});
 function clearKeys(){for(const k in keys)keys[k]=false}
 // ================= 모바일 터치 조작 =================
 const IS_MOBILE=matchMedia('(pointer:coarse)').matches;
@@ -263,6 +265,7 @@ if(IS_MOBILE){document.body.classList.add('mobile');try{if(localStorage.getItem(
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('down')}))});
   $('tBag').addEventListener('click',()=>{if(mode==='play')flow(inventory)});
   $('tRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
+  $('tSet').addEventListener('click',()=>{if(mode==='play')flow(settings)});
   $('tChat').addEventListener('click',()=>{if(mode==='play')openChat()});
   $('tSwap').addEventListener('click',()=>{const on=document.body.classList.toggle('swap');try{localStorage.setItem('ssm-swap',on?'1':'0')}catch(e){}});
   let fsTried=false;$('c').parentElement.addEventListener('pointerdown',()=>{if(!IS_MOBILE||fsTried)return;fsTried=true;try{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},{capture:true});
@@ -341,16 +344,60 @@ function prepStart(sv){saved=sv;if(sv){look=sv.look||look;$('nm').value=sv.name|
 prepStart(saved);
 applyLang();
 try{document.fonts&&document.fonts.load('16px Jua','Aa가').then(()=>{})}catch(e){}
-$('bMake').addEventListener('click',()=>{
-  name=($('nm').value.trim()||t('defaultName')).slice(0,10);
+// ---------- 닉네임: 영문·숫자·밑줄 2~12자, 가입한 사람끼리 중복 금지 ----------
+const NICK_RE=/^[A-Za-z0-9_]{2,12}$/;
+function mkMsg(k,...a){const el=$('mkMsg');if(el)el.textContent=k?t(k,...a):''}
+// 반환: null(통과) 또는 오류 문구 키. 가입한 사람이면 서버에 이름을 찜해요.
+async function claimNick(n,old){
+  if(!NICK_RE.test(n))return 'nickRule';
+  if(window.NET&&NET.enabled&&NET.signedIn){try{const ok=await NET.claimName(n,old);if(!ok)return 'nickTaken'}catch(e){return 'authNetwork'}}
+  return null}
+let mkBusy=false;
+async function startNew(){
+  if(mkBusy)return;const n=$('nm').value.trim();mkBusy=true;mkMsg('authLoading');
+  const bad=await claimNick(n,saved&&saved.name);mkBusy=false;if(bad){mkMsg(bad,n);$('nm').focus();return}mkMsg('');
+  name=n;
   Object.assign(P,{lv:1,exp:0,next:30,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]});
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap('isle');save();dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial);
-});
-$('bCont').addEventListener('click',()=>{
-  name=($('nm').value.trim()||saved.name||t('defaultName')).slice(0,10);Object.assign(P,{cos:[],wear:[]},saved.P);if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
+}
+async function continueSaved(){
+  if(mkBusy)return;const n=$('nm').value.trim();mkBusy=true;mkMsg('authLoading');
+  const bad=await claimNick(n,saved.name);mkBusy=false;if(bad){mkMsg(NICK_RE.test(saved.name||'')||bad!=='nickRule'?bad:'nickNeedEn',n);$('nm').focus();return}mkMsg('');
+  name=n;Object.assign(P,{cos:[],wear:[]},saved.P);if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap(MAPS[P.map]?P.map:'town');
   if(P.rank<1){dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial)}else{mode='play';cv.focus()}save();
-});
+}
+$('bMake').addEventListener('click',startNew);
+$('bCont').addEventListener('click',continueSaved);
+$('nm').addEventListener('keydown',e=>e.stopPropagation());
+
+// ================= 설정 (S) =================
+async function settings(){
+  let msg='',ok=false;
+  for(;;){
+    const signed=window.NET&&NET.enabled&&NET.signedIn;
+    $('dlgP').innerHTML=`<h2>⚙ ${esc(t('settings'))}</h2>
+      <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))}</p>
+        <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}</button></div>
+        <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
+      <div class="setSec"><b>${esc(t('setLang'))}</b><div class="row">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div>
+      ${IS_MOBILE?`<div class="setSec"><b>${esc(t('setControls'))}</b><div class="row"><button class="btn sm" id="stSwap">${esc(t('swapLR'))}</button></div></div>`:''}
+      ${signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(NET.user.email||'')}</p><div class="row"><button class="btn sm" id="stOut">${esc(t('signOut'))}</button></div></div>`:''}
+      <div class="row"><button class="btn main" id="stX">${esc(t('close'))}</button></div>`;
+    $('stNick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('stNickGo').click()});
+    const r=await new Promise(res=>{$('stX').onclick=()=>res(null);$('stNickGo').onclick=()=>res('nick');
+      $('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res('re')});
+      const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
+      const so=$('stOut');if(so)so.onclick=()=>$('acctOut').click();$('stX').focus()});
+    if(!r)return;
+    if(r==='nick'){const n=$('stNick').value.trim();
+      if(n===name){msg='';continue}
+      $('stMsg').textContent=t('authLoading');const bad=await claimNick(n,name);
+      if(bad){msg=t(bad,n);ok=false}else{name=n;save();pushPresence(true);msg=t('nickSaved',n);ok=true}}
+    else{msg='';ok=false}
+  }
+}
+
 
 
 

@@ -3,6 +3,8 @@
 var CONTENT={};
 CONTENT.ko={
 ui:{
+ nickRule:"닉네임은 영문·숫자·밑줄(_)로 2~12자예요. (예: Paul, minji_07)",nickRuleShort:"영문·숫자·밑줄(_) 2~12자, 다른 사람과 겹치면 안 돼요.",nickTaken:"「{0}」은(는) 이미 쓰는 닉네임이에요. 숫자를 붙여 보세요 (예: {0}7).",nickNeedEn:"이제 닉네임은 영문·숫자로만 쓸 수 있어요. 이름 칸을 영어 닉네임으로 바꾼 뒤 이어하기를 눌러 주세요.",nickSaved:"닉네임을 {0}(으)로 바꿨어요!",settings:"설정",setNick:"닉네임",setNickBtn:"바꾸기",setLang:"언어",setControls:"조작",setAcct:"계정",kSet:"설정",pSet:"설정",
+
  rankTitle:"랭킹",rankTab_lv:"레벨",rankTab_cv:"전도 (순원)",rankTab_fu:"양육 완료",rankTab_st:"별",rankRefresh:"새로고침",rankEmpty:"아직 랭킹에 오른 사람이 없어요. 가입해서 첫 번째가 되어 보세요!",rankGuest:"로그인 없이 하는 중이라 내 기록은 랭킹에 오르지 않아요. 가입하면 랭킹에 올라가요.",rankCount:"참가자 {0}명",rankOffline:"랭킹은 온라인 버전(tfjworld.github.io)에서 가입하면 볼 수 있어요.",kRank:"랭킹",pRank:"랭킹",
 
  loginTitle:"TFJ World 로그인",loginSub:"이메일과 PIN 4자리로 가입하면 어느 기기에서든 이어서 할 수 있어요.",emailLbl:"이메일",pinLbl:"PIN (숫자 4자리)",signIn:"로그인",signUp:"가입하기",forgotPin:"PIN을 잊었어요",playGuest:"로그인 없이 하기 (이 기기에만 저장)",signOut:"로그아웃",newPinLbl:"새 PIN (숫자 4자리)",newPin2Lbl:"새 PIN 한 번 더",setPin:"PIN 바꾸기",importYes:"가져오기",importNo:"새로 시작",importAsk:"이 기기에 있던 캐릭터 「{0}」 (Lv.{1})를 내 계정으로 가져올까요?",resetFor:"{0} 계정의 새 PIN을 정해 주세요.",authLoading:"잠시만요…",authBadEmail:"이메일 주소를 확인해 주세요.",authPin4:"PIN은 숫자 4자리예요.",authTaken:"이미 가입된 이메일이에요. 로그인해 주세요.",authWrong:"이메일 또는 PIN이 맞지 않아요.",authTooMany:"시도가 너무 많았어요. 잠시 후 다시 해 주세요.",authNetwork:"인터넷 연결을 확인해 주세요.",authLinkOld:"재설정 링크가 만료됐어요. 다시 요청해 주세요.",authFail:"문제가 생겼어요. 다시 해 주세요.",resetSent:"{0}(으)로 PIN 재설정 메일을 보냈어요. 메일의 링크를 눌러 새 PIN을 정하세요. (스팸함도 확인해 주세요)",pinMismatch:"두 PIN이 달라요.",pinChanged:"PIN을 바꿨어요! 새 PIN으로 로그인해 주세요.",
@@ -24,7 +26,7 @@ ui:{
  gateIsle:"새생활 양육 6과를 마치면 배를 탈 수 있어요 ({0}/6)",gMyGrow:"해변에서 Lv.{0}까지 성장 → 양육 {1}과",gMyFu:"하은 순장과 양육 {0}과 「{1}」",gLeaveIsle:"선착장에서 배를 타고 새생활 마을로!",stMy:"새생활 양육 (내가 받은 양육)",myStart:"순모임 시작",
 
  title:"TFJ World",subtitle:"영접부터 순장, 세계 파송까지 — 제자의 여정. 영접하고, NLTC로 훈련받고, 친구에게 복음을 전하고, 순장(MD)이 되어 순원을 양육하며 세계로 파송되는 모험이에요.",
- makeTitle:"나의 캐릭터 만들기",nameLbl:"이름",namePh:"닉네임 (최대 10자)",skinLbl:"피부색",hairLbl:"머리 모양",hairColorLbl:"머리 색",outfitLbl:"기본 옷",continueSaved:"저장된 모험 이어하기",start:"시작하기",
+ makeTitle:"나의 캐릭터 만들기",nameLbl:"이름",namePh:"닉네임 (영문·숫자 2~12자)",skinLbl:"피부색",hairLbl:"머리 모양",hairColorLbl:"머리 색",outfitLbl:"기본 옷",continueSaved:"저장된 모험 이어하기",start:"시작하기",
  kMove:"이동",kUp:"대화·포털·밧줄",kJump:"점프",kSword:"말씀의 검",kSkill:"말씀 선포 (MP 10)",kPray:"기도 (MP 15)",kChat:"채팅",kBag:"가방 (순원·양육)",
  pPray:"기도",pSkill:"선포",pSword:"검",pJump:"점프",pChat:"채팅",pBag:"가방",
  note:"같은 사냥터에 있는 사람들은 몬스터를 함께 잡고, 때린 사람 모두 경험치를 받아요.",
@@ -258,6 +260,8 @@ breath:[
 
 CONTENT.en={
 ui:{
+ nickRule:"Nicknames use letters, numbers or _ and are 2–12 long (e.g. Paul, minji_07).",nickRuleShort:"Letters, numbers or _, 2–12 long, and not taken by someone else.",nickTaken:"“{0}” is already taken. Try adding a number (e.g. {0}7).",nickNeedEn:"Nicknames now use English letters and numbers only. Change the name to an English nickname, then press Continue.",nickSaved:"Nickname changed to {0}!",settings:"Settings",setNick:"Nickname",setNickBtn:"Change",setLang:"Language",setControls:"Controls",setAcct:"Account",kSet:"Settings",pSet:"Settings",
+
  rankTitle:"Ranking",rankTab_lv:"Level",rankTab_cv:"Shared (disciples)",rankTab_fu:"Followed up",rankTab_st:"Stars",rankRefresh:"Refresh",rankEmpty:"No one is on the ranking yet. Sign up and be the first!",rankGuest:"You're playing without signing in, so you're not on the ranking. Sign up to join it.",rankCount:"{0} players",rankOffline:"Sign up on the online version (tfjworld.github.io) to see the ranking.",kRank:"Ranking",pRank:"Ranking",
 
  loginTitle:"Sign in to TFJ World",loginSub:"Sign up with your email and a 4-digit PIN to continue on any device.",emailLbl:"Email",pinLbl:"PIN (4 digits)",signIn:"Sign in",signUp:"Sign up",forgotPin:"Forgot PIN",playGuest:"Play without signing in (saved on this device)",signOut:"Sign out",newPinLbl:"New PIN (4 digits)",newPin2Lbl:"New PIN again",setPin:"Change PIN",importYes:"Bring it",importNo:"Start fresh",importAsk:"Bring the character “{0}” (Lv.{1}) on this device into your account?",resetFor:"Choose a new PIN for {0}.",authLoading:"One moment…",authBadEmail:"Please check the email address.",authPin4:"The PIN is 4 digits.",authTaken:"This email is already registered. Please sign in.",authWrong:"Email or PIN is incorrect.",authTooMany:"Too many tries. Please wait a moment.",authNetwork:"Please check your internet connection.",authLinkOld:"This reset link has expired. Please request a new one.",authFail:"Something went wrong. Please try again.",resetSent:"We sent a PIN reset email to {0}. Open the link to set a new PIN (check spam too).",pinMismatch:"The two PINs don't match.",pinChanged:"PIN changed! Sign in with your new PIN.",
@@ -279,7 +283,7 @@ ui:{
  gateIsle:"Finish the 6 New Life lessons to take the boat ({0}/6)",gMyGrow:"Grow to Lv.{0} on the beach → lesson {1}",gMyFu:"Lesson {0} with Haeun: “{1}”",gLeaveIsle:"Take the boat at the dock to New Life Village!",stMy:"New Life follow-up (received)",myStart:"Start meeting",
 
  title:"TFJ World",subtitle:"From new life to sent out to the world — a disciple's journey. Receive Christ, train in NLTC, share the gospel with friends, become a Multiplying Disciple (MD), follow up your disciples, and be sent out to the world.",
- makeTitle:"Create your character",nameLbl:"Name",namePh:"Nickname (max 10)",skinLbl:"Skin tone",hairLbl:"Hair style",hairColorLbl:"Hair colour",outfitLbl:"Outfit",continueSaved:"Continue saved adventure",start:"Start",
+ makeTitle:"Create your character",nameLbl:"Name",namePh:"Nickname (letters & numbers, 2–12)",skinLbl:"Skin tone",hairLbl:"Hair style",hairColorLbl:"Hair colour",outfitLbl:"Outfit",continueSaved:"Continue saved adventure",start:"Start",
  kMove:"Move",kUp:"Talk · portal · rope",kJump:"Jump",kSword:"Sword of the Word",kSkill:"Proclaim (MP 10)",kPray:"Pray (MP 15)",kChat:"Chat",kBag:"Bag (disciples)",
  pPray:"Pray",pSkill:"Proclaim",pSword:"Sword",pJump:"Jump",pChat:"Chat",pBag:"Bag",
  note:"Players in the same hunting ground fight monsters together, and everyone who hits a monster gets EXP.",

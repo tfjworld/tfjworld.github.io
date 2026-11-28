@@ -54,6 +54,13 @@
     async flush(){this.flushRank();if(this._busy||!this._q||!this.signedIn)return;const data=this._q;this._q=null;this._busy=true;
       try{await db.ref('saves/'+user.uid).set({data,updated:firebase.database.ServerValue.TIMESTAMP,email:user.email||''})}catch(e){if(!this._q)this._q=data}
       finally{this._busy=false;if(this._q){clearTimeout(this._t);this._t=setTimeout(()=>this.flush(),3000)}}},
+    // ---------- 닉네임 찜하기 ----------
+    // names/{소문자 닉네임} = uid. 이미 다른 사람 것이면 false.
+    async claimName(nick,old){await init();if(!this.signedIn)return true;const k=nick.toLowerCase(),uid=user.uid;
+      const r=await db.ref('names/'+k).transaction(cur=>cur===null||cur===uid?uid:undefined);
+      if(!r.committed)return false;
+      if(old&&old.toLowerCase()!==k&&/^[A-Za-z0-9_]{2,12}$/.test(old)){try{const o=db.ref('names/'+old.toLowerCase());const s=await o.get();if(s.val()===uid)await o.remove()}catch(e){}}
+      return true},
     // ---------- 랭킹 ----------
     // ranks/{uid} 에 내 요약 기록을 올려요 (가입한 사람만). 바뀔 때만, 10초에 한 번까지.
     _rk:null,_rkLast:'',_rkT:null,
