@@ -3,9 +3,9 @@
 var CONTENT={};
 CONTENT.ko={
 ui:{
- styFree:"어서 와요! 새로운 모습으로 바꿔 볼까요? 첫 번째 꾸미기는 무료예요 ✨",styPaid:"또 왔네요! 꾸미기는 ★{0}이에요. (지금 ★{1}) 바꿔 볼까요?",styStart:"꾸미기 시작",styLater:"다음에 할게요",styPoor:"별이 조금 모자라요. ★{0}이 필요해요 (지금 ★{1}). 사냥터에서 별을 모아 오세요!",styCostNote:"피부·머리·옷을 고르고 완료를 누르면 ★{0}이 들어요. 바꾸지 않으면 무료예요.",styFreeNote:"첫 번째 꾸미기는 무료예요. 마음껏 골라 보세요!",styPaidDone:"새 모습 완성! ★{0}을 냈어요.",styFreeDone:"새 모습 완성! (첫 꾸미기 무료)",lookWhere:"외모는 새생활 마을이나 순장마을의 디자이너 Grace에게 가면 바꿀 수 있어요.",nickFreeNote:"첫 번째 변경은 무료예요.",nickCostNote:"변경할 때마다 ★{0}이 들어요 (지금 ★{1}).",nickPoor:"별이 모자라요. 닉네임 변경은 ★{0}이에요 (지금 ★{1}).",
+ styFree:"어서 와요! 새로운 모습으로 바꿔 볼까요? 첫 번째 꾸미기는 무료예요 ✨",styPaid:"또 왔네요! 꾸미기는 ★{0}이에요. (지금 ★{1}) 바꿔 볼까요?",styStart:"꾸미기 시작",styLater:"다음에 할게요",styPoor:"별이 조금 모자라요. ★{0}이 필요해요 (지금 ★{1}). 사냥터에서 별을 모아 오세요!",styCostNote:"피부·머리·옷을 고르고 완료를 누르면 ★{0}이 들어요. 바꾸지 않으면 무료예요.",styFreeNote:"첫 번째 꾸미기는 무료예요. 마음껏 골라 보세요!",styPaidDone:"새 모습 완성! ★{0}을 냈어요.",styFreeDone:"새 모습 완성! (첫 꾸미기 무료)",lookWhere:"외모는 새생활 마을이나 순장마을의 미용실(헤어·눈동자)과 의상실(옷)에서 바꿀 수 있어요.",nickFreeNote:"첫 번째 변경은 무료예요.",nickCostNote:"변경할 때마다 ★{0}이 들어요 (지금 ★{1}).",nickPoor:"별이 모자라요. 닉네임 변경은 ★{0}이에요 (지금 ★{1}).",
 
- admTitle:"관리자 도구",admDesc:"내 캐릭터 그대로 맵 이동(M)과 무적이 켜져요. 저장은 그대로 되고, 켜 둔 동안은 랭킹이 올라가지 않아요.",admOffBtn:"관리자 도구 끄기",admOn:"🛠 관리자 도구를 켰어요 (M: 맵 이동 · 무적)",admOff:"관리자 도구를 껐어요",
+ admTitle:"관리자 도구",admDesc:"내 캐릭터 그대로 맵 이동(N)과 무적이 켜져요. 저장은 그대로 되고, 켜 둔 동안은 랭킹이 올라가지 않아요.",admOffBtn:"관리자 도구 끄기",admOn:"🛠 관리자 도구를 켰어요 (M: 맵 이동 · 무적)",admOff:"관리자 도구를 껐어요",
 
  setChar:"캐릭터",setLook:"외모 바꾸기",setRestart:"처음부터 다시하기",restartAsk:"정말 처음부터 할까요? 레벨, 순원, 의상, 훈련 기록이 모두 사라지고 새생활 섬에서 다시 시작해요. 닉네임은 그대로예요.",restartYes:"처음부터 시작",cancel:"취소",lookDone:"완료",guestNow:"지금은 로그인 없이 하는 중이에요 (이 기기에만 저장).",guestSignIn:"가입·로그인하기",
 
@@ -19,7 +19,7 @@ ui:{
 
  setScreen:"화면",fsBtn:"전체 화면",fsHint:"아이폰은 Safari에서 공유 → 홈 화면에 추가로 설치하면 주소창 없이 전체 화면으로 열려요.",fsNo:"이 브라우저는 전체 화면 버튼을 지원하지 않아요. 홈 화면에 추가해서 열어 보세요.",
 
- rotSub:"대화, 교육, 채팅, 가방은 세로로도 할 수 있어요.",rkOnline:"접속 중",rkOnlineN:"접속 {0}명",rkTp:"그 사람 곁으로 이동",rkDm:"귓속말",dmTo:"{0}에게:",dmSend:"보내기",dmSent:"{0}에게 쪽지를 보냈어요.",dmGot:"💌 {0}님의 쪽지가 왔어요",dmHint:"이름을 누르면 정보·이동·쪽지 · 답장은 채팅에 /r 메시지",dmHowTo:"쪽지: /w 닉네임 메시지",dmNoReply:"아직 받은 쪽지가 없어요.",dmNoTarget:"그 닉네임을 찾을 수 없어요.",dmNeedSign:"쪽지는 가입한 사람만 보낼 수 있어요.",tpGo:"{0}님 곁으로 순간이동!",tpLocked:"아직 갈 수 없는 곳이에요 ({0}). 더 성장한 뒤에 가 보세요.",
+ rotSub:"대화, 교육, 채팅, 가방은 세로로도 할 수 있어요.",rkOnline:"접속 중",rkOnlineN:"접속 {0}명",rkTp:"이동하기 ★100",rkDm:"귓속말",dmTo:"{0}에게:",dmSend:"보내기",dmSent:"{0}에게 쪽지를 보냈어요.",dmGot:"💌 {0}님의 쪽지가 왔어요",dmHint:"이름을 누르면 정보·이동·쪽지 · 답장은 채팅에 /r 메시지",dmHowTo:"쪽지: /w 닉네임 메시지",dmNoReply:"아직 받은 쪽지가 없어요.",dmNoTarget:"그 닉네임을 찾을 수 없어요.",dmNeedSign:"쪽지는 가입한 사람만 보낼 수 있어요.",tpGo:"{0}님 곁으로 순간이동! (★{1})",tpSameMap:"이미 같은 맵에 있어요.",tpPoor:"순간이동은 ★{0}이 필요해요. (지금 ★{1})",tpLocked:"아직 갈 수 없는 곳이에요 ({0}). 더 성장한 뒤에 가 보세요.",
 
  nickRule:"닉네임은 영문·숫자·밑줄(_)로 2~12자예요. (예: Paul, minji_07)",nickRuleShort:"영문·숫자·밑줄(_) 2~12자, 다른 사람과 겹치면 안 돼요.",nickTaken:"「{0}」은(는) 이미 쓰는 닉네임이에요. 숫자를 붙여 보세요 (예: {0}7).",nickNeedEn:"이제 닉네임은 영문·숫자로만 쓸 수 있어요. 이름 칸을 영어 닉네임으로 바꾼 뒤 이어하기를 눌러 주세요.",nickSaved:"닉네임을 {0}(으)로 바꿨어요!",settings:"설정",setNick:"닉네임",setNickBtn:"바꾸기",setLang:"언어",setControls:"조작",setAcct:"계정",kSet:"설정",pSet:"설정",
 
@@ -33,25 +33,25 @@ ui:{
 
  tripBoat:"⛵ {0}행 배 출발!",tripTrain:"🚂 {0}행 기차 출발!",tripPlane:"✈️ 파송! {0}행 비행기",tripSkip:"Space · 탭으로 건너뛰기",stationSign:"🚉 역",
 
- practiceTitle:"NLTC 실습: 전도 3명",practiceTalk:"강의를 모두 들었네요! 이제 실습이에요. 친구 3명에게 복음을 전하고 오면 수료할 수 있어요. 결단 여부와 상관없이, 전한 것 자체가 실습이에요.",practiceBody:"NLTC 강의 10과를 모두 들었어요! 수료하려면 실습이 남았어요. 친구 3명에게 사영리·THE FOUR나 성령충만을 전해 보세요. 친구가 결단하지 않아도 전했다면 실습으로 인정돼요.",practiceN:"NLTC 실습: 전도 {0}/{1}명",practiceDone:"NLTC 실습 3명 완료! NLTC 강사에게 가서 수료하세요.",practiceDoneMsg:"NLTC 실습 완료! 강사에게 가서 수료해요",practiceShort:"실습",gPractice:"NLTC 실습: 친구에게 복음 전하기 ({0}/{1}명)",gNltcGrad:"NLTC 강사에게 가서 수료하기",sflDeclBody:"{0}님은 오늘은 기도하지 않았지만, 당신은 성령충만의 삶을 나눴어요. 결과는 하나님께 맡겨요.",
+ practiceTitle:"LTC 실습: 전도 3명",practiceTalk:"강의를 모두 들었네요! 이제 실습이에요. 친구 3명에게 복음을 전하고 오면 수료할 수 있어요. 결단 여부와 상관없이, 전한 것 자체가 실습이에요.",practiceBody:"LTC 강의 10과를 모두 들었어요! 수료하려면 실습이 남았어요. 친구 3명에게 4영리·THE FOUR나 성령충만을 전해 보세요. 친구가 결단하지 않아도 전했다면 실습으로 인정돼요.",practiceN:"LTC 실습: 전도 {0}/{1}명",practiceDone:"LTC 실습 3명 완료! LTC 강사에게 가서 수료하세요.",practiceDoneMsg:"LTC 실습 완료! 강사에게 가서 수료해요",practiceShort:"실습",gPractice:"LTC 실습: 친구에게 복음 전하기 ({0}/{1}명)",gNltcGrad:"LTC 강사에게 가서 수료하기",sflDeclBody:"{0}님은 오늘은 기도하지 않았지만, 당신은 성령충만의 삶을 나눴어요. 결과는 하나님께 맡겨요.",
 
  lessonDoneTitle:"🎉 {0} {1}과 수강 완료!",lessonDoneBody:"「{0}」을 잘 마쳤어요. 수고했어요!",lessonNextL:"다음 과",lessonNextNow:"지금 바로 이어서 들을 수 있어요.",lessonNextLv:"Lv.{0}이 되면 들을 수 있어요. 사냥터에서 조금 더 성장해 보세요.",
 
  myTitle:"새생활 양육",myWho:"새생활 양육 {0}과 · {1}",myOpenQ:"하은 순장이 반갑게 맞아 줘요. 뭐라고 대답할까요?",myLearn:"오늘 함께 나눌 것",myAsk:"내가 물어본 것",myLeader:"나중에 내가 순장이 되면",myHw:"이번 주 과제: {0}",myPray:"하은 순장이 나를 위해 기도해 줬어요.",
  myOneDone:"양육 「{0}」 완료!",myNextLv:"다음 순모임 「{0}」은 Lv.{1}이 되면 만나요. 해변에서 조금 더 자라고 와요.",myNextNow:"다음 순모임 「{0}」도 바로 할 수 있어요.",myDoneTitle:"새생활 양육 수료!",
- myDoneBody:"6과를 모두 마쳤어요. 순장에게 받은 사랑을 이제 다른 사람에게 흘려보낼 차례예요. 섬 왼쪽 선착장에서 배를 타고 새생활 마을로 가서 NLTC 훈련을 시작해요.",
+ myDoneBody:"6과를 모두 마쳤어요. 순장에게 받은 사랑을 이제 다른 사람에게 흘려보낼 차례예요. 섬 왼쪽 선착장에서 배를 타고 새생활 마을로 가서 LTC 훈련을 시작해요.",
  myNeedLv:"다음 순모임은 Lv.{0}부터예요. 해변에서 조금 더 자라고 와요!",myAllDone:"양육 수료 축하해! 어디서든 너를 위해 기도할게. 이제 네가 누군가의 순장이 될 차례야.",myHi:"안녕! 나는 너의 순장 하은이야. 지금 함께 순모임 할까?",
  gateIsle:"새생활 양육 6과를 마치면 배를 탈 수 있어요 ({0}/6)",gMyGrow:"해변에서 Lv.{0}까지 성장 → 양육 {1}과",gMyFu:"하은 순장과 양육 {0}과 「{1}」",gLeaveIsle:"선착장에서 배를 타고 새생활 마을로!",stMy:"새생활 양육 (내가 받은 양육)",myStart:"순모임 시작",
 
- title:"TFJ World",subtitle:"영접부터 순장, 세계 파송까지 — 제자의 여정. 영접하고, NLTC로 훈련받고, 친구에게 복음을 전하고, 순장(MD)이 되어 순원을 양육하며 세계로 파송되는 모험이에요.",
- makeTitle:"나의 캐릭터 만들기",nameLbl:"이름",namePh:"닉네임 (영문·숫자 2~12자)",skinLbl:"피부색",hairLbl:"머리 모양",hairColorLbl:"머리 색",outfitLbl:"기본 옷",continueSaved:"저장된 모험 이어하기",start:"시작하기",
+ title:"TFJ World",subtitle:"영접부터 순장, 세계 파송까지 — 제자의 여정. 영접하고, LTC로 훈련받고, 친구에게 복음을 전하고, 순장(MD)이 되어 순원을 양육하며 세계로 파송되는 모험이에요.",
+ makeTitle:"나의 캐릭터 만들기",nameLbl:"이름",namePh:"닉네임 (영문·숫자 2~12자)",skinLbl:"피부색",hairLbl:"머리 모양",eyeLbl:"눈동자 색",hairColorLbl:"머리 색",outfitLbl:"기본 옷",continueSaved:"저장된 모험 이어하기",start:"시작하기",
  kMove:"이동",kUp:"대화·포털·밧줄",kJump:"점프",kSword:"말씀의 검",kSkill:"말씀 선포 (MP 10)",kPray:"기도 (MP 15)",kChat:"채팅",kBag:"가방 (순원·양육)",
  pPray:"기도",pSkill:"선포",pSword:"검",pJump:"점프",pChat:"채팅",pBag:"가방",
  note:"같은 사냥터에 있는 사람들은 몬스터를 함께 잡고, 때린 사람 모두 경험치를 받아요.",
  chatPh:"메시지 입력 후 Enter (최대 80자)",send:"보내기",chatLog:"채팅 기록",logEmpty:"아직 대화가 없어요. Enter로 채팅해요.",
  color:"색",defaultName:"새친구",stop:"그만하기",next:"다음",tryAgain:"다시 생각해 봐요.",skip:"건너뛰기",close:"닫기",ok:"좋아요",continue:"계속",amen:"아멘",later:"다음에",ask:"물어본다",thanks:"감사해요",
  lawN:"제{0}원리",tutTitle:"새로운 시작",tutBody1:"{0}님, 환영해요! 모험을 떠나기 전에 꼭 전하고 싶은 좋은 소식이 있어요.",tutBody2:"네 가지 영적 원리를 함께 살펴볼게요.",
- decideTitle:"지금 결단할 수 있어요",desireQ:"이 기도가 당신 마음의 소원인가요?",acceptNow:"네, 지금 예수님을 영접할게요",thinkMore:"조금 더 생각해볼게요",
+ decideTitle:"지금 결단할 수 있어요",desireQ:"이 기도가 당신의 마음에 드십니까?",acceptNow:"네, 지금 예수님을 영접할게요",thinkMore:"조금 더 생각해볼게요",
  newLifeStart:"새생활이 시작됐어요!",afterTitle:"영접하면 일어나는 일",afterNext:"다음 목표: 하은 순장과 새생활 양육(순모임)을 시작해요. 내가 먼저 양육을 받아 봐야 나중에 순원을 양육할 수 있어요.",startAdv:"모험 시작",askGuideLater:"언제든 하은 순장에게 다시 물어보세요",
  evWho:"{0} · 복음 전하기",me:"나",readTogether:"함께 읽어요.",answerQ:"“{0}” — 어떻게 답할까요?",keepReading:"좋아요, 계속 읽어요.",readPrayer:"영접 기도문을 함께 읽어요.",
  successTitle:"성공적인 전도였어요",successBody:"{0}님은 오늘 결단하지 않았지만, 당신은 성령의 능력으로 그리스도를 전했어요. 결과는 하나님께 맡겨요.",prayList:"기도 명단에 {0}님을 적었어요. 시간이 지나 다시 찾아가 보세요.",prayWait:"기도하며 기다리기",
@@ -64,41 +64,41 @@ ui:{
  fuOneDone:"「{0}」 순모임을 마쳤어요",fuNext:"다음 시간: 「{0}」 · 며칠(45초) 뒤에 다시 만나요.",nextMeet:"다음 만남 약속",
  courseDone:"{0} 과정을 모두 마쳤어요!",courseList:"과정 안내",passed:"수료",thisTime:"이번 시간",needLv:"Lv.{0} 필요",startClass:"수업 시작",growTo:"사냥터에서 Lv.{0}까지 성장해 오세요",
  lessonN:"{0} {1}과",checkQ:"확인 문제",lessonCheck:"{0} {1}과 · 확인",reCard:"카드 내용을 다시 떠올려 봐요.",
- nltcNeedRank:"NLTC는 새생활을 시작한 사람을 위한 훈련이에요. 먼저 전도자 선배를 만나 보세요.",nltcDoneMsg:"NLTC 수료! 계속 복음을 전해요",nltcDoneTitle:"NLTC 수료를 축하해요!",
- nltcDoneBody1:"강의와 전도 실습까지 모두 마쳤어요. 앞으로도 친구들에게 사영리·THE FOUR와 성령충만을 계속 전해요.",nltcDoneBody2:"다음 길: Lv.5가 되면 순장마을에서 MDT · MD 서약 · 인터뷰를 거쳐 예비순장(PMD)이 되고, 순원이 1명 이상이면 순장(MD)이 돼요.",goShare:"전하러 가기",
+ nltcNeedRank:"LTC는 새생활을 시작한 사람을 위한 훈련이에요. 먼저 전도자 선배를 만나 보세요.",nltcDoneMsg:"LTC 수료! 계속 복음을 전해요",nltcDoneTitle:"LTC 수료를 축하해요!",
+ nltcDoneBody1:"강의와 전도 실습까지 모두 마쳤어요. 앞으로도 친구들에게 4영리·THE FOUR와 성령충만을 계속 전해요.",nltcDoneBody2:"다음 길: Lv.5가 되면 순장마을에서 MDT · MD 서약 · 인터뷰를 거쳐 예비순장(PMD)이 되고, 순원이 1명 이상이면 순장(MD)이 돼요.",goShare:"전하러 가기",
  mdtDoneMsg:"MDT 수료!",mdtDoneTitle:"MDT 수료!",mdtDoneBody:"대표간사님께 가서 MD 서약과 인터뷰를 진행하세요.",
  staffMD:"순장님, 세계선교 포털이 열려 있어요. 열방으로 나아가 제자를 삼으세요!",staffPMD:"예비순장님, 순원이 1명 생기면 순장(MD)으로 세워져요. 친구들에게 복음을 전해 보세요!",
- reqNLTC:"NLTC 수료",reqMDT:"MDT 수료",reqPledge:"MD 서약",pmdPath:"예비순장(PMD)이 되는 길",done:"완료",notYet:"아직",interview:"인터뷰",lastStep:"마지막 단계",pmdNote:"예비순장이 된 뒤 순원이 1명 이상이면 순장(MD)이 돼요.",
+ ltcName:"LTC",reqNLTC:"LTC 수료",reqMDT:"MDT 수료",reqPledge:"MD 서약",pmdPath:"예비순장(PMD)이 되는 길",done:"완료",notYet:"아직",interview:"인터뷰",lastStep:"마지막 단계",pmdNote:"예비순장이 된 뒤 순원이 1명 이상이면 순장(MD)이 돼요.",
  staffNotReady:"아직 준비할 것이 남았어요. MD 훈련관에게 MDT를 먼저 받으세요.",pledgeTitle:"MD 서약",pledgeSub:"The Way of a Multiplying Disciple — Pray. Care. Share. Make Disciples.",signature:"서명",iPledge:"서약합니다",checkAll:"모든 항목을 마음으로 읽고 체크해 주세요.",
  pledgeThanks:"귀한 서약이에요. 이제 인터뷰를 할게요.",startInterview:"인터뷰 시작",interviewN:"MD 인터뷰 {0}/4",pmdMsg:"예비순장(PMD)이 되었어요!",pmdTitle:"예비순장(PMD)이 되었어요!",
  pmdBodyHas:"인터뷰를 통과했어요. 이미 순원이 있으니 곧바로 순장으로 세워져요!",pmdBodyNone:"인터뷰를 통과했어요. 이제 순원이 1명 생기면 순장(MD)으로 세워져요.",
  mdMsg:"순장(MD)으로 세워졌어요!",mdTitle:"순장(MD)으로 세워졌어요!",mdBody:"{0}님, 축하해요! 이제 순원들과 순모임을 시작할 수 있고, 순장마을의 세계선교 포털이 열렸어요.",mdBagTip:"가방(I)에서 순원 양육 현황을 볼 수 있어요",
- guideHi:"오늘도 말씀의 검을 들고 힘내요! 무엇을 도와줄까요?",guideSeeker:"아직 결단을 고민 중이군요. 괜찮아요, 사영리를 다시 함께 볼까요?",reviewLaws:"사영리 다시 보기",reviewFour:"THE FOUR 다시 보기",reviewSfl:"성령충만 책자 복습하기",whatNow:"지금 무엇을 하면 되나요?",
+ guideHi:"오늘도 말씀의 검을 들고 힘내요! 무엇을 도와줄까요?",guideSeeker:"아직 결단을 고민 중이군요. 괜찮아요, 4영리를 다시 함께 볼까요?",reviewLaws:"4영리 다시 보기",reviewFour:"THE FOUR 다시 보기",reviewSfl:"성령충만 책자 복습하기",whatNow:"지금 무엇을 하면 되나요?",
  fourSteps:"충만을 받는 네 단계",breathSummary:"영혼의 호흡: 죄를 고백하며 내쉬고(동의·감사·회개), 믿음으로 성령의 충만을 들이쉬어요.",
  worldTitle:"세계선교 포털",worldPick:"파송받을 대륙을 고르세요.",soon:"준비 중",backTo:"{0}(으)로 돌아가기",pickCampus:"나라와 캠퍼스를 고르세요",toWorld:"세계지도로",campusSoon:"이 캠퍼스는 아직 준비 중이에요.",countrySoon:"이 나라는 아직 준비 중이에요.",sent:"파송! {0}",
  downTitle:"쓰러졌어요…",downBody:"다시 일어나는 방법을 골라요.",reviveStudy:"성령충만 책자 복습하고 이 자리에서 일어나기 (HP 가득)",reviveTown:"{0}(으)로 돌아가기 (EXP -10%)",breathReview:"영혼의 호흡 복습",rememberSfl:"성령충만 책자를 떠올려 봐요.",revived:"다시 일어났어요!",
  tabConv:"순원 · 양육",tabMe:"나의 정보",tabTrain:"훈련",fuComplete:"양육 완료",fuAfterMDShort:"순장이 되면 시작",fuNextIn:"다음 「{0}」 {1}초 뒤",fuCanMeet:"「{0}」 순모임 가능",kindSeek:"영접",kindSfl:"성령충만 회복",fuProg:"양육 {0}/6",
- noConv:"아직 순원이 없어요. NLTC를 수료한 뒤 친구에게 복음을 전해 보세요.",prayListTitle:"기도 명단",visitAgain:"다시 찾아가 보기",nameL:"이름",rankL:"신분",levelL:"레벨",atkDef:"공격 · 방어",starsL:"별조각",
+ noConv:"아직 순원이 없어요. LTC를 수료한 뒤 친구에게 복음을 전해 보세요.",prayListTitle:"기도 명단",visitAgain:"다시 찾아가 보기",nameL:"이름",rankL:"신분",levelL:"레벨",atkDef:"공격 · 방어",starsL:"별조각",
  armorTitle:"전신갑주 (엡 6장)",equipped:"장착",bossDrop:"보스 「교만」",fruitTitle:"성령의 열매 (갈 5:22-23) {0}/9",stAccept:"영접",passedI:"통과",stPMD:"인터뷰 · 예비순장(PMD)",stMD:"순원 1명 이상 · 순장(MD)",appointed:"세워짐",convN:"순원 {0}명",stFuDone:"순모임 완료 순원",peopleN:"{0}명",bag:"가방",
  convDoneLine:"저도 친구에게 복음을 전해 보려고 기도하고 있어요!",convWaitLine:"요즘 요한복음을 조금씩 읽고 있어요!",fuSoonLine:"다음 순모임 「{0}」은 {1}초 뒤에 만나요!",hello:"안녕하세요!",
- needAccept:"먼저 내가 복음을 받아들여야 전할 수 있어요. 하은 순장을 찾아가 보세요.",needNLTC:"NLTC 강의를 모두 들으면 실습으로 이 친구에게 복음을 전할 수 있어요. NLTC 강사를 찾아가 보세요.",
+ needAccept:"먼저 내가 복음을 받아들여야 전할 수 있어요. 하은 순장을 찾아가 보세요.",needNLTC:"LTC 강의를 모두 들으면 실습으로 이 친구에게 복음을 전할 수 있어요. LTC 강사를 찾아가 보세요.",
  declWaitLine:"책자는 잘 읽고 있어요. 조금만 더 생각해 볼게요.",declWait:"기도하며 기다려요. ({0}초 뒤 다시)",willPray:"기도할게요",
- gateSunjang:"순장마을 입장: NLTC 수료 {0} · Lv.5 {1}",gateWorld:"세계선교 포털은 순장(MD)이 되면 열려요",
- gAccept:"하은 순장과 대화해 사영리를 보고 결단해요.",gGrowNLTC:"들판에서 Lv.{0}까지 성장 → NLTC {1}과",gNLTC:"NLTC 강사에게 {0}과 수강 ({1}/{2})",gShareGrow:"친구에게 복음을 전하고, 들판에서 Lv.5까지 성장해요.",
+ gateSunjang:"순장마을 입장: LTC 수료 {0} · Lv.5 {1}",gateWorld:"세계선교 포털은 순장(MD)이 되면 열려요",
+ gAccept:"하은 순장과 대화해 4영리를 보고 결단해요.",gGrowNLTC:"들판에서 Lv.{0}까지 성장 → LTC {1}과",gNLTC:"LTC 강사에게 {0}과 수강 ({1}/{2})",gShareGrow:"친구에게 복음을 전하고, 들판에서 Lv.5까지 성장해요.",
  gGoSunjang:"순장마을로 가서 MDT를 받아요.",gMDT:"MD 훈련관에게 MDT 수강 ({0}/{1})",gStaff:"대표간사에게 MD 서약과 인터뷰",gGetConv:"친구에게 복음을 전해 순원 1명을 얻으면 순장(MD)!",gFu:"순원 {0}와 순모임 「{1}」",gWorld:"세계선교 포털에서 캠퍼스로 파송받아요!",
  qHelper:"퀘스트 알리미",tabWear:"옷장",gotCos:"새 의상 획득: {0}!",wearOn:"입기",wearOff:"벗기",cosLocked:"잠김 · {0}",swapLR:"⇄ 좌우 바꾸기",tTalk:"↑ 대화·이동",rotate:"이동·사냥은 가로 화면에서 해요",town:"평화 지역",field:"사냥터",bossDown:"교만을 이겨냈어요!",got:"{0} 획득!",noMP:"MP 부족",peaceful:"평화로운 마을이에요",bossAppear:"보스 「교만」이 나타났어요!",gotFruit:"열매 「{0}」",allFruits:"성령의 열매를 모두 모았어요!",
- worldPortal:"세계선교 포털",huntPrefix:"사냥터 · ",upMove:"↑ 이동",upTalk:"↑ 대화",proclaim:"말씀 선포!",hudLine:"순원 {0}명 (양육 완료 {1}) · NLTC {2}/{3} · MDT {4}/{5} · 열매 {6}/9",withN:"함께 {0}명",solo:"혼자 모험",goalL:"목표: ",joined:"{0}님이 들어왔어요",left:"{0}님이 나갔어요",
+ worldPortal:"세계선교 포털",huntPrefix:"사냥터 · ",upMove:"↑ 이동",upTalk:"↑ 대화",proclaim:"말씀 선포!",hudLine:"순원 {0}명 (양육 완료 {1}) · LTC {2}/{3} · MDT {4}/{5} · 열매 {6}/9",withN:"함께 {0}명",solo:"혼자 모험",goalL:"목표: ",joined:"{0}님이 들어왔어요",left:"{0}님이 나갔어요",
  threeKinds:"세 종류의 사람",twoCircles:"두 개의 원",natural:"육에 속한 사람",spiritual:"성령의 사람",carnal:"육적인 그리스도인",self:"자아",christ:"그리스도",selfLife:"자아 중심의 삶",christLife:"그리스도 중심의 삶"
 },
-hairs:["짧은머리","단발","포니테일","곱슬"],otypes:["티셔츠","후드티"],
-ranks:["구도자","새신자","NLTC 수료","예비순장(PMD)","순장(MD)"],
+hairs:["짧은머리","단발","포니테일","곱슬","긴 생머리","긴 가르마","번 헤어","양갈래","옆가르마","스파이크","짧은 컬","땋은 양갈래","크루컷","투블럭","가르마컷","리젠트","짧은 아프로 컬","아프로","드레드락","긴 박스 브레이드"],otypes:["티셔츠","후드티"],
+ranks:["새친구","순원","순원 · LTC 수료","예비순장(PMD)","순장(MD)"],
 maps:{isle:"새생활 섬",isle_f:"섬 해변",town:"새생활 마을",field:"새생활 들판",sunjang:"순장마을",field2:"광야 훈련장",uct:"케이프타운 · UCT",uct_f:"테이블마운틴",icn:"대한민국 · 인천",icn_f:"인천대교"},
-npc:{stylist:"디자이너 Grace",mentor:"하은 순장",guide:"전도자 선배",nltc:"NLTC 강사",n1:"새내기 민지",n2:"교환학생 다니엘",n3:"동아리 회장 사라",c1:"교회 선배 현우",mdt:"MD 훈련관",staff:"대표간사",s1:"신입 클로이",u1:"Thabo",u2:"Lerato",u3:"Megan",i1:"대학생 은채",i2:"직장인 홍열",i3:"청년부 회장 주현"},
+npc:{stylist:"디자이너 Grace",mentor:"하은 순장",guide:"전도자 선배",nltc:"LTC 강사",n1:"새내기 민지",n2:"교환학생 다니엘",n3:"동아리 회장 사라",c1:"교회 선배 현우",mdt:"MD 훈련관",staff:"대표간사",s1:"신입 클로이",u1:"Thabo",u2:"Lerato",u3:"Megan",i1:"대학생 은채",i2:"직장인 홍열",i3:"청년부 회장 주현"},
 world:{af:"아프리카",as:"아시아",eu:"유럽",na:"북아메리카",sa:"남아메리카",oc:"오세아니아",za:"남아프리카공화국",ke:"케냐",kr:"대한민국",jp:"일본",uct:"케이프타운 · UCT",su:"스텔렌보스 · SU",ufs:"블룸폰테인 · UFS",up:"프레토리아 · UP",wits:"요하네스버그 · Wits",icn:"인천",sel:"서울",dgu:"대구"},
 mobs:{lie:"거짓",hate:"미움",envy:"시기",anger:"분노",hypo:"위선",tempt:"유혹",pride:"교만"},
 fruits:["사랑","희락","화평","오래 참음","자비","양선","충성","온유","절제"],
-cos:{band:"새생활 팔찌",vest:"NLTC 조끼",scarf:"예비순장 스카프",cape:"순장 망토",badge:"양육 배지",pack:"선교사 배낭"},
-cosHint:{band:"새생활 양육 6과 수료",vest:"NLTC 수료",scarf:"MD 인터뷰 통과",cape:"순장(MD) 되기",badge:"순모임 6과 완료",pack:"세계선교 파송"},
+cos:{band:"새생활 팔찌",vest:"LTC 조끼",scarf:"예비순장 스카프",cape:"순장 망토",badge:"양육 배지",pack:"선교사 배낭"},
+cosHint:{band:"새생활 양육 6과 수료",vest:"LTC 수료",scarf:"MD 인터뷰 통과",cape:"순장(MD) 되기",badge:"순모임 6과 완료",pack:"세계선교 파송"},
 armor:{belt:"진리의 허리띠",shoes:"복음의 신",breast:"의의 흉배",shield:"믿음의 방패",helmet:"구원의 투구",sword:"성령의 검 (말씀)"},
 laws:[
  {head:"하나님은 당신을 사랑하시며, 당신을 위한 놀라운 계획을 가지고 계십니다",body:"하나님은 당신을 사랑하시고, 당신이 그분을 개인적으로 알기를 원하십니다.",refs:["요한복음 3:16","요한복음 10:10"]},
@@ -128,18 +128,15 @@ apol:[
 ],
 ev:{
  again:"아, 지난번에 책자 주셨던 분이죠? 그동안 좀 생각해 봤어요.",hello:"안녕하세요!",
- fiveOpen:{q:"집회에서 막 나온 친구예요. 어떻게 대화를 열까요?",ok:"다섯 질문으로 — “오늘 집회 어떠셨어요?”",bad:["“교회 어디 다니세요?”","“오늘 메시지 이해 못하셨죠?”"],fb:"집회 후에는 다섯 질문이 자연스러워요."},
- fiveDialog:[["어떠셨어요?","흥미로웠어요."],["이해가 되셨어요?","네, 대충요."],["무엇이 가장 좋았어요?","하나님이 저를 아신다는 말이요."],["그리스도를 개인적으로 아는 놀라운 발견을 하셨어요?","아니요…"],["그러고 싶으세요?","네, 알고 싶어요."]],
- afterFive:{q:"이제 무엇을 할까요?",ok:"“사영리에 대해 들어 보셨어요?” 하고 책자를 꺼낸다",bad:["“그럼 다음 주에 교회 오세요”","“기도하면 돼요” 하고 마친다"],fb:"다섯 질문 다음엔 바로 사영리로 이어가요."},
  intro:{q:"처음 만난 친구예요. 어떻게 다가갈까요?",ok:"웃으며 “안녕하세요! 중앙동아리 CCC에서 나왔어요. 저는 ○○학과 ○○학번 ○○○예요.” 하고 먼저 소개한다",bad:["“저기요, 잠깐만요!” (이름도 밝히지 않고 묻는다)","“설문 하나만 해 주세요” 하고 종이를 내민다"],fb:"요즘은 내 소속과 이름, 다가온 목적을 먼저 밝히는 게 좋아요."},
  smalltalk:{q:"가벼운 스몰토크를 나눠요. 어떤 태도가 좋을까요?",ok:"3-2-1 법칙 — 3분 듣고, 2번 맞장구치고, 내 이야기 1번 열기",bad:["준비한 질문을 차례대로 읽는다","내 이야기만 길게 한다"],fb:"듣는 것이 좋은 대화의 시작이에요."},
  smallReply:"하하, 저도 수강신청 망해서 아침 9시 수업만 들어요!",
  positive:{q:"이제 복음 이야기로 넘어가요. 어떻게 물을까요?",ok:"“이야기 잘해 주셔서요, 의미 있는 이야기 하나 나눠도 될까요?” (긍정형 질문)",bad:["“많이 바쁘시죠? 안 되겠지요?” (부정형 질문)","“종교 얘기 싫으시죠?”"],fb:"긍정형 질문이 긍정적인 답을 불러요."},
- toolQ:"무엇으로 복음을 전할까요?",toolLaws:"사영리 책자",toolFour:"THE FOUR (네 가지 심볼)",
+ toolQ:"무엇으로 복음을 전할까요?",toolLaws:"4영리 책자",toolFour:"THE FOUR (네 가지 심볼)",
  heardSay:"네, 예전에 한 번 들어 봤어요.",
- heard:{q:"어떻게 할까요?",ok:"듣고 깨달은 점이나 질문이 있는지 묻고, 다시 함께 읽자고 한다",bad:["“그럼 아시겠네요” 하고 마친다","“그땐 제대로 못 들으신 거예요”"],fb:"사영리를 들은 사람에게 다시 전하는 것을 두려워하지 마세요."},
+ heard:{q:"어떻게 할까요?",ok:"듣고 깨달은 점이나 질문이 있는지 묻고, 다시 함께 읽자고 한다",bad:["“그럼 아시겠네요” 하고 마친다","“그땐 제대로 못 들으신 거예요”"],fb:"4영리를 들은 사람에게 다시 전하는 것을 두려워하지 마세요."},
  heardReply:"솔직히 잘 기억은 안 나요. 같이 봐도 좋아요.",
- howLaws:{q:"사영리를 어떻게 전할까요?",ok:"책자를 반으로 접어 상대가 잘 보이게 들고, 펜으로 짚으며 그대로 소리 내어 읽는다",bad:["내 말로 길게 풀어 설명한다","핵심 구절만 골라 읽는다"],fb:"가장 효과적인 방법은 ‘그대로’ 소리 내어 읽는 거예요."},
+ howLaws:{q:"4영리를 어떻게 전할까요?",ok:"책자를 반으로 접어 상대가 잘 보이게 들고, 펜으로 짚으며 그대로 소리 내어 읽는다",bad:["내 말로 길게 풀어 설명한다","핵심 구절만 골라 읽는다"],fb:"가장 효과적인 방법은 ‘그대로’ 소리 내어 읽는 거예요."},
  howFour:{q:"THE FOUR를 어떻게 보여 줄까요?",ok:"상대가 보기 가장 편한 방향으로 펼쳐 보여 주며, 심볼 하나씩 자연스럽게 이야기한다",bad:["내가 보기 편한 방향으로 들고 읽는다","준비한 문장을 기계적으로 외운다"],fb:"전도지는 상대가 보기 편한 방향으로!"},
  interrupt:{q:"어떻게 답할까요?",ok:"“참 좋은 질문이에요. 먼저 끝까지 본 다음 같이 이야기해요.”",bad:["그 질문으로 길게 토론한다","“그건 중요하지 않아요”"],fb:"대부분의 질문은 계속 읽어 나가는 동안 답을 알게 돼요."},
  silent:"(아무 반응이 없어요…)",
@@ -155,12 +152,12 @@ ev:{
  fourChooseQ:"“예수님을 따르기로 선택하시겠어요?”",fourReply:["음… 어떻게 하는 건지 궁금해요.","저는 이미 믿는 것 같은데, 확실히 하고 싶어요."],fourPrayerIntro:"예수님을 따르기로 선택하는 사람은 이렇게 기도할 수 있어요.",
  everTrusted:{q:"기도문을 읽은 뒤 무엇을 물을까요?",ok:"“이렇게 그리스도를 믿고 삶을 맡긴 적이 있으세요?”",bad:["“이 기도 하셨죠?”","“그럼 확신 있으시죠?”"],fb:"오른쪽이라고 한 사람에게는 이렇게 확인해요."},
  neverTrusted:"음… 이렇게 직접 해 본 적은 없어요.",
- desire:{q:"이제 무엇을 물을까요?",ok:"“이 기도가 당신 마음의 소원인가요?”",bad:["“기도 따라 하실 거죠?”","“오늘 꼭 하셔야 해요.”"],fb:"예수님을 영접하도록 강요하면 안 돼요."},
+ desire:{q:"이제 무엇을 물을까요?",ok:"“이 기도가 당신의 마음에 드십니까?”",bad:["“기도 따라 하실 거죠?”","“오늘 꼭 하셔야 해요.”"],fb:"예수님을 영접하도록 강요하면 안 돼요."},
  notYet:"아직은… 잘 모르겠어요.",
  notYetQ:{q:"어떻게 할까요?",ok:"“그리스도를 초대하면 일어날 일을 보여 드릴게요.” 하고 다섯 가지를 미래형으로 읽는다",bad:["“지금 안 하면 후회해요”","“그럼 다음에 해요” 하고 바로 마친다"],fb:"잘 이해하지 못해서 망설이는 경우가 많아요."},
  ifReceive:"그리스도를 영접하면…",nowKnowQ:"“이제 이것을 아셨는데, 그리스도를 초대하고 싶으세요?”",
  notToday:"좋은 얘기인 건 알겠는데… 오늘은 아니에요.",
- declineQ:{q:"어떻게 마무리할까요?",ok:"짧게 내 간증을 나누고, 사영리와 ‘사랑하는 형에게’를 드리며 언제든 다시 이야기하자고 한다",bad:["다시 만나자고 끝까지 조른다","실망한 티를 내고 돌아선다"],fb:"만나기를 강요하지 말고, 그를 위해 기도해요."},
+ declineQ:{q:"어떻게 마무리할까요?",ok:"짧게 내 간증을 나누고, 4영리를 드리며 읽어 보시라고 한 뒤 언제든 다시 이야기하자고 한다",bad:["다시 만나자고 끝까지 조른다","실망한 티를 내고 돌아선다"],fb:"만나기를 강요하지 말고, 그를 위해 기도해요."},
  wantPray:"네… 저도 그 기도를 하고 싶어요.",
  prayHow:{q:"어떻게 할까요?",ok:"왜 그런 마음이 드는지 묻고, 그리스도께서 들으신다고 믿으며 한 구절씩 따라 기도하도록 인도한다",bad:["“집에 가서 혼자 해 보세요”","기도문을 대신 읽어 주고 끝낸다"],fb:"그리스도는 우리의 믿음을 통해 마음에 들어오세요. 믿고 함께 기도해요."},
  noFeeling:"(함께 기도했어요) …근데 아무 느낌이 없는데, 괜찮은 거예요?",
@@ -169,7 +166,7 @@ ev:{
 },
 sfl:{
  notNow:"좋은 얘기네요… 그런데 오늘은 혼자 좀 더 생각해 볼게요.",hello:"아, 안녕하세요. 저도 교회 다녀요.",
- open:{q:"이미 그리스도인인 친구예요. 무엇을 전할까요?",ok:"“성령 충만한 삶에 대해 들어 보셨어요?” 하고 성령충만 책자를 꺼낸다",bad:["사영리를 처음부터 다시 읽는다","“그럼 됐네요” 하고 지나간다"],fb:"그리스도인에게는 성령충만 책자로 성령의 사역을 전해요."},
+ open:{q:"이미 그리스도인인 친구예요. 무엇을 전할까요?",ok:"“성령 충만한 삶에 대해 들어 보셨어요?” 하고 성령충만 책자를 꺼낸다",bad:["4영리를 처음부터 다시 읽는다","“그럼 됐네요” 하고 지나간다"],fb:"그리스도인에게는 성령충만 책자로 성령의 사역을 전해요."},
  threeIntro:"성경은 세 종류의 사람을 말해요 (고전 2:14–3:3).",whichQ:"“어느 원이 지금 당신의 삶과 닮았나요?”",
  carnalAns:"세 번째 같아요. 그리스도는 계신데, 제가 운전대를 잡고 있는 것 같아요.",
  reply:{q:"어떻게 답할까요?",ok:"“성령으로 충만해지면 다시 그리스도께 운전석을 내어 드리게 돼요. 함께 볼까요?”",bad:["“더 열심히 신앙생활 하시면 돼요”","“그럼 구원 못 받은 거예요”"],fb:"육적인 그리스도인도 관계는 있어요. 교제를 회복하면 돼요."},
@@ -179,9 +176,9 @@ sfl:{
  breath:{q:"무엇을 알려 줄까요?",ok:"영혼의 호흡 — 고백(동의·감사·회개)으로 내쉬고, 성령의 충만을 믿음으로 들이쉬기",bad:["다시는 넘어지지 않게 더 다짐하기","넘어질 때마다 처음부터 다시 영접하기"],fb:"영접은 한 번! 교제는 영혼의 호흡으로 회복해요."},
  closing:{q:"마무리로 할 것은?",ok:"다시 만나 함께 자라자고 약속을 잡는다",bad:["“이제 혼자 잘하실 거예요”","바로 리더를 맡긴다"],fb:"함께 걸어요."}
 },
-persona:{n1:{bio:"캠퍼스에 막 들어온 새내기. 낯을 가리지만 질문이 많아요."},n2:{bio:"해외에서 온 교환학생. 방금 캠퍼스 전도집회에 다녀왔어요."},n3:{bio:"동아리 회장. 사영리를 예전에 들어 본 적이 있대요."},
+persona:{n1:{bio:"캠퍼스에 막 들어온 새내기. 낯을 가리지만 질문이 많아요."},n2:{bio:"해외에서 온 교환학생. 방금 캠퍼스 전도집회에 다녀왔어요."},n3:{bio:"동아리 회장. 4영리를 예전에 들어 본 적이 있대요."},
  c1:{bio:"교회에 오래 다닌 선배. 요즘 신앙이 지치고 메말랐대요."},s1:{bio:"순장마을 신입. 열심히는 하는데 늘 기쁨이 없대요."},
- u1:{bio:"UCT 공대생. 친구와 전도집회에 왔어요."},u2:{bio:"UCT 인문대생. 사영리를 한 번 들어 봤대요."},u3:{bio:"UCT CCC 학생. 리더를 맡고 지쳐 있어요."},
+ u1:{bio:"UCT 공대생. 친구와 전도집회에 왔어요."},u2:{bio:"UCT 인문대생. 4영리를 한 번 들어 봤대요."},u3:{bio:"UCT CCC 학생. 리더를 맡고 지쳐 있어요."},
  i1:{bio:"인천의 대학생. 자기가 이미 그리스도인이라고 생각해요."},i2:{bio:"직장인. 종교에 관심이 없대요."},i3:{bio:"청년부 회장. 의무감으로만 신앙생활을 한대요."}},
 fu:[
  {t:"그리스도와 함께하는 새 생활의 시작",goal:["예수 그리스도를 나의 구주, 나의 하나님으로 고백한다","영접으로 얻는 새로운 3가지를 말할 수 있다","새로운 3가지를 생활에 적용하고 감사기도를 드린다"],
@@ -243,14 +240,14 @@ nltc:[
   qs:[{q:"성공적인 전도란?",ok:"성령의 능력으로 그리스도를 전하고 결과를 하나님께 맡기는 것",bad:["상대가 그 자리에서 영접하는 것","논쟁에서 이기는 것"]},{q:"전도를 위한 준비로 알맞은 것은?",ok:"비신자 친구 이름을 적어 두고 기도하기",bad:["모든 질문의 답을 외울 때까지 미루기","상대가 먼저 물어보길 기다리기"]}]},
  {t:"지상명령 성취 돕기",pts:["지상명령: 가서 모든 민족을 제자로 삼으라(마 28:18-20).","모든 그리스도인이 진지하게 받아야 할 명령이에요.","지역 교회와 함께, 나만의 전도·양육 전략을 세워요."],
   qs:[{q:"지상명령이 기록된 본문은?",ok:"마태복음 28:18-20",bad:["요한복음 3:16","로마서 12:1"]},{q:"개인 전략을 세울 때 가장 먼저 할 일은?",ok:"그리스도께 헌신하고 성령 충만한지 확인하며 기도하기",bad:["인원 목표부터 정하기","다른 사람의 전략을 그대로 베끼기"]}]},
- {t:"세미나 1 · 효과적으로 사영리 사용하기",pts:["가장 효과적인 방법: 사영리를 ‘그대로’ 소리 내어 읽기.","예수 그리스도를 영접하도록 ‘강요’하지 않기. 변화시키는 분은 ‘성령님’.","벗어난 질문에는 “참 좋은 질문입니다. 먼저 다 읽은 후 같이 이야기해요.”","반응이 없으면 멈추고 “이해가 되십니까?”","사영리를 ‘반으로 접어’ 잘 보이게 들고, ‘펜’으로 짚으며 읽기.","증거는 자연스럽게 ‘생활화’되어야 해요."],
-  qs:[{q:"사영리를 상대에게 보여 주는 방법은?",ok:"반으로 접어 잘 보이게 들고 펜으로 짚으며 읽는다",bad:["펼쳐서 상대에게 건네고 혼자 읽게 한다","내가 보기 편하게 들고 읽는다"]},{q:"사람을 변화시켜 그리스도를 영접하게 하시는 분은?",ok:"성령님",bad:["말을 잘하는 전도자","좋은 전도지"]}]},
+ {t:"세미나 1 · 효과적으로 4영리 사용하기",pts:["가장 효과적인 방법: 4영리를 ‘그대로’ 소리 내어 읽기.","예수 그리스도를 영접하도록 ‘강요’하지 않기. 변화시키는 분은 ‘성령님’.","벗어난 질문에는 “참 좋은 질문입니다. 먼저 다 읽은 후 같이 이야기해요.”","반응이 없으면 멈추고 “이해가 되십니까?”","4영리를 ‘반으로 접어’ 잘 보이게 들고, ‘펜’으로 짚으며 읽기.","증거는 자연스럽게 ‘생활화’되어야 해요."],
+  qs:[{q:"4영리를 상대에게 보여 주는 방법은?",ok:"반으로 접어 잘 보이게 들고 펜으로 짚으며 읽는다",bad:["펼쳐서 상대에게 건네고 혼자 읽게 한다","내가 보기 편하게 들고 읽는다"]},{q:"사람을 변화시켜 그리스도를 영접하게 하시는 분은?",ok:"성령님",bad:["말을 잘하는 전도자","좋은 전도지"]}]},
  {t:"세미나 2 · 네 원리의 흐름과 확신",pts:["1원리 하나님 → 2원리 사람 → 3원리 예수 그리스도 → 4원리 우리.","2원리는 죄 문제를 하나님의 관점에서 보여 줘요.","머리로 아는 것만으로는 부족해요. 개인적으로 영접해야 해요.","영접한 사람에게는 확신을 나눠요 — 사실(말씀) → 믿음 → 느낌."],
   qs:[{q:"네 원리의 흐름으로 맞는 것은?",ok:"하나님 → 사람 → 예수 그리스도 → 우리",bad:["사람 → 하나님 → 우리 → 예수 그리스도","예수 그리스도 → 우리 → 하나님 → 사람"]},{q:"영접 후 “아무 느낌이 없어요”라고 하면?",ok:"느낌이 아니라 하나님의 약속을 믿는다고 알려 준다",bad:["느낌이 올 때까지 다시 기도하게 한다","영접이 안 된 것 같다고 말한다"]}]},
- {t:"세미나 3 · 반응 다루기",pts:["“어느 원이 당신의 삶인가요?” — 왼쪽·잘 모르겠다 → “어느 원이길 원하세요?”","오른쪽이라고 하면 두 번째 질문 대신 “다른 사람에게 전할 수 있게 끝까지 읽을게요.”","왼쪽을 원해도 ‘언젠가를 위해’ 기도문까지 읽어요.","기도가 소원이 아니라면 영접 후 일어날 다섯 가지를 미래형으로 읽고 다시 물어요. 그래도 아니면 간증을 나누고 책자를 드리며 다음을 기약해요."],
-  qs:[{q:"“오른쪽 원이요”라고 답하면?",ok:"두 번째 질문 없이 끝까지 함께 읽는다",bad:["“어느 원이길 원하세요?”라고 묻는다","그럼 됐다며 마친다"]},{q:"“이 기도가 제 소원은 아니에요”라고 하면?",ok:"영접 후 일어날 다섯 가지를 미래형으로 읽어 준다",bad:["다시 처음부터 읽는다","왜 안 되냐고 설득한다"]}]},
- {t:"세미나 4·5 · 성령충만 전하기와 우선순위",pts:["다섯 질문 — 어땠어요? / 이해가 됐어요? / 무엇이 가장 좋았어요? / 그리스도를 개인적으로 아는 놀라운 발견을 하셨어요? / 그러고 싶으세요?","그리스도인에게는 성령충만 책자로 성령의 사역을 전해요.","영적 더하기가 아니라 영적 곱하기 — 제자가 제자를 낳아요(딤후 2:2)."],
-  qs:[{q:"다섯 질문의 네 번째는?",ok:"“그리스도를 개인적으로 아는 놀라운 발견을 하셨어요?”",bad:["“무엇이 가장 좋았어요?”","“교회는 어디 다니세요?”"]},{q:"영적 곱하기란?",ok:"내가 세운 제자가 또 다른 제자를 세우는 것",bad:["내가 혼자 많은 사람을 전도하는 것","모임 인원을 늘리는 것"]}]}
+ {t:"세미나 3 · 반응 다루기",pts:["“어느 원이 당신의 삶인가요?” — 왼쪽·잘 모르겠다 → “어느 원이길 원하세요?”","오른쪽이라고 하면 두 번째 질문 대신 “다른 사람에게 전할 수 있게 끝까지 읽을게요.”","왼쪽을 원해도 ‘언젠가를 위해’ 기도문까지 읽어요.","기도가 마음에 들지 않는다면 영접 후 일어날 다섯 가지를 미래형으로 읽고 다시 물어요. 그래도 아니면 간증을 나누고 책자를 드리며 다음을 기약해요."],
+  qs:[{q:"“오른쪽 원이요”라고 답하면?",ok:"두 번째 질문 없이 끝까지 함께 읽는다",bad:["“어느 원이길 원하세요?”라고 묻는다","그럼 됐다며 마친다"]},{q:"“이 기도가 마음에 들지 않아요”라고 하면?",ok:"영접 후 일어날 다섯 가지를 미래형으로 읽어 준다",bad:["다시 처음부터 읽는다","왜 안 되냐고 설득한다"]}]},
+ {t:"세미나 4·5 · 성령충만 전하기와 우선순위",pts:["그리스도인에게는 성령충만 책자로 성령의 사역을 전해요.","영적 더하기가 아니라 영적 곱하기 — 제자가 제자를 낳아요(딤후 2:2)."],
+  qs:[{q:"영적 곱하기란?",ok:"내가 세운 제자가 또 다른 제자를 세우는 것",bad:["내가 혼자 많은 사람을 전도하는 것","모임 인원을 늘리는 것"]}]}
 ],
 mdt:[
  {t:"제자화 패러다임",pts:["지상명령(마 28:18-20) — 가서 제자 삼고, 세례 주고, 가르쳐 지키게 하라.","디모데후서 2:2 — 충성된 사람들에게 맡겨 또 다른 사람을 가르치게 하라.","제자: 지상명령에 참여하며 새로운 제자를 세우는 예수님의 따르미."],
@@ -278,9 +275,9 @@ breath:[
 
 CONTENT.en={
 ui:{
- styFree:"Welcome! Want a new look? Your first makeover is free ✨",styPaid:"Back again! A makeover costs ★{0}. (You have ★{1}) Shall we?",styStart:"Start makeover",styLater:"Maybe later",styPoor:"Not quite enough stars. You need ★{0} (you have ★{1}). Collect more in the hunting grounds!",styCostNote:"Pick skin, hair and outfit, then press Done — it costs ★{0}. No change, no charge.",styFreeNote:"Your first makeover is free. Have fun!",styPaidDone:"New look done! Paid ★{0}.",styFreeDone:"New look done! (first one free)",lookWhere:"To change your look, visit Grace the designer in New Life Village or Leaders' Village.",nickFreeNote:"Your first change is free.",nickCostNote:"Each change costs ★{0} (you have ★{1}).",nickPoor:"Not enough stars. A nickname change costs ★{0} (you have ★{1}).",
+ styFree:"Welcome! Want a new look? Your first makeover is free ✨",styPaid:"Back again! A makeover costs ★{0}. (You have ★{1}) Shall we?",styStart:"Start makeover",styLater:"Maybe later",styPoor:"Not quite enough stars. You need ★{0} (you have ★{1}). Collect more in the hunting grounds!",styCostNote:"Pick skin, hair and outfit, then press Done — it costs ★{0}. No change, no charge.",styFreeNote:"Your first makeover is free. Have fun!",styPaidDone:"New look done! Paid ★{0}.",styFreeDone:"New look done! (first one free)",lookWhere:"To change your look, visit the hair salon (hair, eyes) or the clothing shop (outfits) in New Life Village or Leaders' Village.",nickFreeNote:"Your first change is free.",nickCostNote:"Each change costs ★{0} (you have ★{1}).",nickPoor:"Not enough stars. A nickname change costs ★{0} (you have ★{1}).",
 
- admTitle:"Admin tools",admDesc:"Map travel (M) and invincibility on your own character. Progress still saves; ranking is paused while on.",admOffBtn:"Turn off admin tools",admOn:"🛠 Admin tools on (M: maps · invincible)",admOff:"Admin tools off",
+ admTitle:"Admin tools",admDesc:"Map travel (N) and invincibility on your own character. Progress still saves; ranking is paused while on.",admOffBtn:"Turn off admin tools",admOn:"🛠 Admin tools on (M: maps · invincible)",admOff:"Admin tools off",
 
  setChar:"Character",setLook:"Change look",setRestart:"Start over",restartAsk:"Really start over? Your level, disciples, outfits and training will be erased and you'll start again on New Life Island. Your nickname stays.",restartYes:"Start over",cancel:"Cancel",lookDone:"Done",guestNow:"You're playing without signing in (saved on this device only).",guestSignIn:"Sign up / sign in",
 
@@ -294,7 +291,7 @@ ui:{
 
  setScreen:"Screen",fsBtn:"Full screen",fsHint:"On iPhone, use Safari → Share → Add to Home Screen to open it full screen without the address bar.",fsNo:"This browser doesn't support the full screen button. Try adding it to your home screen.",
 
- rotSub:"Talking, lessons, chat and your bag also work upright.",rkOnline:"online",rkOnlineN:"{0} online",rkTp:"Go to them",rkDm:"Whisper",dmTo:"To {0}:",dmSend:"Send",dmSent:"Note sent to {0}.",dmGot:"💌 Note from {0}",dmHint:"Tap a name for info, teleport and notes · reply in chat with /r message",dmHowTo:"Note: /w nickname message",dmNoReply:"No notes received yet.",dmNoTarget:"Can't find that nickname.",dmNeedSign:"Only signed-up players can send notes.",tpGo:"Teleported to {0}!",tpLocked:"You can't go there yet ({0}). Grow a little more first.",
+ rotSub:"Talking, lessons, chat and your bag also work upright.",rkOnline:"online",rkOnlineN:"{0} online",rkTp:"Go ★100",rkDm:"Whisper",dmTo:"To {0}:",dmSend:"Send",dmSent:"Note sent to {0}.",dmGot:"💌 Note from {0}",dmHint:"Tap a name for info, teleport and notes · reply in chat with /r message",dmHowTo:"Note: /w nickname message",dmNoReply:"No notes received yet.",dmNoTarget:"Can't find that nickname.",dmNeedSign:"Only signed-up players can send notes.",tpGo:"Teleported to {0}! (★{1})",tpSameMap:"You're already on the same map.",tpPoor:"Teleporting costs ★{0}. (You have ★{1})",tpLocked:"You can't go there yet ({0}). Grow a little more first.",
 
  nickRule:"Nicknames use letters, numbers or _ and are 2–12 long (e.g. Paul, minji_07).",nickRuleShort:"Letters, numbers or _, 2–12 long, and not taken by someone else.",nickTaken:"“{0}” is already taken. Try adding a number (e.g. {0}7).",nickNeedEn:"Nicknames now use English letters and numbers only. Change the name to an English nickname, then press Continue.",nickSaved:"Nickname changed to {0}!",settings:"Settings",setNick:"Nickname",setNickBtn:"Change",setLang:"Language",setControls:"Controls",setAcct:"Account",kSet:"Settings",pSet:"Settings",
 
@@ -319,7 +316,7 @@ ui:{
  gateIsle:"Finish the 6 New Life lessons to take the boat ({0}/6)",gMyGrow:"Grow to Lv.{0} on the beach → lesson {1}",gMyFu:"Lesson {0} with Haeun: “{1}”",gLeaveIsle:"Take the boat at the dock to New Life Village!",stMy:"New Life follow-up (received)",myStart:"Start meeting",
 
  title:"TFJ World",subtitle:"From new life to sent out to the world — a disciple's journey. Receive Christ, train in NLTC, share the gospel with friends, become a Multiplying Disciple (MD), follow up your disciples, and be sent out to the world.",
- makeTitle:"Create your character",nameLbl:"Name",namePh:"Nickname (letters & numbers, 2–12)",skinLbl:"Skin tone",hairLbl:"Hair style",hairColorLbl:"Hair colour",outfitLbl:"Outfit",continueSaved:"Continue saved adventure",start:"Start",
+ makeTitle:"Create your character",nameLbl:"Name",namePh:"Nickname (letters & numbers, 2–12)",skinLbl:"Skin tone",hairLbl:"Hair style",eyeLbl:"Eye colour",hairColorLbl:"Hair colour",outfitLbl:"Outfit",continueSaved:"Continue saved adventure",start:"Start",
  kMove:"Move",kUp:"Talk · portal · rope",kJump:"Jump",kSword:"Sword of the Word",kSkill:"Proclaim (MP 10)",kPray:"Pray (MP 15)",kChat:"Chat",kBag:"Bag (disciples)",
  pPray:"Pray",pSkill:"Proclaim",pSword:"Sword",pJump:"Jump",pChat:"Chat",pBag:"Bag",
  note:"Players in the same hunting ground fight monsters together, and everyone who hits a monster gets EXP.",
@@ -343,9 +340,9 @@ ui:{
  nltcDoneBody1:"You finished the lessons and the practice. Keep sharing the Four Spiritual Laws, THE FOUR and the Spirit-filled life with friends.",nltcDoneBody2:"Next: at Lv.5, go to Leaders' Village for MDT, the MD pledge and an interview to become a PMD. Once you have at least one disciple, you become an MD.",goShare:"Go and share",
  mdtDoneMsg:"MDT complete!",mdtDoneTitle:"MDT complete!",mdtDoneBody:"Go to the Director for the MD pledge and interview.",
  staffMD:"The World Mission portal is open for you. Go and make disciples of all nations!",staffPMD:"Once you have one disciple, you will be appointed as an MD. Go and share the gospel!",
- reqNLTC:"NLTC complete",reqMDT:"MDT complete",reqPledge:"MD pledge",pmdPath:"The path to PMD",done:"Done",notYet:"Not yet",interview:"Interview",lastStep:"Final step",pmdNote:"After becoming a PMD, you become an MD once you have at least one disciple.",
+ ltcName:"NLTC",reqNLTC:"NLTC complete",reqMDT:"MDT complete",reqPledge:"MD pledge",pmdPath:"The path to PMD",done:"Done",notYet:"Not yet",interview:"Interview",lastStep:"Final step",pmdNote:"After becoming a PMD, you become an MD once you have at least one disciple.",
  staffNotReady:"There's still preparation left. Take MDT with the MD Trainer first.",pledgeTitle:"MD Pledge",pledgeSub:"The Way of a Multiplying Disciple — Pray. Care. Share. Make Disciples.",signature:"Signed",iPledge:"I pledge",checkAll:"Please read and tick every item.",
- pledgeThanks:"A precious pledge. Now for the interview.",startInterview:"Start interview",interviewN:"MD interview {0}/4",pmdMsg:"You are now a PMD!",pmdTitle:"You are now a PMD (pre-MD)!",
+ pledgeThanks:"A precious pledge. Now for the interview.",startInterview:"Start interview",interviewN:"MD interview {0}/4",pmdMsg:"You are now a PMD!",pmdTitle:"You are now a PMD!",
  pmdBodyHas:"You passed the interview. You already have a disciple, so you are appointed as an MD right away!",pmdBodyNone:"You passed the interview. Once you have one disciple, you will be appointed as an MD.",
  mdMsg:"Appointed as an MD!",mdTitle:"You are now an MD!",mdBody:"Congratulations, {0}! You can now hold follow-up meetings with your disciples, and the World Mission portal in Leaders' Village is open.",mdBagTip:"See your disciples' progress in the Bag (I)",
  guideHi:"Take up the sword of the Word today! How can I help?",guideSeeker:"Still thinking it over? That's fine. Shall we look at the Four Spiritual Laws again?",reviewLaws:"Review the Four Spiritual Laws",reviewFour:"Review THE FOUR",reviewSfl:"Review the Spirit-filled life",whatNow:"What should I do now?",
@@ -365,8 +362,8 @@ ui:{
  worldPortal:"World Mission portal",huntPrefix:"Hunt · ",upMove:"↑ Enter",upTalk:"↑ Talk",proclaim:"Proclaim!",hudLine:"Disciples {0} (followed up {1}) · NLTC {2}/{3} · MDT {4}/{5} · Fruit {6}/9",withN:"{0} here",solo:"Solo",goalL:"Goal: ",joined:"{0} joined",left:"{0} left",
  threeKinds:"Three kinds of people",twoCircles:"Two circles",natural:"Natural person",spiritual:"Spiritual person",carnal:"Worldly Christian",self:"Self",christ:"Christ",selfLife:"Self-directed life",christLife:"Christ-directed life"
 },
-hairs:["Short","Bob","Ponytail","Curly"],otypes:["T-shirt","Hoodie"],
-ranks:["Seeker","New believer","NLTC grad","PMD","MD"],
+hairs:["Short","Bob","Ponytail","Curly","Long","Long parted","Bun","Pigtails","Side part","Spiky","Short curls","Braids","Crew cut","Undercut","Middle part","Quiff","Short afro coils","Afro","Dreadlocks","Long box braids"],otypes:["T-shirt","Hoodie"],
+ranks:["Member","ED","ED · NLTC grad","PMD","MD"],
 maps:{isle:"New Life Island",isle_f:"Island Beach",town:"New Life Village",field:"New Life Fields",sunjang:"Leaders' Village",field2:"Wilderness Training Ground",uct:"Cape Town · UCT",uct_f:"Table Mountain",icn:"Korea · Incheon",icn_f:"Incheon Bridge"},
 npc:{stylist:"Grace (designer)",mentor:"Haeun (my MD)",guide:"Senior Evangelist",nltc:"NLTC Teacher",n1:"Minji (fresher)",n2:"Daniel (exchange student)",n3:"Sarah (club president)",c1:"Hyunwoo (church senior)",mdt:"MD Trainer",staff:"Director",s1:"Chloe (newcomer)",u1:"Thabo",u2:"Lerato",u3:"Megan",i1:"Eunchae (student)",i2:"Hongyeol (office worker)",i3:"Juhyun (youth leader)"},
 world:{af:"Africa",as:"Asia",eu:"Europe",na:"North America",sa:"South America",oc:"Oceania",za:"South Africa",ke:"Kenya",kr:"South Korea",jp:"Japan",uct:"Cape Town · UCT",su:"Stellenbosch · SU",ufs:"Bloemfontein · UFS",up:"Pretoria · UP",wits:"Johannesburg · Wits",icn:"Incheon",sel:"Seoul",dgu:"Daegu"},
@@ -403,9 +400,6 @@ apol:[
 ],
 ev:{
  again:"Oh, you gave me the booklet last time! I've been thinking about it.",hello:"Hi there!",
- fiveOpen:{q:"They've just come out of an outreach meeting. How will you start?",ok:"With the five questions — “What did you think of the meeting?”",bad:["“Which church do you go to?”","“You didn't get the message, did you?”"],fb:"After a meeting, the five questions are natural."},
- fiveDialog:[["What did you think?","It was interesting."],["Did it make sense?","Yes, mostly."],["What did you like best?","That God knows me."],["Have you made the wonderful discovery of knowing Christ personally?","No…"],["Would you like to?","Yes, I'd like to know."]],
- afterFive:{q:"What next?",ok:"“Have you heard of the Four Spiritual Laws?” and take out the booklet",bad:["“Then come to church next week”","“Just pray” and end there"],fb:"After the five questions, go straight to the Four Spiritual Laws."},
  intro:{q:"You've just met them. How do you approach?",ok:"Smile and introduce yourself first: “Hi! I'm from CCC, a student society here. I'm ○○, studying ○○.”",bad:["“Excuse me, quick question!” (without saying who you are)","Hand them a survey sheet"],fb:"These days it helps to say who you are and why you came over first."},
  smalltalk:{q:"Some small talk first. What's the best attitude?",ok:"The 3-2-1 rule — listen for 3 minutes, react twice, share one thing about yourself",bad:["Read your prepared questions one by one","Talk about yourself at length"],fb:"Listening is where good conversations begin."},
  smallReply:"Haha, my timetable is a mess too — all 8am lectures!",
@@ -525,8 +519,8 @@ nltc:[
   qs:[{q:"Which is the right flow of the four laws?",ok:"God → people → Jesus Christ → us",bad:["People → God → us → Jesus Christ","Jesus Christ → us → God → people"]},{q:"After praying, someone says “I don't feel anything.” You say…",ok:"We trust God's promise, not feelings",bad:["Pray again until you feel it","It probably didn't work"]}]},
  {t:"Seminar 3 · Handling responses",pts:["“Which circle represents your life?” — left or not sure → “Which circle would you like?”","If they say the right circle, skip the second question: “Let me keep reading so you can share it with others.”","Even if they want the left circle, read through the prayer “for someday.”","If the prayer isn't their desire, read the five points in the future tense and ask again. If still no, share your testimony, leave the booklet and offer to meet again."],
   qs:[{q:"They say “The right circle.” What next?",ok:"Skip the second question and keep reading to the end",bad:["Ask “Which circle would you like?”","Say they're fine and stop"]},{q:"They say “This prayer isn't my desire.” What next?",ok:"Read the five points of what will happen, in the future tense",bad:["Start the booklet again","Press them for reasons"]}]},
- {t:"Seminars 4–5 · The Spirit-filled life and God's priority",pts:["Five questions — What did you think? / Did it make sense? / What did you like best? / Have you made the wonderful discovery of knowing Christ personally? / Would you like to?","Share the ministry of the Holy Spirit with Christians using the Spirit-filled life booklet.","Not spiritual addition but multiplication — disciples who make disciples (2 Tim 2:2)."],
-  qs:[{q:"What is the fourth of the five questions?",ok:"“Have you made the wonderful discovery of knowing Christ personally?”",bad:["“What did you like best?”","“Which church do you go to?”"]},{q:"What is spiritual multiplication?",ok:"The disciples I build go on to build other disciples",bad:["Me evangelising lots of people alone","Growing the size of the meeting"]}]}
+ {t:"Seminars 4–5 · The Spirit-filled life and God's priority",pts:["Share the ministry of the Holy Spirit with Christians using the Spirit-filled life booklet.","Not spiritual addition but multiplication — disciples who make disciples (2 Tim 2:2)."],
+  qs:[{q:"What is spiritual multiplication?",ok:"The disciples I build go on to build other disciples",bad:["Me evangelising lots of people alone","Growing the size of the meeting"]}]}
 ],
 mdt:[
  {t:"The discipleship paradigm",pts:["The Great Commission (Matt 28:18-20) — go, make disciples, baptise, teach them to obey.","2 Timothy 2:2 — entrust to reliable people who will teach others also.","A disciple: a follower of Jesus engaged in the Great Commission and making new disciples."],
@@ -555,7 +549,7 @@ breath:[
 Object.assign(CONTENT.ko.maps,{"su":"스텔렌보스 · SU","su_f":"포도밭 언덕"});
 Object.assign(CONTENT.ko.world,{"su":"스텔렌보스 · SU"});
 Object.assign(CONTENT.ko.npc,{"su_npc1":"Amelia","su_npc2":"Liam","su_npc3":"Aisha"});
-Object.assign(CONTENT.ko.persona,{"su_npc1": {"bio": "포도밭 근처에 사는 공대생. 과학으로 다 설명할 수 있다고 믿어요.", "hi": "안녕하세요! 실험 끝나고 잠깐 쉬는 중이에요."}, "su_npc2": {"bio": "교회는 어릴 때 가 봤대요. 모든 종교가 결국 같다고 생각해요.", "hi": "아, 사영리요? 고등학교 때 들어 본 것 같아요."}, "su_npc3": {"bio": "CCC 순원이에요. 시험 기간이라 마음이 메말랐대요.", "hi": "안녕하세요! 요즘 기도가 잘 안 돼서 고민이에요."}});
+Object.assign(CONTENT.ko.persona,{"su_npc1": {"bio": "포도밭 근처에 사는 공대생. 과학으로 다 설명할 수 있다고 믿어요.", "hi": "안녕하세요! 실험 끝나고 잠깐 쉬는 중이에요."}, "su_npc2": {"bio": "교회는 어릴 때 가 봤대요. 모든 종교가 결국 같다고 생각해요.", "hi": "아, 4영리요? 고등학교 때 들어 본 것 같아요."}, "su_npc3": {"bio": "CCC 순원이에요. 시험 기간이라 마음이 메말랐대요.", "hi": "안녕하세요! 요즘 기도가 잘 안 돼서 고민이에요."}});
 Object.assign(CONTENT.en.maps,{"su":"Stellenbosch · SU","su_f":"Vineyard Hills"});
 Object.assign(CONTENT.en.world,{"su":"Stellenbosch · SU"});
 Object.assign(CONTENT.en.npc,{"su_npc1":"Amelia","su_npc2":"Liam","su_npc3":"Aisha"});
@@ -587,7 +581,7 @@ Object.assign(CONTENT.en.persona,{"wits_npc1": {"bio": "A business student who f
 Object.assign(CONTENT.ko.maps,{"dgu":"대구","dgu_f":"앞산 꽃길"});
 Object.assign(CONTENT.ko.world,{"dgu":"대구"});
 Object.assign(CONTENT.ko.npc,{"dgu_npc1":"동은","dgu_npc2":"중건","dgu_npc3":"서윤"});
-Object.assign(CONTENT.ko.persona,{"dgu_npc1": {"bio": "말수 적은 공대 새내기. 사랑의 하나님과 지옥이 안 맞는다고 생각해요.", "hi": "…아, 안녕하세요."}, "dgu_npc2": {"bio": "교회 다니는 친구 따라 사영리를 들은 적 있는 체대생.", "hi": "오, 그 책자 친구한테 받아 봤어요!"}, "dgu_npc3": {"bio": "모태신앙 대학생. 신앙이 습관이 된 것 같아 고민이에요.", "hi": "저 모태신앙이에요. 근데 요즘 좀 무덤덤해요."}});
+Object.assign(CONTENT.ko.persona,{"dgu_npc1": {"bio": "말수 적은 공대 새내기. 사랑의 하나님과 지옥이 안 맞는다고 생각해요.", "hi": "…아, 안녕하세요."}, "dgu_npc2": {"bio": "교회 다니는 친구 따라 4영리를 들은 적 있는 체대생.", "hi": "오, 그 책자 친구한테 받아 봤어요!"}, "dgu_npc3": {"bio": "모태신앙 대학생. 신앙이 습관이 된 것 같아 고민이에요.", "hi": "저 모태신앙이에요. 근데 요즘 좀 무덤덤해요."}});
 Object.assign(CONTENT.en.maps,{"dgu":"Daegu","dgu_f":"Apsan Blossom Trail"});
 Object.assign(CONTENT.en.world,{"dgu":"Daegu"});
 Object.assign(CONTENT.en.npc,{"dgu_npc1":"Dongeun","dgu_npc2":"Junggeon","dgu_npc3":"Seoyun"});
@@ -595,7 +589,7 @@ Object.assign(CONTENT.en.persona,{"dgu_npc1": {"bio": "A quiet engineering fresh
 Object.assign(CONTENT.ko.maps,{"sel":"서울","sel_f":"남산 별빛 숲"});
 Object.assign(CONTENT.ko.world,{"sel":"서울"});
 Object.assign(CONTENT.ko.npc,{"sel_npc1":"승환","sel_npc2":"원빈","sel_npc3":"하린","sel_npc4":"리아","sel_npc5":"하임"});
-Object.assign(CONTENT.ko.persona,{"sel_npc1": {"bio": "집회에 처음 와 본 미대생. 기독교가 너무 배타적이라고 느껴요.", "hi": "집회 분위기는 좋던데… 솔직히 좀 낯설었어요."}, "sel_npc2": {"bio": "철학과 학생. 성경은 신화일 뿐이라고 생각해요.", "hi": "안녕하세요. 철학 수업 끝나고 가는 길이에요."}, "sel_npc3": {"bio": "청년부 임원. 일은 많은데 영적으로 메말라 있대요.", "hi": "반가워요! 저도 청년부 임원이에요. 요즘 바빠서…"},"sel_npc4":{"bio":"교회 수련회에서 사영리를 들어 본 경영학과 학생. 하나님이 있다는 증거가 궁금해요.","hi":"어, 그 노란 책자! 수련회에서 본 적 있어요."},"sel_npc5":{"bio":"오늘 처음 캠퍼스 집회에 와 본 간호학과 학생. 병원 실습에서 아픈 사람들을 보며 마음이 무거워요.","hi":"집회 끝나고 나왔어요. 요즘 실습 때문에 마음이 좀 무거워요."}});
+Object.assign(CONTENT.ko.persona,{"sel_npc1": {"bio": "집회에 처음 와 본 미대생. 기독교가 너무 배타적이라고 느껴요.", "hi": "집회 분위기는 좋던데… 솔직히 좀 낯설었어요."}, "sel_npc2": {"bio": "철학과 학생. 성경은 신화일 뿐이라고 생각해요.", "hi": "안녕하세요. 철학 수업 끝나고 가는 길이에요."}, "sel_npc3": {"bio": "청년부 임원. 일은 많은데 영적으로 메말라 있대요.", "hi": "반가워요! 저도 청년부 임원이에요. 요즘 바빠서…"},"sel_npc4":{"bio":"교회 수련회에서 4영리를 들어 본 경영학과 학생. 하나님이 있다는 증거가 궁금해요.","hi":"어, 그 노란 책자! 수련회에서 본 적 있어요."},"sel_npc5":{"bio":"오늘 처음 캠퍼스 집회에 와 본 간호학과 학생. 병원 실습에서 아픈 사람들을 보며 마음이 무거워요.","hi":"집회 끝나고 나왔어요. 요즘 실습 때문에 마음이 좀 무거워요."}});
 Object.assign(CONTENT.en.maps,{"sel":"Seoul","sel_f":"Namsan Starlight Grove"});
 Object.assign(CONTENT.en.world,{"sel":"Seoul"});
 Object.assign(CONTENT.en.npc,{"sel_npc1":"Seunghwan","sel_npc2":"Wonbin","sel_npc3":"Harin","sel_npc4":"Ria","sel_npc5":"Haim"});

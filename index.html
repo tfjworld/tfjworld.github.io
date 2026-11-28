@@ -185,6 +185,9 @@ body.mobile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 #acts [data-k="up"]{--action-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020V4M5%2011l7-7%207%207%22%2F%3E%3C%2Fsvg%3E")}
 .shareRow{flex-wrap:wrap;gap:6px}.btn.wa{background:#25d366;color:#fff;border-color:#1da851}
 .playTip{font-size:12.5px;line-height:1.5;margin:8px 0 0;opacity:.8}
+#swH .sw.t{height:32px;padding:0 8px;font-size:12px}#swE .sw{width:30px;height:30px}
+/* Detail polish: layout only, existing palette retained */
+.itemName{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}.itemIcon{width:24px;height:24px;flex:0 0 24px;opacity:.85}.li{min-height:38px;box-sizing:border-box;gap:8px}.li span{max-width:58%;white-space:normal;text-align:right;overflow-wrap:anywhere}.row.tabs{gap:6px;flex-wrap:wrap}.row.tabs .btn{flex:1;min-width:65px;text-align:center}.wardrobe .list{margin-top:0}.btn{line-height:1.25}.btn.sm{line-height:1.2}.wardrobe canvas{justify-self:center}.rkName{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -221,7 +224,8 @@ body.mobile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
           <div class="grp"><span data-t="skinLbl"></span><div class="sws" id="swS"></div></div>
           <div class="grp"><span data-t="hairLbl"></span><div class="sws" id="swH"></div></div>
           <div class="grp"><span data-t="hairColorLbl"></span><div class="sws" id="swHC"></div></div>
-          <div class="grp"><span data-t="outfitLbl"></span><div class="sws" id="swOT"></div><div class="sws" id="swO"></div></div>
+          <div class="grp"><span data-t="eyeLbl"></span><div class="sws" id="swE"></div></div>
+          <div class="grp"><span data-t="outfitLbl"></span><div class="sws" id="swOT"></div><div class="sws" id="swO"></div></div><div class="grp"><span id="bottomLbl"></span><div class="sws" id="swBT"></div><div class="sws" id="swBC"></div></div>
         </div>
       </div>
       <div class="row"><button class="btn" id="bCont" hidden data-t="continueSaved"></button><button class="btn main" id="bMake" data-t="start"></button><button class="btn main" id="bAdmin" hidden></button><button class="btn" id="bLookX" hidden data-t="cancel"></button><button class="btn main" id="bLook" hidden data-t="lookDone"></button></div>
