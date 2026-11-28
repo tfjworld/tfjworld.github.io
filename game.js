@@ -12,7 +12,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.rando
 const now=()=>Date.now();
 function applyLang(){
   document.documentElement.lang=lang;document.title=t('title');
-  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-t]').forEach(e=>{if(e.closest('#acts')){e.textContent='';e.setAttribute('aria-label',t(e.dataset.t));}else e.textContent=t(e.dataset.t);});
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
   document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
   const lg=$('logL');if(lg)lg.dataset.empty=t('logEmpty');
@@ -371,6 +371,15 @@ $('bMake').addEventListener('click',startNew);
 $('bCont').addEventListener('click',continueSaved);
 $('nm').addEventListener('keydown',e=>e.stopPropagation());
 
+// ================= 친구에게 추천 =================
+const GAME_URL='https://tfjworld.github.io/';
+function shareText(){return t('shareMsg',name||'',GAME_URL)}
+function shareWhatsApp(){const u='https://wa.me/?text='+encodeURIComponent(shareText());const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+async function shareOther(){try{if(navigator.share){await navigator.share({title:'TFJ World',text:t('shareMsg',name||'','').trim(),url:GAME_URL});return 'ok'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+  return copyLink()}
+async function copyLink(){try{await navigator.clipboard.writeText(shareText());return 'copied'}catch(e){
+  try{const ta=document.createElement('textarea');ta.value=shareText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return 'copied'}catch(e2){return 'fail'}}}
+
 // ================= 설정 (S) =================
 async function settings(){
   let msg='',ok=false;
@@ -381,6 +390,7 @@ async function settings(){
       <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))}</p>
         <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
+      <div class="setSec"><b>${esc(t('shareTitle'))}</b><p class="ref">${esc(t('shareHint'))}</p><div class="row shareRow"><button class="btn sm wa" id="stWa">💬 WhatsApp</button><button class="btn sm" id="stShare">📤 ${esc(t('shareOther'))}</button><button class="btn sm" id="stCopy">🔗 ${esc(t('shareCopy'))}</button></div></div>
       <div class="setSec"><b>${esc(t('setLang'))}</b><div class="row">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div>
       <div class="setSec"><b>${esc(t('setScreen'))}</b><div class="row"><button class="btn sm" id="stFs">⛶ ${esc(t('fsBtn'))}</button>${IS_MOBILE?`<button class="btn sm" id="stSwap">${esc(t('swapLR'))}</button>`:''}</div><p class="ref">${esc(t('fsHint'))}</p></div>
       ${signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(NET.user.email||'')}</p><div class="row"><button class="btn sm" id="stOut">${esc(t('signOut'))}</button></div></div>`:''}
@@ -391,9 +401,12 @@ async function settings(){
       const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
       $('stFs').onclick=()=>{toggleFullscreen();res('re')};
       $('stBag').onclick=()=>res('bag');
+      $('stWa').onclick=()=>{shareWhatsApp();res('shared')};$('stShare').onclick=()=>res('share');$('stCopy').onclick=()=>res('copy');
       const so=$('stOut');if(so)so.onclick=()=>$('acctOut').click();$('stX').focus()});
     if(!r)return;
     if(r==='bag'){await inventory();continue}
+    if(r==='shared'){msg='';ok=false;continue}
+    if(r==='share'||r==='copy'){const k=r==='share'?await shareOther():await copyLink();msg=k==='copied'?t('shareCopied'):k==='fail'?t('shareFail'):'';ok=k!=='fail';continue}
     if(r==='nick'){const n=$('stNick').value.trim();
       if(n===name){msg='';continue}
       $('stMsg').textContent=t('authLoading');const bad=await claimNick(n,name);
@@ -423,6 +436,27 @@ function startDM(){if(!(window.NET&&NET.enabled&&NET.signedIn))return;
 function canReach(m){if(!MAPS[m]||m==='sky')return false;if(/^isle/.test(m))return true;
   if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
   if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2')return true;return !gateCheck('world')}
+// 랭킹에서 누른 사람 정보: 캐릭터 · 직분 · 기록 · 접속 위치 + 이동 · 쪽지
+async function rankProfile(r,onl){if(!r)return null;
+  const R={...r,lv:+r.lv||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(4,+r.r||0))};
+  const on=onl[R.uid]&&MAPS[onl[R.uid].m]?onl[R.uid].m:null;let note='',writing=false;
+  for(;;){
+    const lk=Array.isArray(R.l)?R.l.map((v,i)=>clampIdx(v,[SKIN.length,4,HAIRC.length,OUT.length,2][i])):[1,0,0,0,0];
+    $('dlgP').innerHTML=`<div class="pfTop"><canvas id="pfPv" width="96" height="112"></canvas><div><h2>${esc(R.n||'?')}</h2><p class="ref">${esc(C().ranks[R.r]||'')} · Lv.${R.lv}</p>
+      <p class="${on?'rkOn':'ref'}">${on?`● ${esc(t('rkOnline'))} · ${esc(mapName(on))}`:`○ ${esc(t('pfOffline'))}`}</p></div></div>
+      <div class="list"><div class="li">${esc(t('rankTab_cv'))}<span>${esc(t('peopleN',R.cv))}</span></div><div class="li">${esc(t('rankTab_fu'))}<span>${esc(t('peopleN',R.fu))}</span></div><div class="li">${esc(t('rankTab_st'))}<span>★ ${R.st}</span></div></div>
+      ${writing?`<div class="row rkDmRow"><span>${esc(t('dmTo',R.n))}</span><input id="pfIn" type="text" maxlength="80" autocomplete="off"><button class="btn main" id="pfSend">${esc(t('dmSend'))}</button></div>`:''}
+      ${note?`<p class="lgMsg ok">${esc(note)}</p>`:''}
+      ${!on&&!R.me?`<p class="ref">${esc(t('pfMailHint'))}</p>`:''}
+      <div class="row">${!R.me&&on?`<button class="btn" id="pfTp">📍 ${esc(t('rkTp'))}</button>`:''}${!R.me&&!writing?`<button class="btn" id="pfDm">💌 ${esc(t('pfMail'))}</button>`:''}<button class="btn main" id="pfBack">${esc(t('back'))}</button></div>`;
+    const pc=$('pfPv').getContext('2d');pc.save();pc.scale(1.6,1.6);drawChar(pc,30,66,lk,1,0,{});pc.restore();
+    const inp=$('pfIn');if(inp){inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('pfSend').click()});inp.focus()}
+    const a=await new Promise(res=>{$('pfBack').onclick=()=>res(null);const tp=$('pfTp');if(tp)tp.onclick=()=>res('tp');const dm=$('pfDm');if(dm)dm.onclick=()=>res('dm');const sd=$('pfSend');if(sd)sd.onclick=()=>res('send');if(!inp)$('pfBack').focus()});
+    if(!a)return null;note='';
+    if(a==='tp'){if(!canReach(on)){note=t('tpLocked',mapName(on));continue}enterMap(on);fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});msg=t('tpGo',R.n);msgT=180;return 'tp'}
+    if(a==='dm'){if(!(window.NET&&NET.signedIn)){note=t('dmNeedSign');continue}writing=true;continue}
+    if(a==='send'){if(await whisperTo(R.uid,R.n,$('pfIn').value)){note=t('dmSent',R.n);writing=false}}
+  }}
 async function ranking(){
   let tab='lv',rows=null,onl={},err='',dmTarget=null,note='';
   const online=window.NET&&NET.enabled;
@@ -436,7 +470,7 @@ async function ranking(){
       const key=RANK_TABS.find(x=>x[0]===tab)[1];
       const list=rows.filter(r=>r&&typeof r.n==='string').map(r=>({...r,lv:+r.lv||0,exp:+r.exp||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(4,+r.r||0)),on:onl[r.uid]&&MAPS[onl[r.uid].m]?onl[r.uid].m:null})).sort((a,b)=>key(b)-key(a));
       const val=r=>tab==='lv'?`Lv.${r.lv}`:tab==='cv'?t('peopleN',r.cv):tab==='fu'?t('peopleN',r.fu):`★ ${r.st}`;
-      const line=(r,i)=>`<div class="li rk${r.me?' me':''}"><b class="rkN">${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span class="rkName">${esc(r.n||'?')}<small>${esc(C().ranks[r.r]||'')}${r.on?` · <i class="rkOn">● ${esc(t('rkOnline'))} · ${esc(mapName(r.on))}</i>`:''}</small></span><span class="rkV">${esc(val(r))}${r.on&&!r.me?`<span class="rkAct"><button class="btn sm" data-tp="${esc(r.on)}" data-who="${esc(r.n)}" title="${esc(t('rkTp'))}">📍</button><button class="btn sm" data-dm="${esc(r.uid)}" data-who="${esc(r.n)}" title="${esc(t('rkDm'))}">💌</button></span>`:''}</span></div>`;
+      const line=(r,i)=>`<div class="li rk${r.me?' me':''}" data-pf="${esc(r.uid)}" role="button" tabindex="0"><b class="rkN">${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span class="rkName">${esc(r.n||'?')}<small>${esc(C().ranks[r.r]||'')}${r.on?` · <i class="rkOn">● ${esc(t('rkOnline'))} · ${esc(mapName(r.on))}</i>`:''}</small></span><span class="rkV">${esc(val(r))}</span></div>`;
       const top=list.slice(0,20),mi=list.findIndex(r=>r.me);
       body=list.length?`<div class="list rkList">${top.map(line).join('')}${mi>=20?`<div class="rkGap">⋯</div>${line(list[mi],mi)}`:''}</div>`:`<p>${esc(t('rankEmpty'))}</p>`;
       if(dmTarget)body+=`<div class="row rkDmRow"><span>${esc(t('dmTo',dmTarget.n))}</span><input id="rkDmIn" type="text" maxlength="80" autocomplete="off"><button class="btn main" id="rkDmGo">${esc(t('dmSend'))}</button></div>`;
@@ -449,11 +483,13 @@ async function ranking(){
     const r=await new Promise(res=>{$('rkX').onclick=()=>res(null);const rr=$('rkRe');if(rr)rr.onclick=()=>res(['re']);
       $('dlgP').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>res(['tab',b.dataset.rt]));
       $('dlgP').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>res(['tp',b.dataset.tp,b.dataset.who]));
+      $('dlgP').querySelectorAll('[data-pf]').forEach(b=>{b.onclick=()=>res(['pf',b.dataset.pf]);b.onkeydown=e=>{if(e.key==='Enter')res(['pf',b.dataset.pf])}});
       $('dlgP').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>res(['dm',b.dataset.dm,b.dataset.who]));
       const dg=$('rkDmGo');if(dg)dg.onclick=()=>res(['send',$('rkDmIn').value]);if(!di)$('rkX').focus()});
     if(!r)return;note='';
     if(r[0]==='re')await load();
     else if(r[0]==='tab')tab=r[1];
+    else if(r[0]==='pf'){const res2=await rankProfile(rows.find(x=>x.uid===r[1]),onl);if(res2==='tp')return;if(res2&&res2.note)note=res2.note}
     else if(r[0]==='tp'){if(!canReach(r[1])){note=t('tpLocked',mapName(r[1]));continue}
       enterMap(r[1]);fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});msg=t('tpGo',r[2]);msgT=180;return}
     else if(r[0]==='dm'){if(!NET.signedIn){note=t('dmNeedSign');continue}dmTarget={uid:r[1],n:r[2]}}
@@ -1562,6 +1598,8 @@ function hud(){
 function openChat(){mode='chat';clearKeys();$('chat').classList.add('on');$('chatIn').value='';$('chatIn').focus()}
 function sendChat(){const v=$('chatIn').value.trim().slice(0,80);$('chat').classList.remove('on');mode='play';cv.focus();if(v&&/^\/(r|w)\s/i.test(v)){whisperCmd(v);return}if(v){chatMsg=v;chatT=420;chatId++;logLine(`${name}: ${v}`,'me');pushPresence(true)}}
 $('chatGo').addEventListener('click',sendChat);
+// 폰에서 길게 누르거나 끌 때 글자·버튼이 파랗게 선택되는 것 막기
+if(IS_MOBILE){document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()})}
 // 두 번 탭 확대 · 핀치 확대 막기 (홈 화면 웹앱에서 화면이 커져서 불편한 문제)
 (()=>{let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('input,textarea,button,a,select,label')))e.preventDefault();lastT=n},{passive:false});
   for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
@@ -1609,7 +1647,7 @@ function readPeer(p){const s=p.presence||{};if(typeof s.m!=='string'||!MAPS[s.m]
   byPeer[p.peer]=o;return o}
 function pushPresence(force){
   if(!room||mode==='make'||adminBuild)return;const n=now(),host=!MAPS[P.map].safe&&amHost()&&others.some(p=>p.m===P.map);
-  const slow=room&&room.net;if(host&&n-lastMbSent>=(slow?250:100))force=true;if(!force&&n-lastSent<(slow?200:80))return;
+  const slow=room&&room.net;if(host&&n-lastMbSent>=(slow?250:100))force=true;if(slow&&n-lastSent>5000)force=true;if(!force&&n-lastSent<(slow?200:80))return;
   const st={m:P.map,x:Math.round(P.x),y:Math.round(P.y),f:P.face,r:P.rank,n:name,l:look,c:chatT>0?chatMsg:'',ci:chatId,h:hitQ,w:P.wear};
   st.mb=host?{m:P.map,s:mobs.slice(0,30).map(o=>[o.uid,TYPES.indexOf(o.type),Math.round(o.x),Math.round(o.y),Math.max(0,Math.round(o.hp)),o.mhp,o.dir,o.dead,o.hit])}:null;
   if(host)lastMbSent=n;

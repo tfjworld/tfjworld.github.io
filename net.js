@@ -84,10 +84,15 @@
     // 게임 코드가 쓰는 room 모양(presence · onPeers)을 그대로 흉내 내요.
     async room(){await init();if(!user)await this.guest();
       const peer=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-      let mapId=null,ref=null,cb=null,peers=new Map(),detach=null;
-      const emit=left=>{if(!cb)return;const list=[{peer,sameTab:true,presence:{}}];for(const[k,v]of peers)list.push({peer:k,sameTab:false,presence:v});cb({peers:list,left:left||[]})};
+      let mapId=null,ref=null,cb=null,peers=new Map(),detach=null,off=0;
+      try{db.ref('.info/serverTimeOffset').on('value',s=>{off=Number(s.val())||0})}catch(e){}
+      // 오래된 자리(꺼진 창, 다른 기기의 내 예전 세션)는 보이지 않게 걸러요
+      const fresh=v=>v&&v._u!==user.uid&&(Date.now()+off-(Number(v._t)||0))<20000;
+      const emit=left=>{if(!cb)return;const best=new Map();for(const[k,v]of peers){if(!fresh(v))continue;const o=best.get(v._u);if(!o||(Number(v._t)||0)>(Number(o[1]._t)||0))best.set(v._u,[k,v])}
+        const list=[{peer,sameTab:true,presence:{}}];for(const[k,v]of best.values())list.push({peer:k,sameTab:false,presence:v});cb({peers:list,left:left||[]})};
+      setInterval(()=>emit(),4000);
       function watch(m){if(detach)detach();const left=[...peers.keys()].map(k=>({peer:k,sameTab:false}));peers=new Map();emit(left);
-        const r=db.ref('rooms/'+m);const put=s=>{if(s.key===peer)return;try{peers.set(s.key,JSON.parse(s.val().p))}catch(e){}emit()};
+        const r=db.ref('rooms/'+m);const put=s=>{if(s.key===peer)return;try{const v=s.val();peers.set(s.key,Object.assign(JSON.parse(v.p),{_u:v.u,_t:v.t}))}catch(e){}emit()};
         const del=s=>{if(peers.delete(s.key))emit([{peer:s.key,sameTab:false}])};
         r.on('child_added',put);r.on('child_changed',put);r.on('child_removed',del);
         detach=()=>{r.off('child_added',put);r.off('child_changed',put);r.off('child_removed',del)}}

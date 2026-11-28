@@ -3,11 +3,17 @@
 var CONTENT={};
 CONTENT.ko={
 ui:{
+ playTip:"💡 폰은 크롬에서 열면 잘 보여요. 아이폰은 Safari → 공유 → \"홈 화면에 추가\" 후 그 아이콘으로 열면 전체 화면으로 할 수 있어요. 컴퓨터에서도 할 수 있어요.",
+
+ shareTitle:"친구에게 추천하기",shareHint:"친구에게 TFJ World를 보내서 같이 모험해요!",shareOther:"다른 앱",shareCopy:"링크 복사",shareCopied:"추천 메시지를 복사했어요. 카톡이나 문자에 붙여 넣어 보내세요!",shareFail:"복사하지 못했어요. tfjworld.github.io 주소를 직접 알려 주세요.",shareMsg:"🌍 TFJ World에서 같이 모험하자! 복음을 전하고 순장이 되어 세계로 파송되는 게임이야. 내 닉네임은 {0}! 👉 {1}\n📱 폰은 크롬에서 열거나, 아이폰은 Safari에서 \"홈 화면에 추가\"하면 전체 화면으로 할 수 있어. 컴퓨터로도 돼!",
+
+ pfOffline:"접속 안 함",pfMail:"쪽지 보내기",pfMailHint:"지금은 접속 중이 아니에요. 쪽지를 보내 두면 다음에 들어올 때 받아요.",back:"뒤로",rankTapHint:"이름을 누르면 정보를 볼 수 있어요",
+
  setBag:"가방",setBagHint:"순원과 양육 상황, 의상, 내 정보, 훈련 진행을 볼 수 있어요. (컴퓨터: I 키)",setBagOpen:"가방 열기",
 
  setScreen:"화면",fsBtn:"전체 화면",fsHint:"아이폰은 Safari에서 공유 → 홈 화면에 추가로 설치하면 주소창 없이 전체 화면으로 열려요.",fsNo:"이 브라우저는 전체 화면 버튼을 지원하지 않아요. 홈 화면에 추가해서 열어 보세요.",
 
- rotSub:"대화, 교육, 채팅, 가방은 세로로도 할 수 있어요.",rkOnline:"접속 중",rkOnlineN:"접속 {0}명",rkTp:"그 사람 곁으로 이동",rkDm:"귓속말",dmTo:"{0}에게:",dmSend:"보내기",dmSent:"{0}에게 귓속말을 보냈어요.",dmGot:"💌 {0}님의 귓속말이 왔어요",dmHint:"답장은 채팅에 /r 메시지",dmHowTo:"귓속말: /w 닉네임 메시지",dmNoReply:"아직 받은 귓속말이 없어요.",dmNoTarget:"그 닉네임을 찾을 수 없어요.",dmNeedSign:"귓속말은 가입한 사람만 보낼 수 있어요.",tpGo:"{0}님 곁으로 순간이동!",tpLocked:"아직 갈 수 없는 곳이에요 ({0}). 더 성장한 뒤에 가 보세요.",
+ rotSub:"대화, 교육, 채팅, 가방은 세로로도 할 수 있어요.",rkOnline:"접속 중",rkOnlineN:"접속 {0}명",rkTp:"그 사람 곁으로 이동",rkDm:"귓속말",dmTo:"{0}에게:",dmSend:"보내기",dmSent:"{0}에게 쪽지를 보냈어요.",dmGot:"💌 {0}님의 쪽지가 왔어요",dmHint:"이름을 누르면 정보·이동·쪽지 · 답장은 채팅에 /r 메시지",dmHowTo:"쪽지: /w 닉네임 메시지",dmNoReply:"아직 받은 쪽지가 없어요.",dmNoTarget:"그 닉네임을 찾을 수 없어요.",dmNeedSign:"쪽지는 가입한 사람만 보낼 수 있어요.",tpGo:"{0}님 곁으로 순간이동!",tpLocked:"아직 갈 수 없는 곳이에요 ({0}). 더 성장한 뒤에 가 보세요.",
 
  nickRule:"닉네임은 영문·숫자·밑줄(_)로 2~12자예요. (예: Paul, minji_07)",nickRuleShort:"영문·숫자·밑줄(_) 2~12자, 다른 사람과 겹치면 안 돼요.",nickTaken:"「{0}」은(는) 이미 쓰는 닉네임이에요. 숫자를 붙여 보세요 (예: {0}7).",nickNeedEn:"이제 닉네임은 영문·숫자로만 쓸 수 있어요. 이름 칸을 영어 닉네임으로 바꾼 뒤 이어하기를 눌러 주세요.",nickSaved:"닉네임을 {0}(으)로 바꿨어요!",settings:"설정",setNick:"닉네임",setNickBtn:"바꾸기",setLang:"언어",setControls:"조작",setAcct:"계정",kSet:"설정",pSet:"설정",
 
@@ -266,11 +272,17 @@ breath:[
 
 CONTENT.en={
 ui:{
+ playTip:"💡 On a phone, Chrome works best. On iPhone, use Safari → Share → \"Add to Home Screen\" and open it from that icon for full screen. You can also play on a computer.",
+
+ shareTitle:"Invite a friend",shareHint:"Send TFJ World to a friend and adventure together!",shareOther:"Other apps",shareCopy:"Copy link",shareCopied:"Invite message copied. Paste it into any chat!",shareFail:"Couldn't copy. Tell them the address: tfjworld.github.io",shareMsg:"🌍 Join me in TFJ World! A game where you share the gospel, become a disciple-maker and get sent out to the world. My nickname is {0}! 👉 {1}\n📱 On a phone, open it in Chrome — or on iPhone use Safari → \"Add to Home Screen\" for full screen. Works on computers too!",
+
+ pfOffline:"offline",pfMail:"Send a note",pfMailHint:"They're offline now. Leave a note and they'll get it next time they sign in.",back:"Back",rankTapHint:"Tap a name to see their info",
+
  setBag:"Bag",setBagHint:"See your disciples and follow-up, wardrobe, profile and training. (Computer: I key)",setBagOpen:"Open bag",
 
  setScreen:"Screen",fsBtn:"Full screen",fsHint:"On iPhone, use Safari → Share → Add to Home Screen to open it full screen without the address bar.",fsNo:"This browser doesn't support the full screen button. Try adding it to your home screen.",
 
- rotSub:"Talking, lessons, chat and your bag also work upright.",rkOnline:"online",rkOnlineN:"{0} online",rkTp:"Go to them",rkDm:"Whisper",dmTo:"To {0}:",dmSend:"Send",dmSent:"Whisper sent to {0}.",dmGot:"💌 Whisper from {0}",dmHint:"Reply in chat with /r message",dmHowTo:"Whisper: /w nickname message",dmNoReply:"No whispers received yet.",dmNoTarget:"Can't find that nickname.",dmNeedSign:"Only signed-up players can whisper.",tpGo:"Teleported to {0}!",tpLocked:"You can't go there yet ({0}). Grow a little more first.",
+ rotSub:"Talking, lessons, chat and your bag also work upright.",rkOnline:"online",rkOnlineN:"{0} online",rkTp:"Go to them",rkDm:"Whisper",dmTo:"To {0}:",dmSend:"Send",dmSent:"Note sent to {0}.",dmGot:"💌 Note from {0}",dmHint:"Tap a name for info, teleport and notes · reply in chat with /r message",dmHowTo:"Note: /w nickname message",dmNoReply:"No notes received yet.",dmNoTarget:"Can't find that nickname.",dmNeedSign:"Only signed-up players can send notes.",tpGo:"Teleported to {0}!",tpLocked:"You can't go there yet ({0}). Grow a little more first.",
 
  nickRule:"Nicknames use letters, numbers or _ and are 2–12 long (e.g. Paul, minji_07).",nickRuleShort:"Letters, numbers or _, 2–12 long, and not taken by someone else.",nickTaken:"“{0}” is already taken. Try adding a number (e.g. {0}7).",nickNeedEn:"Nicknames now use English letters and numbers only. Change the name to an English nickname, then press Continue.",nickSaved:"Nickname changed to {0}!",settings:"Settings",setNick:"Nickname",setNickBtn:"Change",setLang:"Language",setControls:"Controls",setAcct:"Account",kSet:"Settings",pSet:"Settings",
 
