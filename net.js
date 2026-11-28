@@ -70,6 +70,16 @@
     async flushRank(){if(this._rk){clearTimeout(this._rkT);const v=this._rk;this._rk=null;try{await db.ref('ranks/'+user.uid).set(Object.assign({},v,{t:firebase.database.ServerValue.TIMESTAMP}));this._rkLast=JSON.stringify(v)}catch(e){}}},
     async getRanks(){await init();if(!user)await this.guest();const s=await db.ref('ranks').get();const v=s.val()||{};
       return Object.entries(v).map(([uid,r])=>Object.assign({uid,me:uid===user.uid},r))},
+    // ---------- 접속 표시 · 귓속말 ----------
+    _onRef:null,
+    setOnline(o){if(!this.signedIn)return;if(!this._onRef){this._onRef=db.ref('online/'+user.uid);this._onRef.onDisconnect().remove()}
+      this._onRef.set({n:String(o.n||'').slice(0,12),m:String(o.m||''),t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})},
+    async getOnline(){await init();if(!user)return{};const s=await db.ref('online').get();return s.val()||{}},
+    async uidOf(nick){await init();const s=await db.ref('names/'+String(nick).toLowerCase()).get();return s.val()||null},
+    async sendDM(to,text,from){await init();if(!this.signedIn)throw Object.assign(new Error('sign'),{code:'need-sign'});
+      await db.ref('dm/'+to).push({f:user.uid,n:String(from).slice(0,12),m:String(text).slice(0,80),t:firebase.database.ServerValue.TIMESTAMP})},
+    listenDM(cb){if(!this.signedIn||this._dm)return;this._dm=true;const uid=user.uid,r=db.ref('dm/'+uid);
+      r.on('child_added',s=>{const v=s.val();try{db.ref('dm/'+uid+'/'+s.key).remove()}catch(e){}if(v&&typeof v.m==='string')cb(v)})},
     // ---------- 같이 하기 ----------
     // 게임 코드가 쓰는 room 모양(presence · onPeers)을 그대로 흉내 내요.
     async room(){await init();if(!user)await this.guest();

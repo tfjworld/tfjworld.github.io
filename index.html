@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#B6DCE5">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TFJ World">
+<meta name="theme-color" content="#B6DCE5">
 <title>TFJ World</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -141,7 +146,7 @@ body.mobile .npcwin{grid-template-columns:76px minmax(0,1fr);gap:10px}
 body.mobile .por canvas{width:66px;height:77px}
 body.mobile .mk{grid-template-columns:110px minmax(0,1fr)}
 body.mobile .mk canvas{width:110px;height:132px}
-@media (orientation:portrait){body.mobile #rot{display:flex;position:fixed;inset:0;z-index:50;background:rgba(20,28,48,.94);color:#fff;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:24px}}
+@media (orientation:portrait){body.mobile.playing #rot{display:flex;flex-direction:column;gap:16px;position:fixed;inset:0;z-index:50;background:rgba(20,28,48,.94);color:#fff;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:24px}}
 .cos{background:#fff1c9;border:2px solid #d9a54a;border-radius:10px;padding:6px 10px;color:#8a5a00}
 .wardrobe{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start}.wardrobe canvas{width:120px;height:140px;background:linear-gradient(#cfe6ff,#f2f8ff);border:2px solid #2b3a55;border-radius:10px}
 @media (max-width:600px){.wardrobe{grid-template-columns:minmax(0,1fr)}}
@@ -159,6 +164,10 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
 .rkList{max-height:min(330px,48vh);overflow:auto}.li.rk{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px}.rkN{text-align:center;font-size:17px}.rkName small{display:block;font-size:12px;opacity:.65}.rkV{font-weight:700;color:#4f8a5f}.li.rk.me{background:#fff1c9;border-radius:10px;outline:2px solid #e3b85c}.rkGap{text-align:center;opacity:.5}
 .setSec{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6e4}.setSec b{display:block;margin-bottom:4px}.setRow input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #d9c3a5;background:#fff;color:#65554b;font-size:16px}
 #tSwap{display:none!important}
+.rotSub{font-size:15px;opacity:.8;margin:8px 0 0}.rotBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rotBtns .btn{min-width:84px}
+.rkOn{font-style:normal;color:#3f9a5a}.rkV{display:flex;align-items:center;gap:6px}.rkAct{display:flex;gap:4px}.rkAct .btn.sm{min-height:30px;padding:2px 8px}.rkDmRow{align-items:center;flex-wrap:nowrap}.rkDmRow input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #d9c3a5;background:#fff;color:#65554b}#logL .dm{color:#ffb3d1}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}button,.btn,canvas,#touch,#touch *{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#tBag[hidden],#padInv[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -204,11 +213,11 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
     <section id="atlasScreen" hidden aria-label="World map"></section><div class="ov" id="ovDlg"><div class="panel" id="dlgP"></div></div>
     <div id="chat"><input type="text" id="chatIn" maxlength="80" data-tp="chatPh"><button class="btn main" id="chatGo" data-t="send"></button></div>
     <div id="touch" aria-hidden="false">
-      <div id="tmenu"><button type="button" id="tBag" data-t="pBag"></button><button type="button" id="tRank" data-t="pRank"></button><button type="button" id="tSet" data-t="pSet"></button><button type="button" id="tChat" data-t="pChat"></button><button type="button" id="tSwap" data-t="swapLR"></button></div>
+      <div id="tmenu"><button type="button" id="tSet" data-t="pSet"></button><button type="button" id="tRank" data-t="pRank"></button><button type="button" id="tBag" data-t="pBag" hidden></button><button type="button" id="tChat" data-t="pChat"></button><button type="button" id="tSwap" data-t="swapLR"></button></div>
       <div id="joy" role="application" aria-label="joystick"><div id="knob"></div></div>
       <div id="acts"><button type="button" class="tb talk" id="tTalk" data-k="up" data-t="tTalk"></button><button type="button" class="tb" data-k="pray" data-t="pPray"></button><button type="button" class="tb" data-k="skill" data-t="pSkill"></button><button type="button" class="tb big" data-k="jump" data-t="pJump"></button><button type="button" class="tb big" data-k="atk" data-t="pSword"></button></div>
     </div>
-    <div id="rot"><div><b data-t="rotate"></b></div></div>
+    <div id="rot"><div><b data-t="rotate"></b><p class="rotSub" data-t="rotSub"></p></div><div class="rotBtns"><button type="button" class="btn" data-rot="chat" data-t="pChat"></button><button type="button" class="btn" data-rot="rank" data-t="pRank"></button><button type="button" class="btn" data-rot="set" data-t="pSet"></button></div></div>
     <div id="log"><button type="button" id="logT" aria-expanded="true" data-t="chatLog"></button><div id="logL" aria-live="polite"></div></div>
   </div>
   <button class="btn" id="adminTravel" hidden style="margin-top:10px"></button> <button class="btn" id="adminExit" hidden style="margin-top:10px"></button>
@@ -226,7 +235,7 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
   </div>
   <div class="pad">
     <div><button data-k="left" aria-label="left">◀</button><button data-k="up" aria-label="up">▲</button><button data-k="down" aria-label="down">▼</button><button data-k="right" aria-label="right">▶</button></div>
-    <div><button data-k="pray" data-t="pPray"></button><button data-k="skill" data-t="pSkill"></button><button data-k="jump" class="big" data-t="pJump"></button><button data-k="atk" class="big" data-t="pSword"></button><button id="padChat" data-t="pChat"></button><button id="padInv" data-t="pBag"></button><button id="padRank" data-t="pRank"></button><button id="padSet" data-t="pSet"></button></div>
+    <div><button data-k="pray" data-t="pPray"></button><button data-k="skill" data-t="pSkill"></button><button data-k="jump" class="big" data-t="pJump"></button><button data-k="atk" class="big" data-t="pSword"></button><button id="padChat" data-t="pChat"></button><button id="padInv" data-t="pBag" hidden></button><button id="padRank" data-t="pRank"></button><button id="padSet" data-t="pSet"></button></div>
   </div>
   <p class="note" data-t="note"></p>
 </div>

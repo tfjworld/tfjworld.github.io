@@ -3,6 +3,12 @@
 var CONTENT={};
 CONTENT.ko={
 ui:{
+ setBag:"가방",setBagHint:"순원과 양육 상황, 의상, 내 정보, 훈련 진행을 볼 수 있어요. (컴퓨터: I 키)",setBagOpen:"가방 열기",
+
+ setScreen:"화면",fsBtn:"전체 화면",fsHint:"아이폰은 Safari에서 공유 → 홈 화면에 추가로 설치하면 주소창 없이 전체 화면으로 열려요.",fsNo:"이 브라우저는 전체 화면 버튼을 지원하지 않아요. 홈 화면에 추가해서 열어 보세요.",
+
+ rotSub:"대화, 교육, 채팅, 가방은 세로로도 할 수 있어요.",rkOnline:"접속 중",rkOnlineN:"접속 {0}명",rkTp:"그 사람 곁으로 이동",rkDm:"귓속말",dmTo:"{0}에게:",dmSend:"보내기",dmSent:"{0}에게 귓속말을 보냈어요.",dmGot:"💌 {0}님의 귓속말이 왔어요",dmHint:"답장은 채팅에 /r 메시지",dmHowTo:"귓속말: /w 닉네임 메시지",dmNoReply:"아직 받은 귓속말이 없어요.",dmNoTarget:"그 닉네임을 찾을 수 없어요.",dmNeedSign:"귓속말은 가입한 사람만 보낼 수 있어요.",tpGo:"{0}님 곁으로 순간이동!",tpLocked:"아직 갈 수 없는 곳이에요 ({0}). 더 성장한 뒤에 가 보세요.",
+
  nickRule:"닉네임은 영문·숫자·밑줄(_)로 2~12자예요. (예: Paul, minji_07)",nickRuleShort:"영문·숫자·밑줄(_) 2~12자, 다른 사람과 겹치면 안 돼요.",nickTaken:"「{0}」은(는) 이미 쓰는 닉네임이에요. 숫자를 붙여 보세요 (예: {0}7).",nickNeedEn:"이제 닉네임은 영문·숫자로만 쓸 수 있어요. 이름 칸을 영어 닉네임으로 바꾼 뒤 이어하기를 눌러 주세요.",nickSaved:"닉네임을 {0}(으)로 바꿨어요!",settings:"설정",setNick:"닉네임",setNickBtn:"바꾸기",setLang:"언어",setControls:"조작",setAcct:"계정",kSet:"설정",pSet:"설정",
 
  rankTitle:"랭킹",rankTab_lv:"레벨",rankTab_cv:"전도 (순원)",rankTab_fu:"양육 완료",rankTab_st:"별",rankRefresh:"새로고침",rankEmpty:"아직 랭킹에 오른 사람이 없어요. 가입해서 첫 번째가 되어 보세요!",rankGuest:"로그인 없이 하는 중이라 내 기록은 랭킹에 오르지 않아요. 가입하면 랭킹에 올라가요.",rankCount:"참가자 {0}명",rankOffline:"랭킹은 온라인 버전(tfjworld.github.io)에서 가입하면 볼 수 있어요.",kRank:"랭킹",pRank:"랭킹",
@@ -68,7 +74,7 @@ ui:{
  gateSunjang:"순장마을 입장: NLTC 수료 {0} · Lv.5 {1}",gateWorld:"세계선교 포털은 순장(MD)이 되면 열려요",
  gAccept:"하은 순장과 대화해 사영리를 보고 결단해요.",gGrowNLTC:"들판에서 Lv.{0}까지 성장 → NLTC {1}과",gNLTC:"NLTC 강사에게 {0}과 수강 ({1}/{2})",gShareGrow:"친구에게 복음을 전하고, 들판에서 Lv.5까지 성장해요.",
  gGoSunjang:"순장마을로 가서 MDT를 받아요.",gMDT:"MD 훈련관에게 MDT 수강 ({0}/{1})",gStaff:"대표간사에게 MD 서약과 인터뷰",gGetConv:"친구에게 복음을 전해 순원 1명을 얻으면 순장(MD)!",gFu:"순원 {0}와 순모임 「{1}」",gWorld:"세계선교 포털에서 캠퍼스로 파송받아요!",
- qHelper:"퀘스트 알리미",tabWear:"옷장",gotCos:"새 의상 획득: {0}!",wearOn:"입기",wearOff:"벗기",cosLocked:"잠김 · {0}",swapLR:"⇄ 좌우 바꾸기",tTalk:"↑ 대화·이동",rotate:"폰을 가로로 돌려 주세요",town:"평화 지역",field:"사냥터",bossDown:"교만을 이겨냈어요!",got:"{0} 획득!",noMP:"MP 부족",peaceful:"평화로운 마을이에요",bossAppear:"보스 「교만」이 나타났어요!",gotFruit:"열매 「{0}」",allFruits:"성령의 열매를 모두 모았어요!",
+ qHelper:"퀘스트 알리미",tabWear:"옷장",gotCos:"새 의상 획득: {0}!",wearOn:"입기",wearOff:"벗기",cosLocked:"잠김 · {0}",swapLR:"⇄ 좌우 바꾸기",tTalk:"↑ 대화·이동",rotate:"이동·사냥은 가로 화면에서 해요",town:"평화 지역",field:"사냥터",bossDown:"교만을 이겨냈어요!",got:"{0} 획득!",noMP:"MP 부족",peaceful:"평화로운 마을이에요",bossAppear:"보스 「교만」이 나타났어요!",gotFruit:"열매 「{0}」",allFruits:"성령의 열매를 모두 모았어요!",
  worldPortal:"세계선교 포털",huntPrefix:"사냥터 · ",upMove:"↑ 이동",upTalk:"↑ 대화",proclaim:"말씀 선포!",hudLine:"순원 {0}명 (양육 완료 {1}) · NLTC {2}/{3} · MDT {4}/{5} · 열매 {6}/9",withN:"함께 {0}명",solo:"혼자 모험",goalL:"목표: ",joined:"{0}님이 들어왔어요",left:"{0}님이 나갔어요",
  threeKinds:"세 종류의 사람",twoCircles:"두 개의 원",natural:"육에 속한 사람",spiritual:"성령의 사람",carnal:"육적인 그리스도인",self:"자아",christ:"그리스도",selfLife:"자아 중심의 삶",christLife:"그리스도 중심의 삶"
 },
@@ -260,6 +266,12 @@ breath:[
 
 CONTENT.en={
 ui:{
+ setBag:"Bag",setBagHint:"See your disciples and follow-up, wardrobe, profile and training. (Computer: I key)",setBagOpen:"Open bag",
+
+ setScreen:"Screen",fsBtn:"Full screen",fsHint:"On iPhone, use Safari → Share → Add to Home Screen to open it full screen without the address bar.",fsNo:"This browser doesn't support the full screen button. Try adding it to your home screen.",
+
+ rotSub:"Talking, lessons, chat and your bag also work upright.",rkOnline:"online",rkOnlineN:"{0} online",rkTp:"Go to them",rkDm:"Whisper",dmTo:"To {0}:",dmSend:"Send",dmSent:"Whisper sent to {0}.",dmGot:"💌 Whisper from {0}",dmHint:"Reply in chat with /r message",dmHowTo:"Whisper: /w nickname message",dmNoReply:"No whispers received yet.",dmNoTarget:"Can't find that nickname.",dmNeedSign:"Only signed-up players can whisper.",tpGo:"Teleported to {0}!",tpLocked:"You can't go there yet ({0}). Grow a little more first.",
+
  nickRule:"Nicknames use letters, numbers or _ and are 2–12 long (e.g. Paul, minji_07).",nickRuleShort:"Letters, numbers or _, 2–12 long, and not taken by someone else.",nickTaken:"“{0}” is already taken. Try adding a number (e.g. {0}7).",nickNeedEn:"Nicknames now use English letters and numbers only. Change the name to an English nickname, then press Continue.",nickSaved:"Nickname changed to {0}!",settings:"Settings",setNick:"Nickname",setNickBtn:"Change",setLang:"Language",setControls:"Controls",setAcct:"Account",kSet:"Settings",pSet:"Settings",
 
  rankTitle:"Ranking",rankTab_lv:"Level",rankTab_cv:"Shared (disciples)",rankTab_fu:"Followed up",rankTab_st:"Stars",rankRefresh:"Refresh",rankEmpty:"No one is on the ranking yet. Sign up and be the first!",rankGuest:"You're playing without signing in, so you're not on the ranking. Sign up to join it.",rankCount:"{0} players",rankOffline:"Sign up on the online version (tfjworld.github.io) to see the ranking.",kRank:"Ranking",pRank:"Ranking",
@@ -325,7 +337,7 @@ ui:{
  gateSunjang:"Leaders' Village: NLTC {0} · Lv.5 {1}",gateWorld:"The World Mission portal opens when you become an MD",
  gAccept:"Talk to Haeun and decide.",gGrowNLTC:"Grow to Lv.{0} in the field → NLTC lesson {1}",gNLTC:"NLTC lesson {0} with the NLTC Teacher ({1}/{2})",gShareGrow:"Share the gospel and grow to Lv.5 in the field.",
  gGoSunjang:"Go to Leaders' Village for MDT.",gMDT:"MDT with the MD Trainer ({0}/{1})",gStaff:"MD pledge and interview with the Director",gGetConv:"Win one disciple to become an MD!",gFu:"Follow-up “{1}” with {0}",gWorld:"Be sent to a campus through the World Mission portal!",
- qHelper:"Quest helper",tabWear:"Wardrobe",gotCos:"New outfit: {0}!",wearOn:"Wear",wearOff:"Remove",cosLocked:"Locked · {0}",swapLR:"⇄ Swap sides",tTalk:"↑ Talk · enter",rotate:"Turn your phone sideways",town:"Safe zone",field:"Hunting ground",bossDown:"You overcame Pride!",got:"{0} acquired!",noMP:"Not enough MP",peaceful:"This is a peaceful village",bossAppear:"Boss “Pride” has appeared!",gotFruit:"Fruit: {0}",allFruits:"You collected all the fruit of the Spirit!",
+ qHelper:"Quest helper",tabWear:"Wardrobe",gotCos:"New outfit: {0}!",wearOn:"Wear",wearOff:"Remove",cosLocked:"Locked · {0}",swapLR:"⇄ Swap sides",tTalk:"↑ Talk · enter",rotate:"Turn your phone sideways to move and hunt",town:"Safe zone",field:"Hunting ground",bossDown:"You overcame Pride!",got:"{0} acquired!",noMP:"Not enough MP",peaceful:"This is a peaceful village",bossAppear:"Boss “Pride” has appeared!",gotFruit:"Fruit: {0}",allFruits:"You collected all the fruit of the Spirit!",
  worldPortal:"World Mission portal",huntPrefix:"Hunt · ",upMove:"↑ Enter",upTalk:"↑ Talk",proclaim:"Proclaim!",hudLine:"Disciples {0} (followed up {1}) · NLTC {2}/{3} · MDT {4}/{5} · Fruit {6}/9",withN:"{0} here",solo:"Solo",goalL:"Goal: ",joined:"{0} joined",left:"{0} left",
  threeKinds:"Three kinds of people",twoCircles:"Two circles",natural:"Natural person",spiritual:"Spiritual person",carnal:"Worldly Christian",self:"Self",christ:"Christ",selfLife:"Self-directed life",christLife:"Christ-directed life"
 },

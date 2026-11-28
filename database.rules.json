@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('data').isString() && newData.child('data').val().length < 200000))"
+      }
+    },
+    "rooms": {
+      "$map": {
+        ".read": "auth != null",
+        "$peer": {
+          ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || (newData.child('u').val() === auth.uid && newData.child('p').isString() && newData.child('p').val().length < 8000))"
+        }
+      }
+    },
+    "ranks": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('lv').isNumber() && newData.child('lv').val() <= 999 && newData.child('cv').isNumber() && newData.child('fu').isNumber() && newData.child('st').isNumber())"
+      }
+    },
+    "names": {
+      "$n": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || newData.val() === auth.uid)",
+        ".validate": "!newData.exists() || ($n.matches(/^[a-z0-9_]{2,12}$/) && newData.isString())"
+      }
+    },
+    "online": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('m').isString() && newData.child('m').val().length <= 20)"
+      }
+    },
+    "dm": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$msg": {
+          ".write": "auth != null && ((!data.exists() && newData.child('f').val() === auth.uid && auth.token.firebase.sign_in_provider !== 'anonymous') || (auth.uid === $uid && !newData.exists()))",
+          ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 80 && newData.child('n').isString() && newData.child('n').val().length <= 12)"
+        }
+      }
+    }
+  }
+}

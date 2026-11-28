@@ -377,23 +377,27 @@ async function settings(){
   for(;;){
     const signed=window.NET&&NET.enabled&&NET.signedIn;
     $('dlgP').innerHTML=`<h2>⚙ ${esc(t('settings'))}</h2>
+      <div class="setSec"><b>${esc(t('setBag'))}</b><p class="ref">${esc(t('setBagHint'))}</p><div class="row"><button class="btn sm main" id="stBag">🎒 ${esc(t('setBagOpen'))}</button></div></div>
       <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))}</p>
         <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
       <div class="setSec"><b>${esc(t('setLang'))}</b><div class="row">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div>
-      ${IS_MOBILE?`<div class="setSec"><b>${esc(t('setControls'))}</b><div class="row"><button class="btn sm" id="stSwap">${esc(t('swapLR'))}</button></div></div>`:''}
+      <div class="setSec"><b>${esc(t('setScreen'))}</b><div class="row"><button class="btn sm" id="stFs">⛶ ${esc(t('fsBtn'))}</button>${IS_MOBILE?`<button class="btn sm" id="stSwap">${esc(t('swapLR'))}</button>`:''}</div><p class="ref">${esc(t('fsHint'))}</p></div>
       ${signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(NET.user.email||'')}</p><div class="row"><button class="btn sm" id="stOut">${esc(t('signOut'))}</button></div></div>`:''}
       <div class="row"><button class="btn main" id="stX">${esc(t('close'))}</button></div>`;
     $('stNick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('stNickGo').click()});
     const r=await new Promise(res=>{$('stX').onclick=()=>res(null);$('stNickGo').onclick=()=>res('nick');
       $('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res('re')});
       const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
+      $('stFs').onclick=()=>{toggleFullscreen();res('re')};
+      $('stBag').onclick=()=>res('bag');
       const so=$('stOut');if(so)so.onclick=()=>$('acctOut').click();$('stX').focus()});
     if(!r)return;
+    if(r==='bag'){await inventory();continue}
     if(r==='nick'){const n=$('stNick').value.trim();
       if(n===name){msg='';continue}
       $('stMsg').textContent=t('authLoading');const bad=await claimNick(n,name);
-      if(bad){msg=t(bad,n);ok=false}else{name=n;save();pushPresence(true);msg=t('nickSaved',n);ok=true}}
+      if(bad){msg=t(bad,n);ok=false}else{name=n;save();pushPresence(true);if(window.NET&&NET.signedIn)NET.setOnline({n:name,m:P.map});msg=t('nickSaved',n);ok=true}}
     else{msg='';ok=false}
   }
 }
@@ -403,29 +407,57 @@ async function settings(){
 
 // ================= 랭킹 (R) =================
 const RANK_TABS=[['lv',r=>r.lv*1e6+r.exp],['cv',r=>r.cv*1e3+r.fu],['fu',r=>r.fu*1e3+r.cv],['st',r=>r.st]];
+let lastWhisper=null;
+function dmLog(txt){logLine(txt,'dm');$('log').classList.remove('off')}
+async function whisperTo(uid,nick,text){text=String(text||'').trim().slice(0,80);if(!text)return false;
+  if(!(window.NET&&NET.enabled&&NET.signedIn)){say('dmNeedSign');return false}
+  try{await NET.sendDM(uid,text,name);dmLog(`💌 → ${nick}: ${text}`);return true}catch(e){say('authNetwork');return false}}
+async function whisperCmd(v){const m=v.match(/^\/(r|w)\s+(.*)$/i);if(!m)return;
+  if(m[1].toLowerCase()==='r'){if(!lastWhisper){say('dmNoReply');return}await whisperTo(lastWhisper.uid,lastWhisper.n,m[2]);return}
+  const mm=m[2].match(/^(\S+)\s+(.+)$/);if(!mm){say('dmHowTo');return}
+  let uid=null;try{uid=window.NET&&NET.enabled?await NET.uidOf(mm[1]):null}catch(e){}
+  if(!uid){say('dmNoTarget');return}await whisperTo(uid,mm[1],mm[2])}
+function startDM(){if(!(window.NET&&NET.enabled&&NET.signedIn))return;
+  NET.listenDM(d=>{lastWhisper={uid:d.f,n:d.n||'?'};dmLog(`💌 ${d.n||'?'}: ${d.m}`);msg=t('dmGot',d.n||'?');msgT=200})}
+// 순간이동: 지금 내 단계로 갈 수 있는 곳만
+function canReach(m){if(!MAPS[m]||m==='sky')return false;if(/^isle/.test(m))return true;
+  if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
+  if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2')return true;return !gateCheck('world')}
 async function ranking(){
-  let tab='lv',rows=null,err='';
+  let tab='lv',rows=null,onl={},err='',dmTarget=null,note='';
   const online=window.NET&&NET.enabled;
-  if(online){$('dlgP').innerHTML=`<h2>${esc(t('rankTitle'))}</h2><p>${esc(t('authLoading'))}</p>`;
-    try{await NET.flushRank();rows=await NET.getRanks()}catch(e){err=t('authNetwork')}}
+  const load=async()=>{try{err='';await NET.flushRank();[rows,onl]=await Promise.all([NET.getRanks(),NET.getOnline()])}catch(e){err=t('authNetwork')}};
+  if(online){$('dlgP').innerHTML=`<h2>${esc(t('rankTitle'))}</h2><p>${esc(t('authLoading'))}</p>`;await load()}
   for(;;){
     let body='';
     if(!online)body=`<p>${esc(t('rankOffline'))}</p>`;
     else if(err)body=`<p>${esc(err)}</p>`;
     else{
       const key=RANK_TABS.find(x=>x[0]===tab)[1];
-      const list=rows.filter(r=>r&&typeof r.n==='string').map(r=>({...r,lv:+r.lv||0,exp:+r.exp||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(4,+r.r||0))})).sort((a,b)=>key(b)-key(a));
+      const list=rows.filter(r=>r&&typeof r.n==='string').map(r=>({...r,lv:+r.lv||0,exp:+r.exp||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(4,+r.r||0)),on:onl[r.uid]&&MAPS[onl[r.uid].m]?onl[r.uid].m:null})).sort((a,b)=>key(b)-key(a));
       const val=r=>tab==='lv'?`Lv.${r.lv}`:tab==='cv'?t('peopleN',r.cv):tab==='fu'?t('peopleN',r.fu):`★ ${r.st}`;
-      const line=(r,i)=>`<div class="li rk${r.me?' me':''}"><b class="rkN">${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span class="rkName">${esc(r.n||'?')}<small>${esc(C().ranks[r.r]||'')}</small></span><span class="rkV">${esc(val(r))}</span></div>`;
+      const line=(r,i)=>`<div class="li rk${r.me?' me':''}"><b class="rkN">${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span class="rkName">${esc(r.n||'?')}<small>${esc(C().ranks[r.r]||'')}${r.on?` · <i class="rkOn">● ${esc(t('rkOnline'))} · ${esc(mapName(r.on))}</i>`:''}</small></span><span class="rkV">${esc(val(r))}${r.on&&!r.me?`<span class="rkAct"><button class="btn sm" data-tp="${esc(r.on)}" data-who="${esc(r.n)}" title="${esc(t('rkTp'))}">📍</button><button class="btn sm" data-dm="${esc(r.uid)}" data-who="${esc(r.n)}" title="${esc(t('rkDm'))}">💌</button></span>`:''}</span></div>`;
       const top=list.slice(0,20),mi=list.findIndex(r=>r.me);
       body=list.length?`<div class="list rkList">${top.map(line).join('')}${mi>=20?`<div class="rkGap">⋯</div>${line(list[mi],mi)}`:''}</div>`:`<p>${esc(t('rankEmpty'))}</p>`;
+      if(dmTarget)body+=`<div class="row rkDmRow"><span>${esc(t('dmTo',dmTarget.n))}</span><input id="rkDmIn" type="text" maxlength="80" autocomplete="off"><button class="btn main" id="rkDmGo">${esc(t('dmSend'))}</button></div>`;
+      if(note)body+=`<p class="lgMsg ok">${esc(note)}</p>`;
       if(!NET.signedIn)body+=`<p class="ref">${esc(t('rankGuest'))}</p>`;
-      body+=`<p class="ref">${esc(t('rankCount',list.length))}</p>`;
+      body+=`<p class="ref">${esc(t('rankCount',list.length))} · ${esc(t('rkOnlineN',list.filter(r=>r.on).length))} · ${esc(t('dmHint'))}</p>`;
     }
     $('dlgP').innerHTML=`<h2>🏆 ${esc(t('rankTitle'))}</h2>${online&&!err?`<div class="row tabs">${RANK_TABS.map(([k])=>`<button class="btn ${k===tab?'main':''}" data-rt="${k}">${esc(t('rankTab_'+k))}</button>`).join('')}</div>`:''}${body}<div class="row">${online?`<button class="btn" id="rkRe">${esc(t('rankRefresh'))}</button>`:''}<button class="btn main" id="rkX">${esc(t('close'))}</button></div>`;
-    const r=await new Promise(res=>{$('rkX').onclick=()=>res(null);const rr=$('rkRe');if(rr)rr.onclick=()=>res('re');$('dlgP').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>res(b.dataset.rt));$('rkX').focus()});
-    if(!r)return;
-    if(r==='re'){try{err='';await NET.flushRank();rows=await NET.getRanks()}catch(e){err=t('authNetwork')}}else tab=r;
+    const di=$('rkDmIn');if(di){di.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('rkDmGo').click()});di.focus()}
+    const r=await new Promise(res=>{$('rkX').onclick=()=>res(null);const rr=$('rkRe');if(rr)rr.onclick=()=>res(['re']);
+      $('dlgP').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>res(['tab',b.dataset.rt]));
+      $('dlgP').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>res(['tp',b.dataset.tp,b.dataset.who]));
+      $('dlgP').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>res(['dm',b.dataset.dm,b.dataset.who]));
+      const dg=$('rkDmGo');if(dg)dg.onclick=()=>res(['send',$('rkDmIn').value]);if(!di)$('rkX').focus()});
+    if(!r)return;note='';
+    if(r[0]==='re')await load();
+    else if(r[0]==='tab')tab=r[1];
+    else if(r[0]==='tp'){if(!canReach(r[1])){note=t('tpLocked',mapName(r[1]));continue}
+      enterMap(r[1]);fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});msg=t('tpGo',r[2]);msgT=180;return}
+    else if(r[0]==='dm'){if(!NET.signedIn){note=t('dmNeedSign');continue}dmTarget={uid:r[1],n:r[2]}}
+    else if(r[0]==='send'&&dmTarget){if(await whisperTo(dmTarget.uid,dmTarget.n,r[1])){note=t('dmSent',dmTarget.n);dmTarget=null}}
   }
 }
 
@@ -441,6 +473,7 @@ async function afterLogin(){
   showAcct();lgMsg('authLoading',1);lgBusy(true);
   try{try{localStorage.setItem('ssm-email',NET.user.email||'')}catch(e){}
     const cloud=await NET.loadSave();const local=load();
+    startDM();
     if(cloud){prepStart(cloud);openMake();return}
     if(local&&local.P){lgShow('import');lgMsg('');$('lgImportTxt').textContent=t('importAsk',local.name||'?',local.P.lv||1);return}
     prepStart(null);openMake()}
@@ -937,7 +970,8 @@ function enterMap(id,fromId){
   wasHost=true;
   if(!(room&&others.some(p=>p.m===id&&p.peer<myPeer)))for(let i=0;i<m.n;i++){const o=mkMob(m.mobs[i%m.mobs.length],m.lvl);placeMob(o);mobs.push(o)}
   bossT=m.boss?600:0;msg=mapName(id)+' · '+t(m.safe?'town':'field')+(m.safe?'':' '+diffStars(m.lvl||0));msgT=120;
-  if(id==='sky')skyArrive(fromId);save();pushPresence(true);
+  if(id==='sky')skyArrive(fromId);
+  if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:id});save();pushPresence(true);
 }
 function skyArrive(from){P.hp=P.mhp;P.mp=P.mmp;P.sky=P.sky||{};
   if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st)}
@@ -1526,8 +1560,16 @@ function hud(){
 
 // ================= 채팅 =================
 function openChat(){mode='chat';clearKeys();$('chat').classList.add('on');$('chatIn').value='';$('chatIn').focus()}
-function sendChat(){const v=$('chatIn').value.trim().slice(0,80);$('chat').classList.remove('on');mode='play';cv.focus();if(v){chatMsg=v;chatT=420;chatId++;logLine(`${name}: ${v}`,'me');pushPresence(true)}}
+function sendChat(){const v=$('chatIn').value.trim().slice(0,80);$('chat').classList.remove('on');mode='play';cv.focus();if(v&&/^\/(r|w)\s/i.test(v)){whisperCmd(v);return}if(v){chatMsg=v;chatT=420;chatId++;logLine(`${name}: ${v}`,'me');pushPresence(true)}}
 $('chatGo').addEventListener('click',sendChat);
+// 두 번 탭 확대 · 핀치 확대 막기 (홈 화면 웹앱에서 화면이 커져서 불편한 문제)
+(()=>{let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('input,textarea,button,a,select,label')))e.preventDefault();lastT=n},{passive:false});
+  for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})})();
+function toggleFullscreen(){try{const d=document,el=d.documentElement;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  else{const p=(el.requestFullscreen||el.webkitRequestFullscreen);if(p){const r=p.call(el);if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>say('fsNo'))}else say('fsNo')}}catch(e){say('fsNo')}}
+document.querySelectorAll('[data-rot]').forEach(b=>b.addEventListener('click',()=>{if(mode!=='play')return;const k=b.dataset.rot;if(k==='chat')openChat();else flow(k==='bag'?inventory:k==='rank'?ranking:settings)}));
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape'){$('chat').classList.remove('on');mode='play';cv.focus()}});
 $('logT').addEventListener('click',()=>{const off=$('log').classList.toggle('off');$('logT').setAttribute('aria-expanded',String(!off));cv.focus()});
 if(IS_MOBILE||matchMedia('(max-width:700px)').matches){$('log').classList.add('off');$('logT').setAttribute('aria-expanded','false')}
@@ -1581,7 +1623,7 @@ async function startRoom(){try{if(adminBuild||room)return;let r=null;if(window.N
 if(!(window.NET&&NET.enabled))startRoom();
 
 let talkOn=false;
-function loop(){if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;pendingTrip=null}
+function loop(){document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;pendingTrip=null}
   if(mode==='trip'){drawTrip();requestAnimationFrame(loop);return}
   if(mode==='play')update();bg();world();hud();
   if(IS_MOBILE){const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(n=>near(n.x,40))||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
