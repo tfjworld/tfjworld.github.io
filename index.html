@@ -152,6 +152,7 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
 .world.atlas .ct rect.hit,.world.atlas .ct:hover rect.hit,.world.atlas .ct:focus-visible rect.hit{fill:transparent!important;stroke:none!important}
 .acct[hidden]{display:none}.acct{display:flex;align-items:center;gap:8px;margin-right:10px;font-size:14px;color:#b9bcc2}.acct .btn.sm{min-height:30px;padding:2px 10px;font-size:13px}.tright{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .panel.login{max-width:420px}.panel.login .grp input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #d9c3a5;background:#fff;color:#65554b;font-size:17px}.panel.login .lgLinks{justify-content:space-between}.panel.login .lgLinks .btn{background:transparent;border-color:transparent;box-shadow:none;text-decoration:underline;font-size:14px}.lgMsg{min-height:1.3em;color:#b5543f;font-size:14px;margin:6px 0 0}.lgMsg.ok{color:#4f8a5f}
+.rkList{max-height:min(330px,48vh);overflow:auto}.li.rk{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px}.rkN{text-align:center;font-size:17px}.rkName small{display:block;font-size:12px;opacity:.65}.rkV{font-weight:700;color:#4f8a5f}.li.rk.me{background:#fff1c9;border-radius:10px;outline:2px solid #e3b85c}.rkGap{text-align:center;opacity:.5}
 </style>
 </head>
 <body>
@@ -196,7 +197,7 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
     <section id="atlasScreen" hidden aria-label="World map"></section><div class="ov" id="ovDlg"><div class="panel" id="dlgP"></div></div>
     <div id="chat"><input type="text" id="chatIn" maxlength="80" data-tp="chatPh"><button class="btn main" id="chatGo" data-t="send"></button></div>
     <div id="touch" aria-hidden="false">
-      <div id="tmenu"><button type="button" id="tBag" data-t="pBag"></button><button type="button" id="tChat" data-t="pChat"></button><button type="button" id="tSwap" data-t="swapLR"></button></div>
+      <div id="tmenu"><button type="button" id="tBag" data-t="pBag"></button><button type="button" id="tRank" data-t="pRank"></button><button type="button" id="tChat" data-t="pChat"></button><button type="button" id="tSwap" data-t="swapLR"></button></div>
       <div id="joy" role="application" aria-label="joystick"><div id="knob"></div></div>
       <div id="acts"><button type="button" class="tb talk" id="tTalk" data-k="up" data-t="tTalk"></button><button type="button" class="tb" data-k="pray" data-t="pPray"></button><button type="button" class="tb" data-k="skill" data-t="pSkill"></button><button type="button" class="tb big" data-k="jump" data-t="pJump"></button><button type="button" class="tb big" data-k="atk" data-t="pSword"></button></div>
     </div>
@@ -213,10 +214,11 @@ body{background:radial-gradient(ellipse at top,#2f3238,transparent 70%),#25272c}
     <span><kbd>C</kbd> <i data-t="kPray"></i></span>
     <span><kbd>Enter</kbd> <i data-t="kChat"></i></span>
     <span><kbd>I</kbd> <i data-t="kBag"></i></span>
+    <span><kbd>R</kbd> <i data-t="kRank"></i></span>
   </div>
   <div class="pad">
     <div><button data-k="left" aria-label="left">◀</button><button data-k="up" aria-label="up">▲</button><button data-k="down" aria-label="down">▼</button><button data-k="right" aria-label="right">▶</button></div>
-    <div><button data-k="pray" data-t="pPray"></button><button data-k="skill" data-t="pSkill"></button><button data-k="atk" class="big" data-t="pSword"></button><button data-k="jump" class="big" data-t="pJump"></button><button id="padChat" data-t="pChat"></button><button id="padInv" data-t="pBag"></button></div>
+    <div><button data-k="pray" data-t="pPray"></button><button data-k="skill" data-t="pSkill"></button><button data-k="atk" class="big" data-t="pSword"></button><button data-k="jump" class="big" data-t="pJump"></button><button id="padChat" data-t="pChat"></button><button id="padInv" data-t="pBag"></button><button id="padRank" data-t="pRank"></button></div>
   </div>
   <p class="note" data-t="note"></p>
 </div>

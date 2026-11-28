@@ -213,11 +213,12 @@ const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
 function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky}};
-  if(window.NET&&NET.signedIn){NET.queueSave(o);return}
+  if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
 const convOf=k=>P.conv.find(c=>c.k===k);
 const fuDone=()=>P.conv.filter(c=>c.fu>=6).length;
+const rankRow=()=>({n:String(name||'').slice(0,10),lv:P.lv|0,exp:Math.floor(P.exp)||0,r:P.rank|0,cv:P.conv.length,fu:fuDone(),st:Math.floor(P.stars)||0,l:look.slice(0,5)});
 const nltcReq=i=>1+Math.floor(i/2);
 const myReq=i=>1+Math.floor(i/2);
 const FU_WAIT=45000,DECL_WAIT=60000,EV_NEED=3;
@@ -233,6 +234,7 @@ addEventListener('keydown',e=>{
   if(admin&&e.code==='KeyM'&&mode==='play'){flow(adminMaps);e.preventDefault();return}
   if(e.code==='Enter'&&mode==='play'){openChat();e.preventDefault();return}
   if(e.code==='KeyI'&&mode==='play'){flow(inventory);e.preventDefault();return}
+  if(e.code==='KeyR'&&mode==='play'){flow(ranking);e.preventDefault();return}
   const k=km[e.code];if(k&&mode==='play'){if(!keys[k])keys[k+'P']=true;keys[k]=true;e.preventDefault()}
 });
 addEventListener('keyup',e=>{const k=km[e.code];if(k)keys[k]=false});
@@ -241,6 +243,7 @@ document.querySelectorAll('.pad button[data-k]').forEach(b=>{const k=b.dataset.k
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('padChat').addEventListener('click',()=>{if(mode==='play')openChat()});
 $('padInv').addEventListener('click',()=>{if(mode==='play')flow(inventory)});
+$('padRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
 function clearKeys(){for(const k in keys)keys[k]=false}
 // ================= 모바일 터치 조작 =================
 const IS_MOBILE=matchMedia('(pointer:coarse)').matches;
@@ -259,6 +262,7 @@ if(IS_MOBILE){document.body.classList.add('mobile');try{if(localStorage.getItem(
     b.addEventListener('pointerdown',e=>{if(mode!=='play')return;keys[k+'P']=true;keys[k]=true;b.classList.add('down');e.preventDefault()});
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('down')}))});
   $('tBag').addEventListener('click',()=>{if(mode==='play')flow(inventory)});
+  $('tRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
   $('tChat').addEventListener('click',()=>{if(mode==='play')openChat()});
   $('tSwap').addEventListener('click',()=>{const on=document.body.classList.toggle('swap');try{localStorage.setItem('ssm-swap',on?'1':'0')}catch(e){}});
   let fsTried=false;$('c').parentElement.addEventListener('pointerdown',()=>{if(!IS_MOBILE||fsTried)return;fsTried=true;try{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},{capture:true});
@@ -348,6 +352,35 @@ $('bCont').addEventListener('click',()=>{
   if(P.rank<1){dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial)}else{mode='play';cv.focus()}save();
 });
 
+
+
+// ================= 랭킹 (R) =================
+const RANK_TABS=[['lv',r=>r.lv*1e6+r.exp],['cv',r=>r.cv*1e3+r.fu],['fu',r=>r.fu*1e3+r.cv],['st',r=>r.st]];
+async function ranking(){
+  let tab='lv',rows=null,err='';
+  const online=window.NET&&NET.enabled;
+  if(online){$('dlgP').innerHTML=`<h2>${esc(t('rankTitle'))}</h2><p>${esc(t('authLoading'))}</p>`;
+    try{await NET.flushRank();rows=await NET.getRanks()}catch(e){err=t('authNetwork')}}
+  for(;;){
+    let body='';
+    if(!online)body=`<p>${esc(t('rankOffline'))}</p>`;
+    else if(err)body=`<p>${esc(err)}</p>`;
+    else{
+      const key=RANK_TABS.find(x=>x[0]===tab)[1];
+      const list=rows.filter(r=>r&&typeof r.n==='string').map(r=>({...r,lv:+r.lv||0,exp:+r.exp||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(4,+r.r||0))})).sort((a,b)=>key(b)-key(a));
+      const val=r=>tab==='lv'?`Lv.${r.lv}`:tab==='cv'?t('peopleN',r.cv):tab==='fu'?t('peopleN',r.fu):`★ ${r.st}`;
+      const line=(r,i)=>`<div class="li rk${r.me?' me':''}"><b class="rkN">${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span class="rkName">${esc(r.n||'?')}<small>${esc(C().ranks[r.r]||'')}</small></span><span class="rkV">${esc(val(r))}</span></div>`;
+      const top=list.slice(0,20),mi=list.findIndex(r=>r.me);
+      body=list.length?`<div class="list rkList">${top.map(line).join('')}${mi>=20?`<div class="rkGap">⋯</div>${line(list[mi],mi)}`:''}</div>`:`<p>${esc(t('rankEmpty'))}</p>`;
+      if(!NET.signedIn)body+=`<p class="ref">${esc(t('rankGuest'))}</p>`;
+      body+=`<p class="ref">${esc(t('rankCount',list.length))}</p>`;
+    }
+    $('dlgP').innerHTML=`<h2>🏆 ${esc(t('rankTitle'))}</h2>${online&&!err?`<div class="row tabs">${RANK_TABS.map(([k])=>`<button class="btn ${k===tab?'main':''}" data-rt="${k}">${esc(t('rankTab_'+k))}</button>`).join('')}</div>`:''}${body}<div class="row">${online?`<button class="btn" id="rkRe">${esc(t('rankRefresh'))}</button>`:''}<button class="btn main" id="rkX">${esc(t('close'))}</button></div>`;
+    const r=await new Promise(res=>{$('rkX').onclick=()=>res(null);const rr=$('rkRe');if(rr)rr.onclick=()=>res('re');$('dlgP').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>res(b.dataset.rt));$('rkX').focus()});
+    if(!r)return;
+    if(r==='re'){try{err='';await NET.flushRank();rows=await NET.getRanks()}catch(e){err=t('authNetwork')}}else tab=r;
+  }
+}
 
 // ================= 로그인 (Firebase 사용 시) =================
 function lgMsg(k,ok,...a){const el=$('lgMsg');el.textContent=k?t(k,...a):'';el.classList.toggle('ok',!!ok)}

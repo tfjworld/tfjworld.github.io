@@ -51,9 +51,18 @@
     async loadSave(){await init();if(!this.signedIn)return null;const s=await db.ref('saves/'+user.uid).get();const v=s.val();if(!v||!v.data)return null;try{return JSON.parse(v.data)}catch(e){return null}},
     _q:null,_busy:false,_t:null,
     queueSave(obj){if(!this.signedIn)return;this._q=JSON.stringify(obj);clearTimeout(this._t);this._t=setTimeout(()=>this.flush(),3000)},
-    async flush(){if(this._busy||!this._q||!this.signedIn)return;const data=this._q;this._q=null;this._busy=true;
+    async flush(){this.flushRank();if(this._busy||!this._q||!this.signedIn)return;const data=this._q;this._q=null;this._busy=true;
       try{await db.ref('saves/'+user.uid).set({data,updated:firebase.database.ServerValue.TIMESTAMP,email:user.email||''})}catch(e){if(!this._q)this._q=data}
       finally{this._busy=false;if(this._q){clearTimeout(this._t);this._t=setTimeout(()=>this.flush(),3000)}}},
+    // ---------- 랭킹 ----------
+    // ranks/{uid} 에 내 요약 기록을 올려요 (가입한 사람만). 바뀔 때만, 10초에 한 번까지.
+    _rk:null,_rkLast:'',_rkT:null,
+    pushRank(o){if(!this.signedIn)return;const js=JSON.stringify(o);if(js===this._rkLast)return;this._rk=o;clearTimeout(this._rkT);
+      this._rkT=setTimeout(async()=>{const v=this._rk;if(!v||!this.signedIn)return;const s=JSON.stringify(v);this._rk=null;
+        try{await db.ref('ranks/'+user.uid).set(Object.assign({},v,{t:firebase.database.ServerValue.TIMESTAMP}));this._rkLast=s}catch(e){}},10000)},
+    async flushRank(){if(this._rk){clearTimeout(this._rkT);const v=this._rk;this._rk=null;try{await db.ref('ranks/'+user.uid).set(Object.assign({},v,{t:firebase.database.ServerValue.TIMESTAMP}));this._rkLast=JSON.stringify(v)}catch(e){}}},
+    async getRanks(){await init();if(!user)await this.guest();const s=await db.ref('ranks').get();const v=s.val()||{};
+      return Object.entries(v).map(([uid,r])=>Object.assign({uid,me:uid===user.uid},r))},
     // ---------- 같이 하기 ----------
     // 게임 코드가 쓰는 room 모양(presence · onPeers)을 그대로 흉내 내요.
     async room(){await init();if(!user)await this.guest();
