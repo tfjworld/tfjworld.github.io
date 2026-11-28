@@ -1,0 +1,77 @@
+// =====================================================================
+//  새생활 모험 — 온라인 연결 (Firebase)
+//  firebase-config.js 에 프로젝트 설정을 넣으면 켜져요.
+//  설정이 비어 있으면(예: Claude 링크) 아무것도 하지 않고, 게임은 예전처럼 동작해요.
+//   · 로그인: 이메일 + PIN 4자리 (Firebase Authentication · 이메일/비밀번호)
+//   · PIN 재설정: 이메일로 받은 링크 → 이 페이지에서 새 PIN 입력
+//   · 저장: Realtime Database  saves/{uid}
+//   · 같이 하기: Realtime Database  rooms/{맵}/{접속자}  (같은 맵에 있는 사람끼리만 주고받아요)
+// =====================================================================
+(function(){
+  const CFG=window.FIREBASE_CONFIG||{};
+  const enabled=!!(CFG.apiKey&&CFG.databaseURL);
+  const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+  // Firebase 비밀번호는 6자 이상이어야 해서, PIN 4자리를 정해진 틀에 끼워 넣어요.
+  const pinPass=pin=>'NLA#'+pin+'#CCC';
+  let ready=null,auth=null,db=null,user=null;
+  const listeners=[];
+  function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
+  function init(){
+    if(!enabled)return Promise.resolve(false);
+    if(ready)return ready;
+    ready=(async()=>{
+      if(!window.firebase){for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-database-compat.js'])await loadScript(SDK+f)}
+      const app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG);
+      auth=firebase.auth();db=firebase.database();
+      await new Promise(res=>{let first=true;auth.onAuthStateChanged(u=>{user=u;listeners.forEach(f=>f(u));if(first){first=false;res()}})});
+      return true})();
+    return ready}
+  function errKey(e){const c=(e&&e.code)||'';
+    if(c.includes('email-already-in-use'))return 'authTaken';
+    if(c.includes('invalid-email'))return 'authBadEmail';
+    if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('invalid-login-credentials')||c.includes('user-not-found'))return 'authWrong';
+    if(c.includes('too-many-requests'))return 'authTooMany';
+    if(c.includes('network'))return 'authNetwork';
+    if(c.includes('expired-action-code')||c.includes('invalid-action-code'))return 'authLinkOld';
+    return 'authFail'}
+  const NET={
+    enabled,init,errKey,
+    get user(){return user},
+    get signedIn(){return !!(user&&!user.isAnonymous)},
+    onAuth(f){listeners.push(f)},
+    async signUp(email,pin){await init();const r=await auth.createUserWithEmailAndPassword(email.trim(),pinPass(pin));user=r.user;return user},
+    async signIn(email,pin){await init();const r=await auth.signInWithEmailAndPassword(email.trim(),pinPass(pin));user=r.user;return user},
+    async guest(){await init();if(!user){const r=await auth.signInAnonymously();user=r.user}return user},
+    async signOut(){await init();await auth.signOut();user=null},
+    async sendReset(email){await init();const url=location.origin+location.pathname;
+      try{await auth.sendPasswordResetEmail(email.trim(),{url})}catch(e){if(String(e.code||'').includes('unauthorized-continue-uri')||String(e.code||'').includes('invalid-continue-uri'))await auth.sendPasswordResetEmail(email.trim());else throw e}},
+    async verifyReset(code){await init();return auth.verifyPasswordResetCode(code)},
+    async confirmReset(code,pin){await init();await auth.confirmPasswordReset(code,pinPass(pin))},
+    // ---------- 저장 ----------
+    async loadSave(){await init();if(!this.signedIn)return null;const s=await db.ref('saves/'+user.uid).get();const v=s.val();if(!v||!v.data)return null;try{return JSON.parse(v.data)}catch(e){return null}},
+    _q:null,_busy:false,_t:null,
+    queueSave(obj){if(!this.signedIn)return;this._q=JSON.stringify(obj);clearTimeout(this._t);this._t=setTimeout(()=>this.flush(),3000)},
+    async flush(){if(this._busy||!this._q||!this.signedIn)return;const data=this._q;this._q=null;this._busy=true;
+      try{await db.ref('saves/'+user.uid).set({data,updated:firebase.database.ServerValue.TIMESTAMP,email:user.email||''})}catch(e){if(!this._q)this._q=data}
+      finally{this._busy=false;if(this._q){clearTimeout(this._t);this._t=setTimeout(()=>this.flush(),3000)}}},
+    // ---------- 같이 하기 ----------
+    // 게임 코드가 쓰는 room 모양(presence · onPeers)을 그대로 흉내 내요.
+    async room(){await init();if(!user)await this.guest();
+      const peer=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+      let mapId=null,ref=null,cb=null,peers=new Map(),detach=null;
+      const emit=left=>{if(!cb)return;const list=[{peer,sameTab:true,presence:{}}];for(const[k,v]of peers)list.push({peer:k,sameTab:false,presence:v});cb({peers:list,left:left||[]})};
+      function watch(m){if(detach)detach();const left=[...peers.keys()].map(k=>({peer:k,sameTab:false}));peers=new Map();emit(left);
+        const r=db.ref('rooms/'+m);const put=s=>{if(s.key===peer)return;try{peers.set(s.key,JSON.parse(s.val().p))}catch(e){}emit()};
+        const del=s=>{if(peers.delete(s.key))emit([{peer:s.key,sameTab:false}])};
+        r.on('child_added',put);r.on('child_changed',put);r.on('child_removed',del);
+        detach=()=>{r.off('child_added',put);r.off('child_changed',put);r.off('child_removed',del)}}
+      return{
+        net:true,
+        async presence(st){if(!user)return;if(st.m!==mapId){if(ref){ref.onDisconnect().cancel();ref.remove()}mapId=st.m;ref=db.ref('rooms/'+mapId+'/'+peer);ref.onDisconnect().remove();watch(mapId)}
+          await ref.set({u:user.uid,p:JSON.stringify(st),t:firebase.database.ServerValue.TIMESTAMP})},
+        onPeers(f){cb=f;emit()},
+        leave(){if(ref)ref.remove();if(detach)detach()}
+      }},
+  };
+  window.NET=NET;
+})();
