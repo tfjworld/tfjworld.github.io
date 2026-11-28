@@ -343,6 +343,7 @@ let saved=load();
 function prepStart(sv){saved=sv;if(sv){look=sv.look||look;$('nm').value=sv.name||'';$('bCont').hidden=false}else{$('bCont').hidden=true}buildMake()}
 prepStart(saved);
 applyLang();
+setTimeout(()=>{if(!(window.NET&&NET.enabled)&&!adminBuild&&canAuto(saved)&&mode==='make'&&$('ovMake').classList.contains('on')){$('nm').value=saved.name;continueSaved()}},0);
 try{document.fonts&&document.fonts.load('16px Jua','Aa가').then(()=>{})}catch(e){}
 // ---------- 닉네임: 영문·숫자·밑줄 2~12자, 가입한 사람끼리 중복 금지 ----------
 const NICK_RE=/^[A-Za-z0-9_]{2,12}$/;
@@ -367,6 +368,9 @@ async function continueSaved(){
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap(MAPS[P.map]?P.map:'town');
   if(P.rank<1){dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial)}else{mode='play';cv.focus()}save();
 }
+// 저장된 캐릭터가 있고 닉네임이 규칙에 맞으면 캐릭터 화면 없이 바로 이어서 시작해요
+function canAuto(sv){return !!(sv&&sv.P&&NICK_RE.test(sv.name||''))}
+function autoOrMake(){if(canAuto(saved)){$('ovLogin').classList.remove('on');$('ovMake').classList.add('on');$('nm').value=saved.name;startRoom();continueSaved()}else openMake()}
 $('bMake').addEventListener('click',startNew);
 $('bCont').addEventListener('click',continueSaved);
 $('nm').addEventListener('keydown',e=>e.stopPropagation());
@@ -380,9 +384,19 @@ async function shareOther(){try{if(navigator.share){await navigator.share({title
 async function copyLink(){try{await navigator.clipboard.writeText(shareText());return 'copied'}catch(e){
   try{const ta=document.createElement('textarea');ta.value=shareText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return 'copied'}catch(e2){return 'fail'}}}
 
+// 내 캐릭터로 관리자 도구: 맵 이동(M) · 무적. 저장과 같이 하기는 그대로, 랭킹에는 안 올라가요.
+function adminTools(on){admin=!!on;$('adminTravel').textContent=adminText('관리자 · 맵 이동 (M)','Test mode · Maps (M)');$('adminTravel').hidden=!on;$('adminTravel').onclick=()=>{if(admin&&mode==='play')flow(adminMaps)};
+  $('adminExit').hidden=!on;$('adminExit').textContent=t('admOffBtn');$('adminExit').onclick=()=>adminTools(false);say(on?'admOn':'admOff')}
+// 외모 바꾸기: 캐릭터 화면을 '꾸미기' 모드로 열어요 (기록은 그대로)
+function openLookEdit(){mode='make';clearKeys();buildMake();$('nm').value=name;$('nm').disabled=true;
+  for(const id of['bMake','bCont','bAdmin'])$(id).hidden=true;$('bLook').hidden=false;mkMsg('');$('ovMake').classList.add('on')}
+$('bLook').addEventListener('click',()=>{$('nm').disabled=false;$('bLook').hidden=true;$('bMake').hidden=false;$('bCont').hidden=!saved;$('ovMake').classList.remove('on');mode='play';save();pushPresence(true);cv.focus()});
+// 처음부터 다시하기: 닉네임은 그대로, 새 캐릭터로 시작
+function openRestart(){mode='make';clearKeys();saved=null;$('nm').value=name;$('nm').disabled=false;$('bCont').hidden=true;$('bLook').hidden=true;$('bMake').hidden=false;buildMake();mkMsg('');$('ovMake').classList.add('on')}
+
 // ================= 설정 (S) =================
 async function settings(){
-  let msg='',ok=false;
+  let msg='',ok=false,confirmReset=false,admGate=false,taps=[];
   for(;;){
     const signed=window.NET&&NET.enabled&&NET.signedIn;
     $('dlgP').innerHTML=`<h2>⚙ ${esc(t('settings'))}</h2>
@@ -391,6 +405,11 @@ async function settings(){
         <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
       <div class="setSec"><b>${esc(t('shareTitle'))}</b><p class="ref">${esc(t('shareHint'))}</p><div class="row shareRow"><button class="btn sm wa" id="stWa">💬 WhatsApp</button><button class="btn sm" id="stShare">📤 ${esc(t('shareOther'))}</button><button class="btn sm" id="stCopy">🔗 ${esc(t('shareCopy'))}</button></div></div>
+      <div class="setSec"><b>${esc(t('setChar'))}</b><div class="row"><button class="btn sm" id="stLook">🎨 ${esc(t('setLook'))}</button><button class="btn sm" id="stReset">↺ ${esc(t('setRestart'))}</button></div>
+        ${confirmReset?`<p class="lgMsg">${esc(t('restartAsk'))}</p><div class="row"><button class="btn sm" id="stResetNo">${esc(t('cancel'))}</button><button class="btn sm main" id="stResetYes">${esc(t('restartYes'))}</button></div>`:''}</div>
+      ${window.NET&&NET.enabled&&!signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(t('guestNow'))}</p><div class="row"><button class="btn sm main" id="stSignIn">${esc(t('guestSignIn'))}</button></div></div>`:''}
+      ${admin&&!adminBuild?`<div class="setSec"><b>🛠 ${esc(t('admTitle'))}</b><p class="ref">${esc(t('admDesc'))}</p><div class="row"><button class="btn sm" id="stAdmMaps">🗺 ${esc(adminText('맵 이동 (M)','Maps (M)'))}</button><button class="btn sm" id="stAdmOff">${esc(t('admOffBtn'))}</button></div></div>`:''}
+      ${admGate?`<div class="setSec"><div class="row setRow"><input id="stAdm" type="password" placeholder="관리자 코드 / Admin code" autocomplete="off"><button class="btn sm" id="stAdmGo">OK</button></div></div>`:''}
       <div class="setSec"><b>${esc(t('setLang'))}</b><div class="row">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div>
       <div class="setSec"><b>${esc(t('setScreen'))}</b><div class="row"><button class="btn sm" id="stFs">⛶ ${esc(t('fsBtn'))}</button>${IS_MOBILE?`<button class="btn sm" id="stSwap">${esc(t('swapLR'))}</button>`:''}</div><p class="ref">${esc(t('fsHint'))}</p></div>
       ${signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(NET.user.email||'')}</p><div class="row"><button class="btn sm" id="stOut">${esc(t('signOut'))}</button></div></div>`:''}
@@ -401,10 +420,25 @@ async function settings(){
       const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
       $('stFs').onclick=()=>{toggleFullscreen();res('re')};
       $('stBag').onclick=()=>res('bag');
+      $('stLook').onclick=()=>res('look');$('stReset').onclick=()=>res('askReset');
+      const rn=$('stResetNo');if(rn)rn.onclick=()=>res('noReset');const ry=$('stResetYes');if(ry)ry.onclick=()=>res('reset');
+      const si=$('stSignIn');if(si)si.onclick=()=>res('signin');
+      const ao=$('stAdmOff');if(ao)ao.onclick=()=>res('admOff');const am=$('stAdmMaps');if(am)am.onclick=()=>res('admMaps');
+      const ag=$('stAdmGo');if(ag){ag.onclick=()=>res('adm');$('stAdm').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')res('adm')})}
+      $('dlgP').querySelector('h2').onclick=()=>{const n=Date.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=5){taps=[];res('gate')}};
       $('stWa').onclick=()=>{shareWhatsApp();res('shared')};$('stShare').onclick=()=>res('share');$('stCopy').onclick=()=>res('copy');
       const so=$('stOut');if(so)so.onclick=()=>$('acctOut').click();$('stX').focus()});
     if(!r)return;
     if(r==='bag'){await inventory();continue}
+    if(r==='askReset'){confirmReset=true;msg='';continue}
+    if(r==='noReset'){confirmReset=false;continue}
+    if(r==='gate'){admGate=true;continue}
+    if(r==='admMaps'){await adminMaps();return}
+    if(r==='adm'){if($('stAdm').value.trim()===ADMIN_CODE){adminTools(true);admGate=false;msg=t('admOn');ok=true;continue}msg=adminText('코드가 달라요','Wrong code');ok=false;continue}
+    if(r==='admOff'){adminTools(false);msg='';continue}
+    if(r==='look'){setTimeout(openLookEdit,0);return}
+    if(r==='reset'){setTimeout(openRestart,0);return}
+    if(r==='signin'){try{localStorage.removeItem('ssm-guest')}catch(e){}save();location.reload();return}
     if(r==='shared'){msg='';ok=false;continue}
     if(r==='share'||r==='copy'){const k=r==='share'?await shareOther():await copyLink();msg=k==='copied'?t('shareCopied'):k==='fail'?t('shareFail'):'';ok=k!=='fail';continue}
     if(r==='nick'){const n=$('stNick').value.trim();
@@ -510,7 +544,7 @@ async function afterLogin(){
   try{try{localStorage.setItem('ssm-email',NET.user.email||'')}catch(e){}
     const cloud=await NET.loadSave();const local=load();
     startDM();
-    if(cloud){prepStart(cloud);openMake();return}
+    if(cloud){prepStart(cloud);autoOrMake();return}
     if(local&&local.P){lgShow('import');lgMsg('');$('lgImportTxt').textContent=t('importAsk',local.name||'?',local.P.lv||1);return}
     prepStart(null);openMake()}
   catch(e){lgMsg('authNetwork')}finally{lgBusy(false)}}
@@ -525,6 +559,7 @@ if(window.NET&&NET.enabled&&!adminBuild){
       try{const em=await NET.verifyReset(code);lgShow('reset');$('lgResetFor').textContent=t('resetFor',em);$('lgEmail').value=em}catch(e){lgShow('form');lgMsg(NET.errKey(e))}
       return}
     if(NET.signedIn)afterLogin()
+    else{let g=null;try{g=localStorage.getItem('ssm-guest')}catch(e){}if(g==='1'){try{await NET.guest()}catch(e){}prepStart(load());autoOrMake()}}
   }).catch(()=>{lgBusy(false);lgMsg('authNetwork')});
   $('lgIn').onclick=()=>{const v=lgRead();if(v)lgDo(async()=>{await NET.signIn(v.email,v.pin);await afterLogin()})};
   $('lgUp').onclick=()=>{const v=lgRead();if(v)lgDo(async()=>{await NET.signUp(v.email,v.pin);await afterLogin()})};
@@ -536,10 +571,10 @@ if(window.NET&&NET.enabled&&!adminBuild){
     if(!/^\d{4}$/.test(a)){lgMsg('authPin4');return}if(a!==b){lgMsg('pinMismatch');return}
     lgDo(async()=>{await NET.confirmReset(code,a);history.replaceState(null,'',location.pathname);lgShow('form');$('lgPin').value='';lgMsg('pinChanged',1)})};
   for(const id of['lgNewPin','lgNewPin2'])$(id).addEventListener('keydown',e=>e.stopPropagation());
-  $('lgGuest').onclick=()=>{lgDo(async()=>{try{await NET.guest()}catch(e){}prepStart(load());openMake()})};
-  $('lgImpYes').onclick=()=>{const l=load();prepStart(l);NET.queueSave(l);NET.flush();lgShow('form');openMake()};
+  $('lgGuest').onclick=()=>{lgDo(async()=>{try{localStorage.setItem('ssm-guest','1')}catch(e){}try{await NET.guest()}catch(e){}prepStart(load());autoOrMake()})};
+  $('lgImpYes').onclick=()=>{const l=load();prepStart(l);NET.queueSave(l);NET.flush();lgShow('form');autoOrMake()};
   $('lgImpNo').onclick=()=>{prepStart(null);lgShow('form');openMake()};
-  $('acctOut').onclick=async()=>{try{await NET.flush()}catch(e){}try{if(room&&room.leave)room.leave()}catch(e){}await NET.signOut();location.reload()};
+  $('acctOut').onclick=async()=>{try{localStorage.removeItem('ssm-guest')}catch(e){}try{await NET.flush()}catch(e){}try{if(room&&room.leave)room.leave()}catch(e){}await NET.signOut();location.reload()};
   addEventListener('visibilitychange',()=>{if(document.hidden)NET.flush()});
 }
 

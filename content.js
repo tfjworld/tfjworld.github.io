@@ -3,6 +3,10 @@
 var CONTENT={};
 CONTENT.ko={
 ui:{
+ admTitle:"관리자 도구",admDesc:"내 캐릭터 그대로 맵 이동(M)과 무적이 켜져요. 저장은 그대로 되고, 켜 둔 동안은 랭킹이 올라가지 않아요.",admOffBtn:"관리자 도구 끄기",admOn:"🛠 관리자 도구를 켰어요 (M: 맵 이동 · 무적)",admOff:"관리자 도구를 껐어요",
+
+ setChar:"캐릭터",setLook:"외모 바꾸기",setRestart:"처음부터 다시하기",restartAsk:"정말 처음부터 할까요? 레벨, 순원, 의상, 훈련 기록이 모두 사라지고 새생활 섬에서 다시 시작해요. 닉네임은 그대로예요.",restartYes:"처음부터 시작",cancel:"취소",lookDone:"완료",guestNow:"지금은 로그인 없이 하는 중이에요 (이 기기에만 저장).",guestSignIn:"가입·로그인하기",
+
  playTip:"💡 폰은 크롬에서 열면 잘 보여요. 아이폰은 Safari → 공유 → \"홈 화면에 추가\" 후 그 아이콘으로 열면 전체 화면으로 할 수 있어요. 컴퓨터에서도 할 수 있어요.",
 
  shareTitle:"친구에게 추천하기",shareHint:"친구에게 TFJ World를 보내서 같이 모험해요!",shareOther:"다른 앱",shareCopy:"링크 복사",shareCopied:"추천 메시지를 복사했어요. 카톡이나 문자에 붙여 넣어 보내세요!",shareFail:"복사하지 못했어요. tfjworld.github.io 주소를 직접 알려 주세요.",shareMsg:"🌍 TFJ World에서 같이 모험하자! 복음을 전하고 순장이 되어 세계로 파송되는 게임이야. 내 닉네임은 {0}! 👉 {1}\n📱 폰은 크롬에서 열거나, 아이폰은 Safari에서 \"홈 화면에 추가\"하면 전체 화면으로 할 수 있어. 컴퓨터로도 돼!",
@@ -272,6 +276,10 @@ breath:[
 
 CONTENT.en={
 ui:{
+ admTitle:"Admin tools",admDesc:"Map travel (M) and invincibility on your own character. Progress still saves; ranking is paused while on.",admOffBtn:"Turn off admin tools",admOn:"🛠 Admin tools on (M: maps · invincible)",admOff:"Admin tools off",
+
+ setChar:"Character",setLook:"Change look",setRestart:"Start over",restartAsk:"Really start over? Your level, disciples, outfits and training will be erased and you'll start again on New Life Island. Your nickname stays.",restartYes:"Start over",cancel:"Cancel",lookDone:"Done",guestNow:"You're playing without signing in (saved on this device only).",guestSignIn:"Sign up / sign in",
+
  playTip:"💡 On a phone, Chrome works best. On iPhone, use Safari → Share → \"Add to Home Screen\" and open it from that icon for full screen. You can also play on a computer.",
 
  shareTitle:"Invite a friend",shareHint:"Send TFJ World to a friend and adventure together!",shareOther:"Other apps",shareCopy:"Copy link",shareCopied:"Invite message copied. Paste it into any chat!",shareFail:"Couldn't copy. Tell them the address: tfjworld.github.io",shareMsg:"🌍 Join me in TFJ World! A game where you share the gospel, become a disciple-maker and get sent out to the world. My nickname is {0}! 👉 {1}\n📱 On a phone, open it in Chrome — or on iPhone use Safari → \"Add to Home Screen\" for full screen. Works on computers too!",
