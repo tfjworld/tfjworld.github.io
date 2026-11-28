@@ -3,6 +3,8 @@
 var CONTENT={};
 CONTENT.ko={
 ui:{
+ styFree:"어서 와요! 새로운 모습으로 바꿔 볼까요? 첫 번째 꾸미기는 무료예요 ✨",styPaid:"또 왔네요! 꾸미기는 ★{0}이에요. (지금 ★{1}) 바꿔 볼까요?",styStart:"꾸미기 시작",styLater:"다음에 할게요",styPoor:"별이 조금 모자라요. ★{0}이 필요해요 (지금 ★{1}). 사냥터에서 별을 모아 오세요!",styCostNote:"피부·머리·옷을 고르고 완료를 누르면 ★{0}이 들어요. 바꾸지 않으면 무료예요.",styFreeNote:"첫 번째 꾸미기는 무료예요. 마음껏 골라 보세요!",styPaidDone:"새 모습 완성! ★{0}을 냈어요.",styFreeDone:"새 모습 완성! (첫 꾸미기 무료)",lookWhere:"외모는 새생활 마을이나 순장마을의 디자이너 Grace에게 가면 바꿀 수 있어요.",nickFreeNote:"첫 번째 변경은 무료예요.",nickCostNote:"변경할 때마다 ★{0}이 들어요 (지금 ★{1}).",nickPoor:"별이 모자라요. 닉네임 변경은 ★{0}이에요 (지금 ★{1}).",
+
  admTitle:"관리자 도구",admDesc:"내 캐릭터 그대로 맵 이동(M)과 무적이 켜져요. 저장은 그대로 되고, 켜 둔 동안은 랭킹이 올라가지 않아요.",admOffBtn:"관리자 도구 끄기",admOn:"🛠 관리자 도구를 켰어요 (M: 맵 이동 · 무적)",admOff:"관리자 도구를 껐어요",
 
  setChar:"캐릭터",setLook:"외모 바꾸기",setRestart:"처음부터 다시하기",restartAsk:"정말 처음부터 할까요? 레벨, 순원, 의상, 훈련 기록이 모두 사라지고 새생활 섬에서 다시 시작해요. 닉네임은 그대로예요.",restartYes:"처음부터 시작",cancel:"취소",lookDone:"완료",guestNow:"지금은 로그인 없이 하는 중이에요 (이 기기에만 저장).",guestSignIn:"가입·로그인하기",
@@ -91,7 +93,7 @@ ui:{
 hairs:["짧은머리","단발","포니테일","곱슬"],otypes:["티셔츠","후드티"],
 ranks:["구도자","새신자","NLTC 수료","예비순장(PMD)","순장(MD)"],
 maps:{isle:"새생활 섬",isle_f:"섬 해변",town:"새생활 마을",field:"새생활 들판",sunjang:"순장마을",field2:"광야 훈련장",uct:"케이프타운 · UCT",uct_f:"테이블마운틴",icn:"대한민국 · 인천",icn_f:"인천대교"},
-npc:{mentor:"하은 순장",guide:"전도자 선배",nltc:"NLTC 강사",n1:"새내기 민지",n2:"교환학생 다니엘",n3:"동아리 회장 사라",c1:"교회 선배 현우",mdt:"MD 훈련관",staff:"대표간사",s1:"신입 클로이",u1:"Thabo",u2:"Lerato",u3:"Megan",i1:"대학생 은채",i2:"직장인 홍열",i3:"청년부 회장 주현"},
+npc:{stylist:"디자이너 Grace",mentor:"하은 순장",guide:"전도자 선배",nltc:"NLTC 강사",n1:"새내기 민지",n2:"교환학생 다니엘",n3:"동아리 회장 사라",c1:"교회 선배 현우",mdt:"MD 훈련관",staff:"대표간사",s1:"신입 클로이",u1:"Thabo",u2:"Lerato",u3:"Megan",i1:"대학생 은채",i2:"직장인 홍열",i3:"청년부 회장 주현"},
 world:{af:"아프리카",as:"아시아",eu:"유럽",na:"북아메리카",sa:"남아메리카",oc:"오세아니아",za:"남아프리카공화국",ke:"케냐",kr:"대한민국",jp:"일본",uct:"케이프타운 · UCT",su:"스텔렌보스 · SU",ufs:"블룸폰테인 · UFS",up:"프레토리아 · UP",wits:"요하네스버그 · Wits",icn:"인천",sel:"서울",dgu:"대구"},
 mobs:{lie:"거짓",hate:"미움",envy:"시기",anger:"분노",hypo:"위선",tempt:"유혹",pride:"교만"},
 fruits:["사랑","희락","화평","오래 참음","자비","양선","충성","온유","절제"],
@@ -276,6 +278,8 @@ breath:[
 
 CONTENT.en={
 ui:{
+ styFree:"Welcome! Want a new look? Your first makeover is free ✨",styPaid:"Back again! A makeover costs ★{0}. (You have ★{1}) Shall we?",styStart:"Start makeover",styLater:"Maybe later",styPoor:"Not quite enough stars. You need ★{0} (you have ★{1}). Collect more in the hunting grounds!",styCostNote:"Pick skin, hair and outfit, then press Done — it costs ★{0}. No change, no charge.",styFreeNote:"Your first makeover is free. Have fun!",styPaidDone:"New look done! Paid ★{0}.",styFreeDone:"New look done! (first one free)",lookWhere:"To change your look, visit Grace the designer in New Life Village or Leaders' Village.",nickFreeNote:"Your first change is free.",nickCostNote:"Each change costs ★{0} (you have ★{1}).",nickPoor:"Not enough stars. A nickname change costs ★{0} (you have ★{1}).",
+
  admTitle:"Admin tools",admDesc:"Map travel (M) and invincibility on your own character. Progress still saves; ranking is paused while on.",admOffBtn:"Turn off admin tools",admOn:"🛠 Admin tools on (M: maps · invincible)",admOff:"Admin tools off",
 
  setChar:"Character",setLook:"Change look",setRestart:"Start over",restartAsk:"Really start over? Your level, disciples, outfits and training will be erased and you'll start again on New Life Island. Your nickname stays.",restartYes:"Start over",cancel:"Cancel",lookDone:"Done",guestNow:"You're playing without signing in (saved on this device only).",guestSignIn:"Sign up / sign in",
@@ -364,7 +368,7 @@ ui:{
 hairs:["Short","Bob","Ponytail","Curly"],otypes:["T-shirt","Hoodie"],
 ranks:["Seeker","New believer","NLTC grad","PMD","MD"],
 maps:{isle:"New Life Island",isle_f:"Island Beach",town:"New Life Village",field:"New Life Fields",sunjang:"Leaders' Village",field2:"Wilderness Training Ground",uct:"Cape Town · UCT",uct_f:"Table Mountain",icn:"Korea · Incheon",icn_f:"Incheon Bridge"},
-npc:{mentor:"Haeun (my MD)",guide:"Senior Evangelist",nltc:"NLTC Teacher",n1:"Minji (fresher)",n2:"Daniel (exchange student)",n3:"Sarah (club president)",c1:"Hyunwoo (church senior)",mdt:"MD Trainer",staff:"Director",s1:"Chloe (newcomer)",u1:"Thabo",u2:"Lerato",u3:"Megan",i1:"Eunchae (student)",i2:"Hongyeol (office worker)",i3:"Juhyun (youth leader)"},
+npc:{stylist:"Grace (designer)",mentor:"Haeun (my MD)",guide:"Senior Evangelist",nltc:"NLTC Teacher",n1:"Minji (fresher)",n2:"Daniel (exchange student)",n3:"Sarah (club president)",c1:"Hyunwoo (church senior)",mdt:"MD Trainer",staff:"Director",s1:"Chloe (newcomer)",u1:"Thabo",u2:"Lerato",u3:"Megan",i1:"Eunchae (student)",i2:"Hongyeol (office worker)",i3:"Juhyun (youth leader)"},
 world:{af:"Africa",as:"Asia",eu:"Europe",na:"North America",sa:"South America",oc:"Oceania",za:"South Africa",ke:"Kenya",kr:"South Korea",jp:"Japan",uct:"Cape Town · UCT",su:"Stellenbosch · SU",ufs:"Bloemfontein · UFS",up:"Pretoria · UP",wits:"Johannesburg · Wits",icn:"Incheon",sel:"Seoul",dgu:"Daegu"},
 mobs:{lie:"Lie",hate:"Hatred",envy:"Envy",anger:"Anger",hypo:"Hypocrisy",tempt:"Temptation",pride:"Pride"},
 fruits:["Love","Joy","Peace","Patience","Kindness","Goodness","Faithfulness","Gentleness","Self-control"],

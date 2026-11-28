@@ -58,13 +58,13 @@ const MAPS={
  isle_f:{w:2200,bg:'isle',town:'isle',lvl:0,mobs:['lie','envy','lie','hate'],n:9,spawn:120,
   plats:[L(380,370,240),L(760,300,220),L(1150,370,260),L(1550,300,240),L(1900,360,200)],ropes:[{x:600,top:370},{x:980,top:300},{x:1770,top:300}],npcs:[],portals:[{x:70,to:'isle'}]},
  town:{w:2300,bg:'village',safe:1,spawn:380,plats:[L(560,350,200),L(1480,340,200)],ropes:[{x:740,top:350}],
-  npcs:[{id:'guide',x:440,role:'guide',look:[1,0,1,1,0]},{id:'nltc',x:620,role:'nltc',look:[3,3,0,2,0]},{id:'n1',x:960,look:[0,2,3,3,0]},{id:'n2',x:1220,look:[1,0,2,1,0]},{id:'n3',x:1560,look:[0,2,3,4,1]},{id:'c1',x:1840,look:[1,0,0,6,1]}],
+  npcs:[{id:'guide',x:440,role:'guide',look:[1,0,1,1,0]},{id:'nltc',x:620,role:'nltc',look:[3,3,0,2,0]},{id:'n1',x:960,look:[0,2,3,3,0]},{id:'n2',x:1220,look:[1,0,2,1,0]},{id:'n3',x:1560,look:[0,2,3,4,1]},{id:'c1',x:1840,look:[1,0,0,6,1]},{id:'stylist',x:2040,role:'stylist',look:[1,2,4,4,0]}],
   portals:[{x:90,to:'sunjang',gate:'sunjang',ride:'train',station:1},{x:2200,to:'field'}]},
  field:{w:2700,bg:'forest',town:'town',lvl:0,mobs:['lie','hate','envy','anger'],n:12,boss:1,spawn:120,
   plats:[L(300,370,260),L(680,290,220),L(1020,370,300),L(1120,220,200),L(1480,320,260),L(1820,240,240),L(2100,360,240)],
   ropes:[{x:540,top:370},{x:880,top:290},{x:1300,top:220,bot:370},{x:1720,top:320},{x:2040,top:240}],npcs:[],portals:[{x:70,to:'town'}]},
  sunjang:{w:2200,bg:'village',safe:1,spawn:360,plats:[L(420,350,220),L(1260,330,200)],ropes:[{x:620,top:350}],
-  npcs:[{id:'mdt',x:520,role:'mdt',look:[3,0,0,2,1]},{id:'staff',x:820,role:'staff',look:[2,1,1,6,0]},{id:'s1',x:1450,look:[0,1,4,4,1]}],
+  npcs:[{id:'mdt',x:520,role:'mdt',look:[3,0,0,2,1]},{id:'staff',x:820,role:'staff',look:[2,1,1,6,0]},{id:'s1',x:1450,look:[0,1,4,4,1]},{id:'stylist',x:1720,role:'stylist',look:[1,2,4,4,0]}],
   portals:[{x:80,to:'town',ride:'train',station:1},{x:1100,to:'world',gate:'world'},{x:2100,to:'field2'}]},
  field2:{w:2700,bg:'wild',town:'sunjang',lvl:3,mobs:['hypo','tempt','anger','hate'],n:13,boss:1,spawn:120,
   plats:[L(320,360,240),L(700,280,260),L(1100,360,280),L(1500,280,260),L(1900,350,260),L(2250,260,200)],ropes:[{x:540,top:360},{x:940,top:280},{x:1740,top:280}],npcs:[],portals:[{x:70,to:'sunjang'}]},
@@ -212,7 +212,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -387,10 +387,20 @@ async function copyLink(){try{await navigator.clipboard.writeText(shareText());r
 // 내 캐릭터로 관리자 도구: 맵 이동(M) · 무적. 저장과 같이 하기는 그대로, 랭킹에는 안 올라가요.
 function adminTools(on){admin=!!on;$('adminTravel').textContent=adminText('관리자 · 맵 이동 (M)','Test mode · Maps (M)');$('adminTravel').hidden=!on;$('adminTravel').onclick=()=>{if(admin&&mode==='play')flow(adminMaps)};
   $('adminExit').hidden=!on;$('adminExit').textContent=t('admOffBtn');$('adminExit').onclick=()=>adminTools(false);say(on?'admOn':'admOff')}
-// 외모 바꾸기: 캐릭터 화면을 '꾸미기' 모드로 열어요 (기록은 그대로)
-function openLookEdit(){mode='make';clearKeys();buildMake();$('nm').value=name;$('nm').disabled=true;
-  for(const id of['bMake','bCont','bAdmin'])$(id).hidden=true;$('bLook').hidden=false;mkMsg('');$('ovMake').classList.add('on')}
-$('bLook').addEventListener('click',()=>{$('nm').disabled=false;$('bLook').hidden=true;$('bMake').hidden=false;$('bCont').hidden=!saved;$('ovMake').classList.remove('on');mode='play';save();pushPresence(true);cv.focus()});
+// 외모 바꾸기: 마을의 디자이너에게서만. 첫 번째는 무료, 다음부터 ★300
+const LOOK_COST=300,NICK_COST=500;
+let lookEdit=null;
+async function stylistFlow(){const nm=npcN('stylist'),free=!(P.lf>0),st=Math.floor(P.stars);
+  const r=await step({who:nm,npc:npcLine(nm,free?t('styFree'):t('styPaid',LOOK_COST,st)),keep:1,opts:[{t:t('styStart'),ok:1,v:1},{t:t('styLater'),ok:1,v:0}]});
+  if(!r.v)return;if(!free&&st<LOOK_COST){await step({who:nm,npc:npcLine(nm,t('styPoor',LOOK_COST,st)),btn:t('ok'),noStop:1});return}
+  setTimeout(()=>openLookEdit(free?0:LOOK_COST),0)}
+function openLookEdit(cost){lookEdit={cost,before:look.slice()};mode='make';clearKeys();buildMake();$('nm').value=name;$('nm').disabled=true;
+  for(const id of['bMake','bCont','bAdmin'])$(id).hidden=true;$('bLook').hidden=false;$('bLookX').hidden=false;mkMsg(cost?'styCostNote':'styFreeNote',cost);$('ovMake').classList.add('on')}
+function closeLookEdit(){$('nm').disabled=false;$('bLook').hidden=true;$('bLookX').hidden=true;$('bMake').hidden=false;$('bCont').hidden=!saved;$('ovMake').classList.remove('on');mkMsg('');mode='play';cv.focus()}
+$('bLook').addEventListener('click',()=>{const e=lookEdit;lookEdit=null;
+  if(e&&look.join()!==e.before.join()){P.lf=(P.lf|0)+1;if(e.cost)P.stars-=e.cost;say(e.cost?'styPaidDone':'styFreeDone',e.cost)}
+  closeLookEdit();save();pushPresence(true)});
+$('bLookX').addEventListener('click',()=>{if(lookEdit)look=lookEdit.before.slice();lookEdit=null;closeLookEdit()});
 // 처음부터 다시하기: 닉네임은 그대로, 새 캐릭터로 시작
 function openRestart(){mode='make';clearKeys();saved=null;$('nm').value=name;$('nm').disabled=false;$('bCont').hidden=true;$('bLook').hidden=true;$('bMake').hidden=false;buildMake();mkMsg('');$('ovMake').classList.add('on')}
 
@@ -401,11 +411,11 @@ async function settings(){
     const signed=window.NET&&NET.enabled&&NET.signedIn;
     $('dlgP').innerHTML=`<h2>⚙ ${esc(t('settings'))}</h2>
       <div class="setSec"><b>${esc(t('setBag'))}</b><p class="ref">${esc(t('setBagHint'))}</p><div class="row"><button class="btn sm main" id="stBag">🎒 ${esc(t('setBagOpen'))}</button></div></div>
-      <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))}</p>
-        <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}</button></div>
+      <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))} ${esc(P.nf>0?t('nickCostNote',NICK_COST,Math.floor(P.stars)):t('nickFreeNote'))}</p>
+        <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}${P.nf>0?` (★${NICK_COST})`:''}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
       <div class="setSec"><b>${esc(t('shareTitle'))}</b><p class="ref">${esc(t('shareHint'))}</p><div class="row shareRow"><button class="btn sm wa" id="stWa">💬 WhatsApp</button><button class="btn sm" id="stShare">📤 ${esc(t('shareOther'))}</button><button class="btn sm" id="stCopy">🔗 ${esc(t('shareCopy'))}</button></div></div>
-      <div class="setSec"><b>${esc(t('setChar'))}</b><div class="row"><button class="btn sm" id="stLook">🎨 ${esc(t('setLook'))}</button><button class="btn sm" id="stReset">↺ ${esc(t('setRestart'))}</button></div>
+      <div class="setSec"><b>${esc(t('setChar'))}</b><p class="ref">🎨 ${esc(t('lookWhere'))}</p><div class="row"><button class="btn sm" id="stReset">↺ ${esc(t('setRestart'))}</button></div>
         ${confirmReset?`<p class="lgMsg">${esc(t('restartAsk'))}</p><div class="row"><button class="btn sm" id="stResetNo">${esc(t('cancel'))}</button><button class="btn sm main" id="stResetYes">${esc(t('restartYes'))}</button></div>`:''}</div>
       ${window.NET&&NET.enabled&&!signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(t('guestNow'))}</p><div class="row"><button class="btn sm main" id="stSignIn">${esc(t('guestSignIn'))}</button></div></div>`:''}
       ${admin&&!adminBuild?`<div class="setSec"><b>🛠 ${esc(t('admTitle'))}</b><p class="ref">${esc(t('admDesc'))}</p><div class="row"><button class="btn sm" id="stAdmMaps">🗺 ${esc(adminText('맵 이동 (M)','Maps (M)'))}</button><button class="btn sm" id="stAdmOff">${esc(t('admOffBtn'))}</button></div></div>`:''}
@@ -420,7 +430,7 @@ async function settings(){
       const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
       $('stFs').onclick=()=>{toggleFullscreen();res('re')};
       $('stBag').onclick=()=>res('bag');
-      $('stLook').onclick=()=>res('look');$('stReset').onclick=()=>res('askReset');
+$('stReset').onclick=()=>res('askReset');
       const rn=$('stResetNo');if(rn)rn.onclick=()=>res('noReset');const ry=$('stResetYes');if(ry)ry.onclick=()=>res('reset');
       const si=$('stSignIn');if(si)si.onclick=()=>res('signin');
       const ao=$('stAdmOff');if(ao)ao.onclick=()=>res('admOff');const am=$('stAdmMaps');if(am)am.onclick=()=>res('admMaps');
@@ -436,15 +446,15 @@ async function settings(){
     if(r==='admMaps'){await adminMaps();return}
     if(r==='adm'){if($('stAdm').value.trim()===ADMIN_CODE){adminTools(true);admGate=false;msg=t('admOn');ok=true;continue}msg=adminText('코드가 달라요','Wrong code');ok=false;continue}
     if(r==='admOff'){adminTools(false);msg='';continue}
-    if(r==='look'){setTimeout(openLookEdit,0);return}
     if(r==='reset'){setTimeout(openRestart,0);return}
     if(r==='signin'){try{localStorage.removeItem('ssm-guest')}catch(e){}save();location.reload();return}
     if(r==='shared'){msg='';ok=false;continue}
     if(r==='share'||r==='copy'){const k=r==='share'?await shareOther():await copyLink();msg=k==='copied'?t('shareCopied'):k==='fail'?t('shareFail'):'';ok=k!=='fail';continue}
     if(r==='nick'){const n=$('stNick').value.trim();
       if(n===name){msg='';continue}
+      const paid=P.nf>0;if(paid&&P.stars<NICK_COST){msg=t('nickPoor',NICK_COST,Math.floor(P.stars));ok=false;continue}
       $('stMsg').textContent=t('authLoading');const bad=await claimNick(n,name);
-      if(bad){msg=t(bad,n);ok=false}else{name=n;save();pushPresence(true);if(window.NET&&NET.signedIn)NET.setOnline({n:name,m:P.map});msg=t('nickSaved',n);ok=true}}
+      if(bad){msg=t(bad,n);ok=false}else{name=n;P.nf=(P.nf|0)+1;if(paid)P.stars-=NICK_COST;save();pushPresence(true);if(window.NET&&NET.signedIn)NET.setOnline({n:name,m:P.map});msg=t('nickSaved',n);ok=true}}
     else{msg='';ok=false}
   }
 }
@@ -973,6 +983,7 @@ async function inventory(){
 function talk(npc){
   const key=P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
   dlgFaceNext={look:npc.look,name:nm,book:npc.role==='nltc'||npc.role==='guide'||npc.role==='mentor'};
+  if(npc.role==='stylist')return flow(stylistFlow);
   if(npc.role==='mentor')return P.rank<1?flow(tutorial):flow(myFuFlow);
   if(npc.role==='guide')return flow(guideFlow);
   if(npc.role==='nltc')return flow(nltcFlow);
@@ -992,6 +1003,7 @@ function talk(npc){
   return flow(pe.kind==='sfl'?sfl:evangelize,npc,key);
 }
 function npcMark(n){
+  if(n.role==='stylist')return '';
   if(n.role==='mentor')return P.rank<1?'?':P.my<6&&P.lv>=myReq(P.my)?'♥':'';
   if(n.role==='guide')return P.rank<1?'?':'';
   if(n.role==='nltc')return P.rank>=1&&P.rank<2&&(P.nltc<NLTC_N()?P.lv>=nltcReq(P.nltc):P.evk.length>=EV_NEED)?'!':'';
