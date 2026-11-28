@@ -217,7 +217,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[]}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -909,12 +909,22 @@ async function staffFlow(){
     await new Promise((res,rej)=>{$('pX').onclick=()=>rej('stop');$('pY').onclick=()=>{if([...$('dlgP').querySelectorAll('[data-p]')].every(c=>c.checked))res(1);else $('sfb').textContent=t('checkAll')};$('pY').focus()});
     P.pledge=true;save();await step({who,npc:npcLine(who,t('pledgeThanks')),btn:t('startInterview')});
   }
-  const pool=shuffle([...C().nltc,...C().mdt].flatMap(l=>l.qs)).slice(0,4);
-  for(let i=0;i<pool.length;i++)await step({who:t('interviewN',i+1),...QQ(pool[i],t('tryAgain'))});
+  const iv=C().mdInterview;
+  for(let i=0;i<iv.length;i++)await step({who:t('interviewN',i+1),...QQ(iv[i],t('tryAgain'))});
+  await pickIdentity(who);
   P.rank=3;gain(60);save();say('pmdMsg');fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   const cz=unlockCos('scarf');
   await step({title:t('pmdTitle'),body:`<p>${esc(t(P.conv.length?'pmdBodyHas':'pmdBodyNone'))}</p>${cz}<p class="ref">EXP +60</p>`,btn:t('continue'),noStop:1});
   await promote();
+}
+// 나의 순장 고백: MD Handbook의 단어 중 3개를 골라 문장을 만들어요
+function idSentence(ix){const w=C().mdWords,a=(ix||[]).map(i=>w[i]).filter(Boolean);if(!a.length)return '';
+  const joined=lang==='ko'?a.join(', '):a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];return t('idSentence',joined)}
+async function pickIdentity(who){let sel=Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[];
+  await new Promise(res=>{const paint=()=>{$('dlgP').innerHTML=`<h2>${esc(t('idTitle'))}</h2><p>${esc(t('idPick'))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${C().mdWords.map((w,i)=>`<button class="btn sm ${sel.includes(i)?'main':''}" data-w="${i}">${esc(w)}</button>`).join('')}</div><div class="card"><p><b>${esc(idSentence(sel)||'…')}</b></p></div><div class="fb" id="ifb"></div><div class="row"><button class="btn main" id="iY">${esc(t('idDone'))}</button></div>`;
+    $('dlgP').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(sel.includes(i))sel=sel.filter(x=>x!==i);else if(sel.length<3)sel.push(i);paint()});
+    $('iY').onclick=()=>{if(sel.length===3)res(1);else $('ifb').textContent=t('idNeed3')};};paint();$('ovDlg').classList.add('on')});
+  P.mdWho=sel;save();await step({who,title:t('idTitle'),body:`<div class="card"><p><b>${esc(idSentence(sel))}</b></p></div>`,btn:t('continue')});
 }
 function unlockCos(id){if(P.cos.includes(id))return '';P.cos.push(id);if(!P.wear.includes(id))P.wear.push(id);save();fx.push({x:P.x+15,y:P.y-40,txt:t('gotCos',C().cos[id]),life:110,info:1});return `<p class="cos">${esc(t('gotCos',C().cos[id]))}</p>`}
 async function promote(){
@@ -988,9 +998,11 @@ async function worldMap(from){
  const back=from||'sunjang',screen=$('atlasScreen'); let continent=null,country=null;
  $('ovDlg').classList.remove('on'); screen.hidden=false; cv.style.visibility='hidden';
  try {for(;;){const w=C().world;
- const options=country?activeWorldOptions(country).map(o=>({label:o.t,value:o.map})):continent?activeCountries(continent).map(o=>({label:countryLabel(o,w),value:o.id})):WORLD.filter(o=>activeCountries(o).length).map(o=>({label:w[o.id],value:o.id}));
+ const options=country?activeWorldOptions(country).map(o=>({label:o.t,value:o.map})):continent?activeCountries(continent).map(o=>({label:countryLabel(o,w),value:o.id})):WORLD.filter(o=>activeCountries(o).length).map(o=>({label:w[o.id],value:o.id}))
+ if(!country&&!continent&&back!=='sunjang')options.push({label:'🏠 '+t('goHome',mapName('sunjang')),value:'home'});
  screen.innerHTML=`<header class="atlasHead"><div><small>Movements everywhere!</small><h2>${esc(t('worldTitle'))}</h2></div><button class="atlasBtn" data-nav="back">‹ ${esc(country||continent?(lang==='ko'?'뒤로':'Back'):mapName(back))}</button></header><div class="atlasStage">${atlasSVG(w)}<div class="atlasChoices"><strong>${esc(country?countryLabel(country,w):continent?w[continent.id]:(lang==='ko'?'대륙 선택':'Choose a continent'))}</strong><div class="atlasOptions">${options.map(o=>`<button class="atlasBtn" data-pick="${esc(o.value)}">${esc(o.label)} <span>›</span></button>`).join('')}</div></div></div><footer>${esc(lang==='ko'?'대륙 → 국가 → 지역을 선택하세요':'Choose a continent, country and region')}</footer>`;
  const selection=await new Promise(resolve=>{screen.querySelector('[data-nav]').onclick=()=>resolve('back');screen.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>resolve(el.dataset.pick));screen.querySelectorAll('.ct:not(.lock)').forEach(el=>{el.onclick=()=>resolve('continent:'+el.dataset.c);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();resolve('continent:'+el.dataset.c)}}});screen.querySelector('[data-nav]').focus();});
+ if(selection==='home'){pendingTrip={kind:'plane',to:'sunjang',from:'world',orig:back,home:1};return}
  if(selection==='back'){if(country)country=null;else if(continent)continent=null;else return;continue}
  if(selection.startsWith('continent:')){continent=WORLD.find(c=>c.id===selection.split(':')[1]);country=null;continue}
  if(country){pendingTrip={kind:'plane',to:selection,from:'world',orig:back};return}
@@ -1034,7 +1046,7 @@ async function inventory(){
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
-      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}</div>`;
+      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
     }
     $('dlgP').innerHTML=`<div class="sp"><h2>${esc(t('bag'))}</h2><div class="langs">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div><div class="row tabs">${tabs.map(([k,l])=>`<button class="btn ${k===tab?'main':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${body}<div class="row"><button class="btn main" id="iX">${esc(t('close'))}</button></div>`;
     const wp=$('wPv');if(wp){const x=wp.getContext('2d');x.save();x.scale(2,2);drawChar(x,30,66,look,1,0,{wear:P.wear});x.restore()}
@@ -1634,7 +1646,7 @@ let trip=null,pendingTrip=null;
 const TRIP_LEN=170;
 function startTrip(kind,to,from){clearKeys();trip={kind,to,from,t:0};mode='trip';$('log').style.visibility='hidden'}
 function endTrip(){const tr=trip;trip=null;mode='play';$('log').style.visibility='';enterMap(tr.to,tr.from);
-  if(tr.kind==='plane'){say('sent',mapName(tr.to));unlockCos('pack')}cv.focus()}
+  if(tr.kind==='plane'&&!tr.home){say('sent',mapName(tr.to));unlockCos('pack')}cv.focus()}
 function skipTrip(){if(trip&&trip.t>25)trip.t=TRIP_LEN}
 addEventListener('keydown',e=>{if(mode==='trip'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp'||e.code==='Escape')){skipTrip();e.preventDefault()}});
 cv.addEventListener('pointerdown',()=>{if(mode==='trip')skipTrip()});
@@ -1769,7 +1781,7 @@ function drawTrip(){
     g.font='700 26px "Jua","Pretendard",sans-serif';g.textAlign='center';g.fillStyle='#4d5f7b';g.fillText('✈',ax+(bx2-ax)*Math.min(1,p*1.05),ly+9);
     g.font='600 17px "Pretendard",sans-serif';g.fillStyle='#3d2b26';g.fillText(mapName(tr.orig||'sunjang'),ax,ly+34);g.fillText(mapName(tr.to),bx2,ly+34);
   }
-  drawTripBadge(t(k==='boat'?'tripBoat':k==='train'?'tripTrain':'tripPlane',mapName(tr.to)));
+  drawTripBadge(t(k==='boat'?'tripBoat':k==='train'?'tripTrain':tr.home?'tripHome':'tripPlane',mapName(tr.to)));
   const fade=T<14?1-T/14:T>TRIP_LEN-14?(T-(TRIP_LEN-14))/14:0;if(fade>0){g.fillStyle=`rgba(255,250,240,${fade})`;g.fillRect(0,0,W,H)}
   g.restore();
   if(tr.t>=TRIP_LEN)endTrip();
@@ -1956,7 +1968,7 @@ async function startRoom(){try{if(adminBuild||room)return;let r=null;if(window.N
 if(!(window.NET&&NET.enabled))startRoom();
 
 let talkOn=false;
-function loop(){document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;pendingTrip=null}
+function loop(){document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;trip.home=pendingTrip.home;pendingTrip=null}
   if(mode==='trip'){drawTrip();requestAnimationFrame(loop);return}
   if(mode==='play')update();bg();world();hud();
   if(IS_MOBILE){const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(n=>near(n.x,40))||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
