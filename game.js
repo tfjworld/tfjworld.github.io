@@ -1040,9 +1040,26 @@ async function nltcFlow(){
   if(done&&P.nltc>=NLTC_N()&&P.rank<2){P.rank=2;save();say('nltcDoneMsg');const cz=unlockCos('vest');
     await step({title:t('nltcDoneTitle'),body:`<p>${esc(t('nltcDoneBody1'))}</p><p>${esc(t('nltcDoneBody2'))}</p>${cz}`,btn:t('goShare'),noStop:1})}
 }
+
+// ================= MD 훈련 초대 장면 =================
+let inviteLater=false;
+async function mdInviteScene(){const who=npcN('staff');
+  await step({who,npc:npcLine(who,dL(`${name}님, 순장마을에 온 걸 환영해요! LTC를 마치고 친구에게 복음까지 전했다니 정말 기뻐요.`,`Welcome to Leaders' Village, ${name}! You finished NLTC and even shared the gospel with a friend. I'm so glad.`)),btn:t('next'),noStop:1});
+  const S=[[dL('전도','WIN'),dL('복음을 듣고 영접','Heard and believed')],[dL('양육','BUILD'),dL('순모임으로 자라기','Grew in follow-up')],[dL('훈련','TRAIN'),dL('순장으로 준비','Prepare as an MD')],[dL('파송','SEND'),dL('세상으로 보내짐','Sent to the world')]];
+  const path=`<div class="journey">${S.map((x,i)=>`<div class="${i<2?'done':i===2?'now':''}"><b>${i<2?'✓ ':i===2?'📍 ':''}${esc(x[0])}</b>${esc(x[1])}${i===2?`<em>${esc(dL('지금 여기','You are here'))}</em>`:''}</div>`).join('<i>›</i>')}</div>`;
+  await step({who,title:dL('제자의 여정','The Discipleship Journey'),npc:npcLine(who,dL('지금까지는 복음을 듣고 양육을 받았죠. 이제는 다른 사람을 세우는 사람이 될 차례예요.','So far you have been reached and built up. Now it is your turn to build up others.')),body:path,btn:t('next'),noStop:1});
+  const card=`<div class="invite"><span class="seal">💌</span><p class="to">${esc(dL('받는 사람','To'))} · <b>${esc(name)}</b></p>
+    <p>${esc(dL('예비순장훈련(MDT)에 당신을 초대합니다. 순장은 대단한 사람이 아니라, 한 사람 곁에 끝까지 머무는 사람이에요.','You are invited to MD Training (MDT). An MD is not someone extraordinary, but someone who stays beside one person to the end.'))}</p>
+    <blockquote>${esc(dL('“또 네가 많은 증인 앞에서 내게 들은 바를 충성된 사람들에게 부탁하라 그들이 또 다른 사람들을 가르칠 수 있으리라”','“What you have heard from me in the presence of many witnesses entrust to faithful men, who will be able to teach others also.”'))}<cite>${esc(dL('디모데후서 2:2','2 Timothy 2:2'))}</cite></blockquote>
+    <p class="from">${esc(dL('보내는 사람','From'))} · ${esc(who)}</p></div>`;
+  const r=await step({who,title:dL('초대장','An Invitation'),body:card,keep:1,noStop:1,opts:[{t:dL('훈련에 참여하기','Join MD Training'),ok:1,v:1},{t:dL('조금 더 생각해 볼게요','Let me think about it'),ok:1,v:0}]});
+  if(!r.v){inviteLater=true;await step({who,npc:npcLine(who,dL('괜찮아요. 준비되면 저나 MD 훈련관에게 말을 걸어 주세요.','That is okay. When you are ready, talk to me or the MD Trainer.')),btn:t('ok'),noStop:1});return false}
+  P.mdInvite=true;save();for(let i=0;i<14;i++)fx.push({x:P.x+15+(Math.random()-.5)*60,y:P.y-10-Math.random()*40,txt:i%2?'✨':'💛',life:70+i*3,info:1});
+  navSet('sunjang:mdt');say('inviteGo');return true}
+function maybeInvite(){if(admin||P.mdInvite||inviteLater||P.rank!==2||P.mdt>0)return;setTimeout(()=>{if(mode==='play'&&P.map==='sunjang'&&!P.mdInvite){const st=MAPS.sunjang.npcs.find(n=>n.id==='staff');dlgFaceNext={look:st.look,name:npcN('staff')};flow(mdInviteScene)}},700)}
 async function mdtFlow(){
   if(admin)return course(C().mdt,dL('CCC 예비순장훈련','MDT'),()=>P.mdt,v=>P.mdt=v);
-  if(!P.mdInvite){await step({who:npcN('staff'),npc:npcLine(npcN('staff'),dL('예비순장훈련에 초대합니다. 함께 순장으로 성장해요.','I invite you to MD training. Let us grow together as disciple makers.')),btn:dL('훈련에 참여하기','Join training')});P.mdInvite=true;save();}
+  if(!P.mdInvite&&P.mdt===0){if(!await mdInviteScene())return}else if(!P.mdInvite){P.mdInvite=true;save()}
   const done=await course(C().mdt,dL('CCC 예비순장훈련','MDT'),()=>P.mdt,v=>P.mdt=v);
   if(done&&P.mdt>=C().mdt.length){say('mdtDoneMsg');await step({title:t('mdtDoneTitle'),body:`<p>${esc(t('mdtDoneBody'))}</p>`,btn:t('ok'),noStop:1})}
 }
@@ -1061,6 +1078,7 @@ async function staffFlow(){
   if(P.rank>=5)return fourGenerationsFlow(who);
   if(P.rank===4)return leadershipFlow(who);
   if(P.rank===3){await step({who,npc:npcLine(who,t('staffPMD')),btn:t('goShare'),noStop:1});return}
+  if(P.rank===2&&!P.mdInvite&&P.mdt===0){await mdInviteScene();return}
   const req=[[t('reqNLTC'),P.nltc>=C().nltc.length],[t('reqMDT'),P.mdt>=C().mdt.length],[t('reqPledge'),P.pledge]];
   await step({who,title:t('pmdPath'),body:`<div class="list">${req.map(r=>`<div class="li">${esc(r[0])}<span class="${r[1]?'ok':''}">${esc(r[1]?t('done'):t('notYet'))}</span></div>`).join('')}<div class="li">${esc(t('interview'))}<span>${esc(t('lastStep'))}</span></div></div><p class="ref">${esc(t('pmdNote'))}</p>`,btn:t('continue')});
   if(!req[0][1]||!req[1][1]){await step({who,npc:npcLine(who,t('staffNotReady')),btn:t('ok'),noStop:1});return}
@@ -1368,7 +1386,7 @@ function npcMark(n){
   if(n.role==='guide')return P.rank<1?'?':'';
   if(n.role==='nltc')return P.rank>=1&&P.rank<2&&(P.nltc<NLTC_N()?P.lv>=nltcReq(P.nltc):P.evk.length>=EV_NEED)?'!':'';
   if(n.role==='mdt')return P.mdt<C().mdt.length?'!':'';
-  if(n.role==='staff')return P.rank<3&&P.mdt>=C().mdt.length?'!':'';
+  if(n.role==='staff')return P.rank===2&&!P.mdInvite&&P.mdt===0?'!':P.rank<3&&P.mdt>=C().mdt.length?'!':'';
   const c=convOf(P.map+':'+n.id);
   if(c)return P.rank>=4&&(discipleCare(c)<=40||(c.fu<6&&now()-c.t>FU_WAIT)||(c.fu>=6&&(c.coach||0)<3))?'♥':'';
   const d=P.decl[P.map+':'+n.id];
@@ -1416,6 +1434,7 @@ function enterMap(id,fromId){
   bossT=m.boss?600:0;msg=mapName(id)+' · '+t(m.safe?'town':'field')+(m.safe?'':' '+diffStars(m.lvl||0));msgT=120;
   if(id==='sky')skyArrive(fromId);
   if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:id});save();pushPresence(true);
+  if(id==='sunjang')maybeInvite();
 }
 function skyArrive(from){P.hp=P.mhp;P.mp=P.mmp;P.sky=P.sky||{};
   if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st)}
