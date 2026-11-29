@@ -27,7 +27,7 @@ ui:{
 
  loginTitle:"TFJ World 로그인",loginSub:"이메일과 PIN 4자리로 가입하면 어느 기기에서든 이어서 할 수 있어요.",emailLbl:"이메일",pinLbl:"PIN (숫자 4자리)",signIn:"로그인",signUp:"가입하기",forgotPin:"PIN을 잊었어요",playGuest:"로그인 없이 하기 (이 기기에만 저장)",signOut:"로그아웃",newPinLbl:"새 PIN (숫자 4자리)",newPin2Lbl:"새 PIN 한 번 더",setPin:"PIN 바꾸기",importYes:"가져오기",importNo:"새로 시작",importAsk:"이 기기에 있던 캐릭터 「{0}」 (Lv.{1})를 내 계정으로 가져올까요?",resetFor:"{0} 계정의 새 PIN을 정해 주세요.",authLoading:"잠시만요…",authBadEmail:"이메일 주소를 확인해 주세요.",authPin4:"PIN은 숫자 4자리예요.",authTaken:"이미 가입된 이메일이에요. 로그인해 주세요.",authWrong:"이메일 또는 PIN이 맞지 않아요.",authTooMany:"시도가 너무 많았어요. 잠시 후 다시 해 주세요.",authNetwork:"인터넷 연결을 확인해 주세요.",authLinkOld:"재설정 링크가 만료됐어요. 다시 요청해 주세요.",authFail:"문제가 생겼어요. 다시 해 주세요.",resetSent:"{0}(으)로 PIN 재설정 메일을 보냈어요. 메일의 링크를 눌러 새 PIN을 정하세요. (스팸함도 확인해 주세요)",pinMismatch:"두 PIN이 달라요.",pinChanged:"PIN을 바꿨어요! 새 PIN으로 로그인해 주세요.",
 
- skyBonus:"☁ 하늘 기도 정원 발견! 체력 회복 · EXP +{0} · 별 +{1}",skyRest:"☁ 하늘 기도 정원에서 쉬며 체력을 회복했어요",
+ skyBonus:"☁ {2} 발견! 체력 회복 · EXP +{0} · 별 +{1}",skyRest:"☁ 하늘 기도 정원에서 쉬며 체력을 회복했어요",
 
  gCampusShare:"{0}: 캠퍼스 친구 {1}명에게 복음을 전해요",gCampusDone:"{0}의 친구들에게 모두 전했어요! 순원을 양육하거나 다른 캠퍼스로 파송받아요",
 
@@ -307,7 +307,7 @@ ui:{
 
  loginTitle:"Sign in to TFJ World",loginSub:"Sign up with your email and a 4-digit PIN to continue on any device.",emailLbl:"Email",pinLbl:"PIN (4 digits)",signIn:"Sign in",signUp:"Sign up",forgotPin:"Forgot PIN",playGuest:"Play without signing in (saved on this device)",signOut:"Sign out",newPinLbl:"New PIN (4 digits)",newPin2Lbl:"New PIN again",setPin:"Change PIN",importYes:"Bring it",importNo:"Start fresh",importAsk:"Bring the character “{0}” (Lv.{1}) on this device into your account?",resetFor:"Choose a new PIN for {0}.",authLoading:"One moment…",authBadEmail:"Please check the email address.",authPin4:"The PIN is 4 digits.",authTaken:"This email is already registered. Please sign in.",authWrong:"Email or PIN is incorrect.",authTooMany:"Too many tries. Please wait a moment.",authNetwork:"Please check your internet connection.",authLinkOld:"This reset link has expired. Please request a new one.",authFail:"Something went wrong. Please try again.",resetSent:"We sent a PIN reset email to {0}. Open the link to set a new PIN (check spam too).",pinMismatch:"The two PINs don't match.",pinChanged:"PIN changed! Sign in with your new PIN.",
 
- skyBonus:"☁ Found the Sky Prayer Garden! Healed · EXP +{0} · ★ +{1}",skyRest:"☁ You rested in the Sky Prayer Garden and recovered",
+ skyBonus:"☁ Found {2}! Healed · EXP +{0} · ★ +{1}",skyRest:"☁ You rested in the Sky Prayer Garden and recovered",
 
  gCampusShare:"{0}: share the gospel with {1} campus friend(s)",gCampusDone:"You've shared with everyone at {0}! Follow up your disciples or go to another campus",
 

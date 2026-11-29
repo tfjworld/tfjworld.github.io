@@ -68,7 +68,7 @@ const MAPS={
  field:{w:2700,bg:'forest',town:'town',lvl:0,mobs:['lie','hate','envy','anger'],n:12,boss:1,spawn:120,
   plats:[L(300,370,260),L(680,290,220),L(1020,370,300),L(1120,220,200),L(1480,320,260),L(1820,240,240),L(2100,360,240)],
   ropes:[{x:540,top:370},{x:880,top:290},{x:1300,top:220,bot:370},{x:1720,top:320},{x:2040,top:240}],npcs:[],portals:[{x:70,to:'town'}]},
- sunjang:{w:2200,bg:'village',safe:1,spawn:360,plats:[L(420,350,220),L(1260,330,200)],ropes:[{x:620,top:350}],
+ sunjang:{w:2200,bg:'village',safe:1,spawn:360,plats:[L(420,350,220)],ropes:[{x:620,top:350}],
   npcs:[{id:'mdt',x:520,role:'mdt',look:[3,0,0,2,1]},{id:'staff',x:820,role:'staff',look:[2,1,1,6,0]},{id:'s1',x:1450,look:[0,1,4,4,1]}],
   portals:[{x:80,to:'town',ride:'train',station:1},{x:1100,to:'world',gate:'world'},{x:2100,to:'field2'}]},
  field2:{w:2700,bg:'wild',town:'sunjang',lvl:3,mobs:['hypo','tempt','anger','hate'],n:13,boss:1,spawn:120,
@@ -209,6 +209,19 @@ MAPS.sunjang.plats.push(L(1540,180,190));MAPS.sunjang.ropes.push({x:1562,top:180
 MAPS.sunjang.portals.push({x:1650,y:180,to:'garden'},{x:1990,to:'myhome',gate:'home'});
 MAPS.myhome={w:1500,bg:'home',safe:1,spawn:200,plats:[],ropes:[],npcs:[],portals:[]};
 MAPS.sky={w:1500,bg:'sky',safe:1,spawn:300,plats:[L(520,370,200),L(900,300,220)],ropes:[],npcs:[],portals:[{x:140,to:'town'}]};
+const PRAYER_RETREATS={
+  isle_f:{theme:'coast',ko:'바닷가 찻집',en:'Seaside tea room'},
+  field2:{theme:'oasis',ko:'오아시스 천막',en:'Oasis tent'},
+  uct_f:{theme:'ridge',ko:'산장 카페',en:'Mountain café'}
+};
+for(const [field,retreat] of Object.entries(PRAYER_RETREATS)){
+  const entrance=MAPS[field].portals.find(portal=>portal.to==='sky');
+  if(!entrance)continue;
+  const id='sky_'+field;
+  MAPS[id]={...MAPS.sky,retreat,plats:[],portals:[{x:140,to:field}]};
+  entrance.to=id;
+}
+const isPrayerRetreat=id=>MAPS[id]?.bg==='sky';
 // Regional field connections, ground-level and reciprocal.
 
 const diffStars=l=>{const n=l<=1?1:l<=3?2:l<=5?3:l<=7?4:5;return '★'.repeat(n)+'☆'.repeat(5-n)};
@@ -217,7 +230,7 @@ for(const m of Object.values(MAPS)){for(const r of m.ropes)r.bot=r.bot||GROUND;m
 const WORLD=[{id:'af',x:520,y:270,cs:[{id:'za',camps:[{id:'uct',map:'uct'},{id:'su',map:'su'},{id:'ufs',map:'ufs'},{id:'up',map:'up'},{id:'wits',map:'wits'}]},{id:'ke',camps:[]}]},
  {id:'as',x:720,y:160,cs:[{id:'kr',camps:[{id:'icn',map:'icn'},{id:'sel',map:'sel'},{id:'dgu',map:'dgu'},{id:'bsn',map:'bsn'}]},{id:'jp',camps:[]}]},
  {id:'eu',x:500,y:120,cs:[]},{id:'na',x:200,y:130,cs:[]},{id:'sa',x:290,y:300,cs:[]},{id:'oc',x:820,y:320,cs:[]}];
-const mapName=id=>/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?shopText('미용사','Stylist'):id.startsWith('tailor_')?shopText('의상실','Tailor'):C().npc[id]||id;
+const mapName=id=>MAPS[id]?.retreat?dL(MAPS[id].retreat.ko,MAPS[id].retreat.en):/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?shopText('미용사','Stylist'):id.startsWith('tailor_')?shopText('의상실','Tailor'):C().npc[id]||id;
 const worldListLabel=(countryId,campId,w)=>{
   if(countryId==='za') return w[campId]||mapName(campId);
   if(countryId==='kr') return (w[campId]||mapName(campId)).split(' · ')[0];
@@ -243,7 +256,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,path:P.path&&typeof P.path==='object'?P.path:null,minAt:P.minAt||0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -632,10 +645,10 @@ function startDM(){if(!(window.NET&&NET.enabled&&NET.signedIn))return;
 // 순간이동: 다른 맵으로만, ★100 (관리자 도구가 켜져 있으면 무료)
 const TP_COST=100;
 function tpTo(m){if(!canReach(m))return t('tpLocked',mapName(m));if(m===P.map)return t('tpSameMap');
-  const free=admin;if(!free&&Math.floor(P.stars)<TP_COST)return t('tpPoor',TP_COST,Math.floor(P.stars));
-  if(!free)P.stars-=TP_COST;enterMap(m);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});return null}
+  const free=admin,tc=job('admin')?TP_COST/2:TP_COST;if(!free&&Math.floor(P.stars)<tc)return t('tpPoor',tc,Math.floor(P.stars));
+  if(!free)P.stars-=tc;enterMap(m);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});return null}
 // 순간이동: 지금 내 단계로 갈 수 있는 곳만
-function canReach(m){if(!MAPS[m])return false;if(admin)return true;if(m==='sky')return false;if(/^isle/.test(m))return true;
+function canReach(m){if(!MAPS[m])return false;if(admin)return true;if(isPrayerRetreat(m))return false;if(m==='sky')return false;if(/^isle/.test(m))return true;
   if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
   if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2'||m==='garden')return true;return !gateCheck('world')}
 // 랭킹에서 누른 사람 정보: 캐릭터 · 직분 · 기록 · 접속 위치 + 이동 · 쪽지
@@ -932,7 +945,7 @@ async function sfl(npc,key){
 // ================= 양육 순모임 (새 생활의 시작 6강) =================
 // Phase 4: pastoral gameplay, separate from the source lessons.
 const dL=(ko,en)=>lang==='ko'?ko:en;
-function discipleCare(c){return Math.max(0,Math.min(100,100-Math.floor(Math.max(0,(P.careClock||0)-(c.careAt??(P.careClock||0)))/36000)*15));}
+function discipleCare(c){return Math.max(0,Math.min(100,100-Math.floor(Math.max(0,(P.careClock||0)-(c.careAt??(P.careClock||0)))/36000)*(job('campus')?8:15)));}
 function touchCare(c){c.careAt=P.careClock||0;save();}
 function discipleStyle(c){return Array.from(c.k).reduce((a,x)=>a+x.charCodeAt(0),0)%6;}
 async function careMeeting(npc,c,preview=false){const nm=npcN(npc.id);await step({who:nm,npc:npcLine(nm,dL('요즘 조금 지쳐서 쉬고 싶어요.','I have been tired lately and need a little rest.')),keep:1,opts:[{t:dL('안부를 묻고 들어주기','Check in and listen'),ok:1},{t:dL('함께 기도하기','Pray together'),ok:1},{t:dL('격려 쪽지 전하기','Share a note of encouragement'),ok:1}]});if(!preview)touchCare(c);await step({who:nm,npc:npcLine(nm,dL('기억해 줘서 고마워요. 다음에 다시 만나요!','Thank you for remembering me. See you next time!')),btn:t('ok'),noStop:1});}
@@ -1019,7 +1032,7 @@ function fruitNews(){const now2=P.careClock||0,c=P.conv.find(x=>x.sent&&now2-(x.
 // 캠퍼스 부흥
 function isAway(map,id){return P.conv.some(c=>c.sent&&c.k===map+':'+id&&c.sent!==map)}
 function campusFriends(m){return ((MAPS[m]||{}).npcs||[]).filter(n=>PERSONA[n.id])}
-function revival(m){const fr=campusFriends(m);if(!fr.length)return null;const reached=fr.filter(n=>{const k=m+':'+n.id;return P.evk.includes(k)||convOf(k)||g3Of(k)}).length,sent=P.conv.filter(c=>c.sent===m).length;return {a:Math.min(fr.length,reached+sent),b:fr.length}}
+function revival(m){const fr=campusFriends(m);if(!fr.length)return null;const reached=fr.filter(n=>{const k=m+':'+n.id;return P.evk.includes(k)||convOf(k)||g3Of(k)}).length,sent=P.conv.filter(c=>c.sent===m).length;return {a:Math.min(fr.length,reached+sent+(job('civic')&&reached?1:0)),b:fr.length}}
 function revivalTag(m){const r=revival(m);if(!r)return '';return r.a>=r.b?' 🌸':` · 🌱 ${r.a}/${r.b}`}
 function bloomCheck(){const base=MAPS[P.map]&&MAPS[P.map].town||P.map,r=revival(base);if(!r||r.a<r.b)return;P.bloom=P.bloom||{};if(P.bloom[base])return;P.bloom[base]=1;P.stars+=50;gain(60);save();
   msg=dL(`🌸 ${mapName(base)}에 부흥의 꽃이 피었어요! ★+50`,`🌸 Revival has blossomed in ${mapName(base)}! ★+50`);msgT=320;for(let i=0;i<24;i++)fx.push({x:P.x+15+(Math.random()-.5)*360,y:P.y-Math.random()*160,txt:i%3?'🌸':'✿',life:90+i*3,info:1})}
@@ -1109,7 +1122,7 @@ async function followUp(npc,c,preview=false){
   if(preview)return;
   const home=atHome()&&P.guest===c.k,meal=home&&P.furn&&P.furn.dining;
   if(home)await step({who,title:dL('🍞 함께 식사','🍞 A shared meal'),npc:npcLine(nm,meal?dL('식탁에서 같이 먹으니까 진짜 가족 같아요!','Eating together at your table feels like family!'):dL('집에 초대해 줘서 고마워요!','Thanks for inviting me over!')),body:`<div class="card vCard"><p>“${esc(dL('날마다 마음을 같이하여 성전에 모이기를 힘쓰고 집에서 떡을 떼며 기쁨과 순전한 마음으로 음식을 먹고','Every day they continued to meet together in the temple courts. They broke bread in their homes and ate together with glad and sincere hearts.'))}”</p><p class="ref">— ${esc(dL('행 2:46','Acts 2:46'))}</p></div>`,noStop:1});
-  touchCare(c);c.fu++;c.t=now();const e=Math.round(30*(MAPS[P.map].lvl?2:1)*(meal?1.5:1));gain(e);save();
+  touchCare(c);c.fu++;c.t=now();const e=Math.round(30*(MAPS[P.map].lvl?2:1)*(meal?1.5:1)*(job('care')?1.3:1));gain(e);save();
   if(c.fu>=6){say('fuDoneMsg',fuDone());const cz=unlockCos('badge');await step({title:t('fuDoneTitle'),body:`<p>${esc(t('fuDoneBody',nm))}</p>${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1})}
   else await step({title:t('fuOneDone',L.t),body:`<p>${esc(t('fuNext',C().fu[k+1].t))}</p><p class="ref">EXP +${e}</p>`,btn:t('nextMeet'),noStop:1});
 }
@@ -1236,7 +1249,7 @@ async function staffFlow(){
     if(selection.v==='generations')return fourGenerationsFlow(who,true);
     return staffInterview(who,true);
   }
-  if(P.rank>=5)return fourGenerationsFlow(who);
+  if(P.rank>=5)return lifeMenu(who);
   if(P.rank===4)return leadershipFlow(who);
   if(P.rank===3){await step({who,npc:npcLine(who,t('staffPMD')),btn:t('goShare'),noStop:1});return}
   if(P.rank===2&&!P.mdInvite&&P.mdt===0){await mdInviteScene();return}
@@ -1426,7 +1439,7 @@ async function worldMap(from){
  if(country){const same=countryOf(back)&&countryOf(back)===countryOf(selection),first=!P.cos.includes('pack');
    if(selection===back)continue;
    if(same){pendingTrip={kind:'train',to:selection,from:'world',orig:back};return}
-   if(!first&&!admin){if((P.tix|0)<1){note=t('needTicket',TICKET_COST);continue}P.tix-=1;save()}
+   if(!first&&!admin&&!job('missionary')){if((P.tix|0)<1){note=t('needTicket',TICKET_COST);continue}P.tix-=1;save()}
    pendingTrip={kind:'plane',to:selection,from:'world',orig:back,ticket:first?'gift':'used'};return}
  if(continent){country=activeCountries(continent).find(c=>c.id===selection);continue}
  continent=WORLD.find(c=>c.id===selection);
@@ -1515,7 +1528,7 @@ async function inventory(){
         return `<div class="li"><div class="itemName">${itemIcon(id)}${esc(C().cos[id])}</div><span>${has?`<button class="btn sm ${on?'main':''}" data-w="${id}">${esc(t(on?'wearOff':'wearOn'))}</button>`:esc(t('cosLocked',C().cosHint[id]))}</span></div>`}).join('')}</div></div>`;
     }else if(tab==='me'){
       const A=C().armor;
-      body=`<div class="list"><div class="li">${esc(t('nameL'))}<span>${esc(name)}</span></div><div class="li">${esc(t('rankL'))}<span>${esc(C().ranks[P.rank])}</span></div><div class="li">${esc(t('levelL'))}<span>Lv.${P.lv} · EXP ${P.exp}/${P.next}</span></div>
+      body=`<div class="list"><div class="li">${esc(t('nameL'))}<span>${esc(name)}</span></div><div class="li">${esc(t('rankL'))}<span>${esc(rankLabel())}</span></div><div class="li">${esc(t('levelL'))}<span>Lv.${P.lv} · EXP ${P.exp}/${P.next}</span></div>
        <div class="li">${esc(t('atkDef'))}<span>${10+P.lv*3+stat('atk')+swordBonus()} · ${stat('def')+Math.floor(P.lv/2)}</span></div><div class="li">${esc(t('starsL'))}<span>${P.stars}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('armorTitle'))}</p><div class="list">${ARMOR.map(a=>`<div class="li"><div class="itemName">${itemIcon(a.id)}${esc(A[a.id])}</div><span class="${P.armor.includes(a.id)?'ok':''}">${esc(P.armor.includes(a.id)?t('equipped'):a.lv?'Lv.'+a.lv:t('bossDrop'))}</span></div>`).join('')}<div class="li"><div class="itemName">${itemIcon('sword')}${esc(A.sword)}</div><span class="ok">${esc(t('equipped'))}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
@@ -1536,7 +1549,7 @@ MAPS.sunjang.npcs.push({id:'agent',x:960,role:'agent',look:[2,6,3,5,0,2,0,3]});
 for(const mid of ['town','sunjang']){MAPS[mid].npcs.push({id:'salon_'+mid,x:mid==='town'?1290:1260,role:'salon',look:[3,19,0,4,0,3,1,2]},{id:'tailor_'+mid,x:mid==='town'?2040:1830,role:'tailor',look:[1,13,1,2,1,0,0,1]});}
 async function styleShop(role){
  const draft=normalizeLook(look),hair=role==='salon',L=(a,b)=>shopText(a,b),fields=hair?[[1,L('헤어스타일','Hair'),C().hairs],[2,L('머리색','Hair color'),HAIRC],[5,L('눈동자','Eyes'),EYES]]:[[4,L('상의','Top'),C().otypes],[3,L('상의 색','Top color'),OUT],[6,L('하의','Bottom'),[L('바지','Pants'),L('치마','Skirt')]],[7,L('하의 색','Bottom color'),BOTTOM_COL]];
- const cost=()=>admin?0:fields.reduce((sum,[i])=>sum+(draft[i]===normalizeLook(look)[i]?0:i===1&&!BASIC_HAIR.includes(draft[i])?300:100),0);
+ const cost=()=>admin?0:Math.round(fields.reduce((sum,[i])=>sum+(draft[i]===normalizeLook(look)[i]?0:i===1&&!BASIC_HAIR.includes(draft[i])?300:100),0)*(job('arts')?.5:1));
  await new Promise(resolve=>{const panel=$('dlgP');
  function paint(){panel.innerHTML=`<h2>${hair?L('미용실','Hair salon'):L('의상실','Clothing shop')}</h2><div class="sp"><span>⭐ ${P.stars}</span><b>${L('변경 비용','Cost')}: ⭐ ${cost()}</b></div><canvas id="shopPV" width="150" height="150" style="display:block;margin:auto;background:#f5ead8;border-radius:14px"></canvas>${fields.map(([i,label,options])=>`<div class="grp"><span>${esc(label)}</span><div class="sws">${(i===1?[...BASIC_HAIR,...Array.from({length:HAIR_COUNT},(_,j)=>j).filter(j=>!BASIC_HAIR.includes(j))]:options.map((_,j)=>j)).map(j=>{const v=options[j];return `<button type="button" data-field="${i}" data-value="${j}" class="sw ${draft[i]===j?'on':''} ${v.startsWith('#')?'':'t'}" ${v.startsWith('#')?`style="background:${v}" aria-label="${esc(label)} ${j+1}"`:''}>${v.startsWith('#')?'':esc(v)}${i===1?' '+(BASIC_HAIR.includes(j)?100:300):''}</button>`}).join('')}</div></div>`).join('')}<p class="ref">${L('변경 항목마다 비용이 합산됩니다. 미리보기는 무료입니다.','Each changed item is charged. Preview is free.')}</p><div class="row"><button class="btn" id="shopClose">${L('닫기','Close')}</button><button class="btn main" id="shopBuy" ${!fields.some(([i])=>draft[i]!==normalizeLook(look)[i])||cost()>P.stars?'disabled':''}>${L('변경 확정','Apply')} · ⭐ ${cost()}</button></div>${cost()>P.stars?`<p>${L('별이 부족합니다.','Not enough stars.')}</p>`:''}`;
  const c=$('shopPV').getContext('2d');c.save();c.translate(75,0);c.scale(2.2,2.2);drawChar(c,0,62,draft,1,0,{wear:P.wear});c.restore();panel.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>{draft[+b.dataset.field]=+b.dataset.value;paint()});$('shopClose').onclick=resolve;$('shopBuy').onclick=()=>{if(!fields.some(([i])=>draft[i]!==normalizeLook(look)[i]))return;const n=cost();if((!admin&&n<=0)||n>P.stars)return;P.stars-=n;look=draft.slice();save();pushPresence(true);resolve()};}
@@ -1548,6 +1561,7 @@ function talk(npc){
   if(npc.role==='salon'||npc.role==='tailor')return flow(styleShop,npc.role);
   if(npc.role==='agent')return flow(travelAgent);
   if(npc.role==='deco')return flow(homeMenu);
+  if(npc.role==='desk')return flow(ministryDesk);
   if(npc.role==='peter'||npc.role==='david'||npc.role==='paul'){dlgFaceNext={look:npc.look,name:npcN(npc.role)};return flow(npc.role==='peter'?peterFlow:npc.role==='david'?davidFlow:paulFlow)}
   if(npc.role==='jesus'){dlgFaceNext={look:npc.look,name:npcN('jesus'),jesus:1};return flow(jesusFlow)}
   const key=npc.gk||P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
@@ -1603,6 +1617,7 @@ function talk(npc){
 }
 function npcMark(n){
   if(n.role==='deco')return '';
+  if(n.role==='desk')return P.path&&(P.careClock||0)-(P.minAt||0)>=MIN_GAP?'!':'';
   if(n.role==='jesus')return !penseeToday()?'♥':'';
   if(n.role==='agent')return '✈';if(n.role==='salon')return '✂';if(n.role==='tailor')return '♧';
   if(n.role==='mentor')return P.rank<1?'?':P.my<6&&P.lv>=myReq(P.my)?'♥':'';
@@ -1658,7 +1673,7 @@ function enterMap(id,fromId){
   wasHost=true;
   if(!(room&&others.some(p=>p.m===id&&p.peer<myPeer)))for(let i=0;i<m.n;i++){const o=mkMob(m.mobs[i%m.mobs.length],m.lvl);placeMob(o);mobs.push(o)}
   bossT=m.boss?600:0;msg=mapName(id)+' · '+t(m.safe?'town':'field')+(m.safe?'':' '+diffStars(m.lvl||0));msgT=120;
-  if(id==='sky')skyArrive(fromId);
+  if(isPrayerRetreat(id))skyArrive(fromId===m.portals[0].to?fromId:null);
   if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:id});save();pushPresence(true);
   if(id==='sunjang')maybeInvite();
   if(/^home_/.test(id)&&m.home&&m.home.own){publishHome();if(!P.homeSeen){P.homeSeen=1;msg=dL('🏠 내 집에 오신 걸 환영해요! 왼쪽 ✏ 꾸미기에서 꾸며 보세요','🏠 Welcome home! Decorate with ✏ on the left');msgT=240}}
@@ -1785,13 +1800,13 @@ function gardenBG(m){g.save();const z=g.createLinearGradient(0,0,0,H);z.addColor
   // 목공방 (예수님 자리)
   {const a=at(640,1);if(a>-400&&a<W+300){
     // 통나무 벽: 가로 통나무 9줄 + 양쪽 끝 나이테
-    for(let r=0;r<9;r++){const y=base-130+r*14.5,c=r%2?'#b47a49':'#c28855';sceneBox(a-26,y,272,15,c,'#8d5b35',7);g.strokeStyle='rgba(255,236,205,.35)';g.lineWidth=1.2;g.beginPath();g.moveTo(a-18,y+3.5);g.lineTo(a+238,y+3.5);g.stroke();
+    for(let r=0;r<9;r++){const y=base-130+r*14.5,c=r%2?'#b98559':'#c18d61';sceneBox(a-26,y,272,15,c,'#8d5b35',7);g.strokeStyle='rgba(255,236,205,.21)';g.lineWidth=1.2;g.beginPath();g.moveTo(a-18,y+3.5);g.lineTo(a+238,y+3.5);g.stroke();
       for(const ex of[a-27,a+247]){cozyEllipse(g,ex,y+7.5,7.5,7.2,'#e2bf8f');g.strokeStyle='rgba(141,91,53,.55)';g.lineWidth=1;g.beginPath();g.arc(ex,y+7.5,4.2,0,7);g.stroke();cozyEllipse(g,ex,y+7.5,1.3,1.3,'#a97248')}}
     g.fillStyle='#8f5a36';
     g.beginPath();g.moveTo(a-40,base-128);g.quadraticCurveTo(a+19,base-157,a+110,base-196);g.quadraticCurveTo(a+201,base-157,a+260,base-128);g.quadraticCurveTo(a+110,base-120,a-40,base-128);g.fill();
     g.lineWidth=1.4;g.strokeStyle='rgba(90,58,43,.25)';
     for(let i=0;i<4;i++){const span=27+i*32,y=base-180+i*14;g.beginPath();g.moveTo(a+110-span,y);g.quadraticCurveTo(a+110,y+7,a+110+span,y);g.stroke();}
-    sceneBox(a-23,base-131,268,9,'#d7b285','#a47755',4);
+    sceneBox(a-40,base-134,300,13,'#c59c78','#8f654b',5);
     sceneBox(a+90,base-84,48,84,'#a77850','#7a5235',[17,17,2,2]);cozyEllipse(g,a+126,base-36,2.7,2.7,'#e5c98c');sceneWindow(a+16,base-100,40,36);sceneWindow(a+176,base-100,40,36);
     neonSign('saw',a+114,base-160);
     sceneBox(a+270,base-36,110,10,'#c49a6c','#9a7350',3);g.fillStyle='#8a6143';g.fillRect(a+280,base-26,8,26);g.fillRect(a+362,base-26,8,26);
@@ -1803,6 +1818,7 @@ function gardenBG(m){g.save();const z=g.createLinearGradient(0,0,0,H);z.addColor
 // 네온 간판: 흰 네온관 + 색 빛 번짐 + 뒤쪽 그림자로 입체감
 function neonPath(k){g.beginPath();
   if(k==='scissors'){g.moveTo(-3.5,3.5);g.lineTo(7,-12);g.moveTo(3.5,3.5);g.lineTo(-7,-12);g.moveTo(-3.2,7.5);g.arc(-7,7.5,4.6,0,Math.PI*2);g.moveTo(11.6,7.5);g.arc(7,7.5,4.6,0,Math.PI*2)}
+  else if(k==='cup'){g.moveTo(-9,-4);g.lineTo(-7,10);g.quadraticCurveTo(-6,13,-3,13);g.lineTo(3,13);g.quadraticCurveTo(6,13,7,10);g.lineTo(9,-4);g.closePath();g.moveTo(9,-1);g.quadraticCurveTo(15,-1,14,4);g.quadraticCurveTo(13,8,8,7);g.moveTo(-3,-8);g.quadraticCurveTo(-6,-11,-3,-14);g.moveTo(3,-8);g.quadraticCurveTo(0,-11,3,-14)}
   else if(k==='dress'){g.moveTo(-4,-12);g.lineTo(-6.5,-6);g.lineTo(-4,-1);g.lineTo(-11,12);g.quadraticCurveTo(0,15,11,12);g.lineTo(4,-1);g.lineTo(6.5,-6);g.lineTo(4,-12);g.moveTo(-4,-12);g.quadraticCurveTo(0,-8,4,-12);g.moveTo(-4,-1);g.lineTo(4,-1)}
   else{g.moveTo(-8,-5);g.lineTo(14,-8);g.lineTo(14,-2);g.lineTo(-8,4);g.closePath();for(let i=0;i<4;i++){const x=10-i*5,y=-1.4+i*.95;g.moveTo(x,y);g.lineTo(x-1.6,y+2.4)}g.moveTo(-8,-6.5);g.roundRect(-17,-6.5,9,13,4);g.moveTo(-11.3,0);g.arc(-12.5,0,1.3,0,Math.PI*2)}}
 // 대리석 간판: 흰 돌을 깎은 느낌 (오른쪽 아래 그림자 · 몸통 · 왼쪽 위 하이라이트 · 옅은 결)
@@ -1811,7 +1827,26 @@ function neonSign(k,x,y){g.save();g.translate(x,y);const sc=k==='saw'?1.3:1.1;g.
   neonPath(k);g.strokeStyle='#d9d3c8';g.lineWidth=5.6;g.stroke();
   neonPath(k);g.strokeStyle='#f6f2ea';g.lineWidth=4;g.stroke();
   g.save();g.translate(-.7,-.8);neonPath(k);g.strokeStyle='#ffffff';g.lineWidth=1.6;g.stroke();g.restore();
-  g.save();neonPath(k);g.setLineDash([2,7]);g.strokeStyle='rgba(170,160,150,.45)';g.lineWidth=.8;g.stroke();g.restore();
+  g.save();
+  neonPath(k);
+  g.lineWidth=3.5;
+  const face=new Path2D();
+  if(k==='saw'){
+    face.moveTo(-8,-6);face.lineTo(15,-9);face.lineTo(15,-1);face.lineTo(-8,5);face.closePath();
+    face.roundRect(-19,-8,12,16,5);
+  }else{
+    face.rect(-15,-16,30,31);
+  }
+  if(k==='saw'){
+    g.clip(face);
+    for(const [x,y,w] of [[-15,-6,.5],[-5,-4,.64],[6,-6,.42]]){
+      g.beginPath();g.moveTo(x-1,y);g.quadraticCurveTo(x+2,y+.2,x+1,y+2.3);g.lineTo(x+3,y+3.2);
+      g.strokeStyle='rgba(151,142,133,.52)';g.lineWidth=w;g.stroke();
+    }
+  }else{
+    g.setLineDash([2,7]);g.strokeStyle='rgba(170,160,150,.45)';g.lineWidth=.8;g.stroke();
+  }
+  g.restore();
   g.restore()}
 function iconSign(ic,x,y){g.save();g.font='21px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ic,x,y+1);g.restore()}
 function villageSign(label,x,y){
@@ -1836,7 +1871,7 @@ function homeMap(uid,data,own){const id='home_'+uid,ml=!!data.ml;
   return id}
 function guestConv(){const c=P.guest&&convOf(P.guest);return c&&!c.sent?c:null}
 function convNpc(k){const [mp,id]=k.split(':');return ((MAPS[mp]||{}).npcs||[]).find(n=>n.id===id)}
-function myHome(){const id=homeMap(myUid(),myHomeData(),true),c=guestConv(),n=c&&convNpc(c.k);if(n)MAPS[id].npcs.push({id:n.id,x:900,look:n.look,gk:c.k});return id}
+function myHome(){const id=homeMap(myUid(),myHomeData(),true),c=guestConv(),n=c&&convNpc(c.k);if(P.path)MAPS[id].npcs.push({id:'desk',x:640,role:'desk'});if(n)MAPS[id].npcs.push({id:n.id,x:900,look:n.look,gk:c.k});return id}
 const atHome=()=>/^home_/.test(P.map)&&MAPS[P.map]&&MAPS[P.map].home&&MAPS[P.map].home.own;
 let homePubT=0;
 async function publishHome(force){if(!(window.NET&&NET.enabled&&NET.signedIn)||P.rank<4)return;if(!force&&Date.now()-homePubT<20000)return;homePubT=Date.now();try{await NET.saveHome(myHomeData())}catch(e){}}
@@ -1978,9 +2013,103 @@ async function paulFlow(){const who=npcN('paul');
     if(r.v==='s'){await step({who,npc:npcLine(who,dL('배부를 때도 배고플 때도 있었지만, 어떤 형편에서도 자족하는 법을 배웠어요. 비결은 하나예요.','I’ve known plenty and hunger, but I learned to be content in any situation. The secret is one thing.')),body:verseCard(dL('빌 4:13','Philippians 4:13'),dL('내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라','I can do all this through him who gives me strength.')),btn:dL('아멘','Amen'),noStop:1});continue}
     const miss=await tentGame();P.tents=(P.tents|0)+1;const q=miss<=1?3:miss<=4?2:1,e=capGain('tent',3,25);save();
     await step({who,title:`⛺ ${'★'.repeat(q)}${'☆'.repeat(3-q)}`,npc:npcLine(who,dL('멋진 천막이에요! 일하는 자리도 복음의 자리랍니다.','A fine tent! Your workplace can be a place for the gospel too.')),body:`${verseCard(dL('행 18:3','Acts 18:3'),dL('생업이 같으므로 함께 살며 일을 하니 그 생업은 천막을 만드는 것이더라','Because he was a tentmaker as they were, he stayed and worked with them.'))}<p class="ref">${esc(dL(`천막 ${P.tents}개`,`${P.tents} tents`))}${e?` · EXP +${e}`:` · ${esc(dL('오늘 경험치는 다 받았어요','Today’s EXP is used up'))}`}</p>`,btn:t('ok'),noStop:1})}}
+
+// ================= 전직: 평생순장의 길 (ML + Lv.25) =================
+// 간사의 길(캠퍼스 간사 / 행정간사) · 나사렛의 길(일터의 평생순장). 어떤 길이든 "평생순장".
+const LIFE_LV=25,PATH_CHANGE=1000,MIN_GAP=36000;
+const JOBS={
+ campus:{ic:'🏫',ko:'캠퍼스 간사',en:'Campus staff',ab:['순원 마음이 천천히 줄어요 (10분에 8%)','Disciples’ hearts fade slowly (8% per 10 min)']},
+ missionary:{ic:'🌍',ko:'선교사',en:'Missionary',ab:['비행기 표 없이 나라 사이를 오가요','Travel between countries without plane tickets']},
+ admin:{ic:'🗂',ko:'행정간사',en:'HQ operations staff',ab:['순간이동 ★50 (본부 행정 지원)','Teleport costs ★50 (HQ support)']},
+ office:{ic:'💼',ko:'회사원',en:'Office worker',ab:['사냥 경험치 +15%','Hunting EXP +15%']},
+ biz:{ic:'🏪',ko:'사업가',en:'Businessperson',ab:['별 줍기 +50%','Stars picked up +50%']},
+ civic:{ic:'🏛',ko:'공직자·정치인',en:'Public servant · Politician',ab:['캠퍼스 부흥 게이지가 더 빨리 차요','Campus revival gauges fill faster']},
+ care:{ic:'📚',ko:'교사·의료인',en:'Teacher · Healthcare',ab:['순모임 경험치 +30%, HP 회복 2배','Meeting EXP +30%, double HP regen']},
+ arts:{ic:'🎨',ko:'예술·스포츠',en:'Arts · Sports',ab:['이동 속도 +10%, 미용실·의상실 반값','Move speed +10%, half price at salon and clothing shop']},
+ pastor:{ic:'⛪',ko:'목회자',en:'Pastor',ab:['기도 MP 10, 기도 대기 짧게','Prayer costs MP 10 and recharges faster']}};
+const PATH_OLD={dev:'office',teacher:'care',medic:'care',art:'arts'};
+const job=k=>{if(P.path&&PATH_OLD[P.path.r])P.path.r=PATH_OLD[P.path.r];return !!(P.path&&P.path.r===k)};
+function jobName(r){const J=JOBS[r];return J?dL(J.ko,J.en):''}
+function pathTitle(){if(!P.path)return '';const r=P.path.r;const c=P.path.camp||'';return c?`${jobName(r)} (${/^land:/.test(c)?(C().world[c.slice(5)]||c.slice(5)):mapName(c)})`:jobName(r)}
+function missionLands(){const o=[];for(const ct of WORLD)for(const co of ct.cs)if(co.camps.some(y=>y.map&&MAPS[y.map]))o.push(co.id);return [...new Set(o)]}
+function rankLabel(){return P.path?dL('평생순장','Lifelong MD')+' · '+pathTitle():C().ranks[P.rank]}
+const ROM12=()=>verseCard(dL('롬 12:1','Romans 12:1'),dL('그러므로 형제들아 내가 하나님의 모든 자비하심으로 너희를 권하노니 너희 몸을 하나님이 기뻐하시는 거룩한 산 제물로 드리라 이는 너희가 드릴 영적 예배니라','Therefore, I urge you, brothers and sisters, in view of God’s mercy, to offer your bodies as a living sacrifice, holy and pleasing to God—this is your true and proper worship.'));
+// 줄마다 [고르기] 버튼이 붙은 목록 (목록과 버튼이 따로 나오지 않게)
+function pickRows(title,intro,rows,back){return new Promise(res=>{
+  $('dlgP').innerHTML=`<h2>${esc(title)}</h2>${intro?`<div class="npc">${esc(intro)}</div>`:''}<div class="list">${rows.map((r,i)=>`<div class="li wsRow"><span>${r.ic||''} <b>${esc(r.name)}</b>${r.desc?`<br><small class="ref">${esc(r.desc)}</small>`:''}</span><button class="btn sm main" data-pk="${i}">${esc(dL('고르기','Choose'))}</button></div>`).join('')}</div><div class="row"><button class="btn" id="pkX">${esc(back||t('close'))}</button></div>`;
+  $('dlgP').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>res(rows[+b.dataset.pk].v));$('pkX').onclick=()=>res(null)})}
+async function choosePath(who){
+  const road=await pickRows(dL('🧭 어느 길로 가시겠어요?','🧭 Which road will you take?'),`${who} · ${dL('어떤 길이든 평생순장이에요.','Whichever road, you are a lifelong MD.')}`,[
+    {ic:'🎓',name:dL('간사의 길','The staff road'),desc:dL('캠퍼스에서 학생 순장을 세우거나, 본부에서 사역을 받쳐 주는 보이지 않는 뿌리가 돼요.','Raise student MDs on campus, or become the unseen roots that hold up the ministry at HQ.'),v:'staff'},
+    {ic:'🔨',name:dL('나사렛의 길','The Nazareth road'),desc:dL('예수님이 나사렛 목수로 일하셨듯, 일터에서 평생순장으로 살아요.','As Jesus worked as a carpenter in Nazareth, live as a lifelong MD in your workplace.'),v:'naz'}]);
+  if(!road)return null;
+  const list=road==='staff'?['campus','missionary','admin']:['office','biz','civic','care','arts','pastor'];
+  const r=await pickRows(road==='staff'?dL('🎓 간사의 길','🎓 The staff road'):dL('🔨 나사렛의 길','🔨 The Nazareth road'),'',list.map(k=>({ic:JOBS[k].ic,name:jobName(k),desc:dL(JOBS[k].ab[0],JOBS[k].ab[1]),v:k})),dL('뒤로','Back'));
+  if(!r)return choosePath(who);
+  let camp='';if(r==='missionary'){const ls=missionLands();camp=await pickRows(dL('🌍 어느 나라로 가시겠어요?','🌍 Which country will you go to?'),'',ls.map(id=>({ic:'🌍',name:C().world[id]||id,v:'land:'+id})),dL('뒤로','Back'));if(!camp)return choosePath(who)}
+  if(r==='campus'){const cs=campusList();camp=await pickRows(dL('🏫 어느 캠퍼스로 가시겠어요?','🏫 Which campus will you serve?'),'',cs.map(m=>({ic:'🏫',name:mapName(m),v:m})),dL('뒤로','Back'));if(!camp)return choosePath(who)}
+  return {t:road,r,camp}}
+async function sendoff(who){
+  await step({who,title:dL('🕊 평생순장 파송식','🕊 Lifelong MD commissioning'),npc:npcLine(who,dL('리더십 순장으로 순장들을 세워 온 시간, 정말 고마워요. 이제 학생 때만이 아니라 평생 순장으로 살도록 당신을 파송하려고 해요.','Thank you for raising up MDs as a leadership MD. Now we want to send you out to live as an MD not just as a student, but for life.')),body:ROM12(),btn:t('next'),noStop:1});
+  const pth=await choosePath(who);if(!pth)return;
+  const r=await step({who,title:dL('🙏 헌신','🙏 Commitment'),body:`<div class="card vCard"><p>${esc(dL(`나는 ${jobName(pth.r)}의 자리에서, 평생 한 사람을 찾아가 복음을 전하고 세우는 순장으로 살겠습니다.`,`As a ${jobName(pth.r).toLowerCase()}, I will live all my life as an MD who seeks out one person, shares the gospel and builds them up.`))}</p></div>`,keep:1,noStop:1,opts:[{t:dL('아멘, 가겠습니다','Amen, I will go'),v:1,ok:1},{t:dL('조금 더 생각할게요','Let me think a little more'),v:0,ok:1}]});
+  if(!r||!r.v)return;
+  P.path=Object.assign({ch:0},pth);P.stars+=300;save();fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:80});msg=dL('🕊 평생순장으로 파송되었어요!','🕊 Commissioned as a lifelong MD!');msgT=260;
+  await step({who,title:`🕊 ${dL('평생순장','Lifelong MD')} · ${pathTitle()}`,npc:npcLine(who,dL('가는 곳마다 하나님 나라가 임하길 축복해요. 집에 사역 책상을 놓아 두었어요.','May God’s kingdom come wherever you go. I’ve put a ministry desk in your home.')),body:`<p class="ref">✨ ${esc(dL(JOBS[pth.r].ab[0],JOBS[pth.r].ab[1]))}</p><p class="ref">🏠 ${esc(dL('집의 💼 사역 책상에서 일터·사역 이야기가 10분마다 찾아와요.','Ministry stories arrive at the 💼 desk in your home every 10 minutes.'))}</p><p class="ref">★300</p>`,btn:t('thanks'),noStop:1})}
+async function lifeMenu(who){
+  for(;;){const opts=[];
+    if(!P.path)opts.push(P.lv>=LIFE_LV?{t:dL('🕊 평생순장 파송식','🕊 Lifelong MD commissioning'),v:'s',ok:1}:{t:dL(`🕊 평생순장 파송식 (Lv.${LIFE_LV})`,`🕊 Lifelong MD commissioning (Lv.${LIFE_LV})`),fb:dL(`Lv.${LIFE_LV}가 되면 평생순장으로 파송받을 수 있어요. 지금은 영적 4세대를 세워 가요.`,`At Lv.${LIFE_LV} you can be commissioned as a lifelong MD. For now, keep building four generations.`)});
+    else opts.push({t:dL(`🧭 나의 길 바꾸기 (★${PATH_CHANGE}, 한 번)`,`🧭 Change my road (★${PATH_CHANGE}, once)`),v:'c',ok:1});
+    opts.push({t:dL('🌳 영적 4세대','🌳 Four generations'),v:'g',ok:1},{t:t('close'),v:'x',ok:1});
+    const r=await step({who,npc:npcLine(who,P.path?dL(`${pathTitle()}의 자리는 어때요?`,`How is life as a ${pathTitle().toLowerCase()}?`):dL('리더십 순장님, 반가워요!','Good to see you, leadership MD!')),body:P.path?`<p class="ref">🕊 ${esc(rankLabel())}</p>`:'',keep:1,noStop:1,opts});
+    if(!r||r.v==='x')return;if(r.v==='g')return fourGenerationsFlow(who);if(r.v==='s'){await sendoff(who);continue}
+    if(r.v==='c'){if(P.path.ch){await step({who,npc:npcLine(who,dL('길은 이미 한 번 바꿨어요. 지금 자리에서 끝까지 걸어가요.','You’ve already changed roads once. Walk this one to the end.')),btn:t('ok'),noStop:1});continue}
+      if(P.stars<PATH_CHANGE){await step({who,npc:npcLine(who,dL(`길을 바꾸려면 ★${PATH_CHANGE}가 필요해요.`,`Changing roads needs ★${PATH_CHANGE}.`)),btn:t('ok'),noStop:1});continue}
+      const pth=await choosePath(who);if(pth){P.stars-=PATH_CHANGE;P.path=Object.assign(pth,{ch:1});save();await step({who,npc:npcLine(who,dL(`이제 ${pathTitle()}의 자리로 보내요. 축복해요!`,`Now I send you as a ${pathTitle().toLowerCase()}. Bless you!`)),btn:t('thanks'),noStop:1})}}}}
+// ---------- 💼 사역 책상 (집) ----------
+const MIN_SC={
+ campus:[[['새 학기 첫 주, 캠퍼스에 새내기가 가득해요. 무엇부터 할까요?','First week of term — the campus is full of freshers. Where do you start?'],[['순장들과 기도로 시작하고, 함께 새내기를 찾아가요','Start in prayer with your MDs and go to the freshers together'],['전도지를 혼자 최대한 많이 돌려요','Hand out as many tracts as possible on your own'],['바쁘니까 다음 주부터 해요','It’s busy — start next week']],['간사는 혼자 일하지 않아요. 순장을 세워 함께 가요. (딤후 2:2)','Staff don’t work alone. Raise MDs and go together. (2 Tim 2:2)']],
+  [['LTC를 인도하는데 한 학생이 “전도는 저랑 안 맞아요”라고 해요.','While leading LTC, a student says, “Evangelism isn’t for me.”'],[['다음 전도 때 같이 가서 옆에서 보여 주겠다고 해요','Invite them along next time and show them alongside you'],['그래도 해야 한다고 설득해요','Insist they still have to do it'],['그럼 빠져도 된다고 해요','Tell them they can skip it']],['전도로 전도를 가르쳐요. 함께 가면 두려움이 줄어요.','We teach evangelism by evangelising. Going together shrinks fear.']]],
+ missionary:[[['선교지에 온 지 석 달, 말이 잘 안 통해 답답해요.','Three months on the field, and the language barrier is wearing you down.'],[['서툴러도 현지 말로 먼저 인사하고, 학생들에게 배우며 친구가 돼요','Greet people in the local language even badly, learn from students and become friends'],['통역이 있는 행사만 해요','Only run events with an interpreter'],['고향 사람끼리만 모여요','Only spend time with people from home']],['여러 사람에게 내가 여러 모습이 된 것은 아무쪼록 몇 사람들을 구원하고자 함이니 (고전 9:22)','I have become all things to all people so that by all possible means I might save some. (1 Cor 9:22)']],
+  [['현지 학생 순장이 “이제 제가 인도해 볼게요”라고 해요.','A local student MD says, “Let me lead this time.”'],[['맡기고 옆에서 기도하며 돕고, 끝나고 함께 돌아봐요','Hand it over, pray and support from the side, then debrief together'],['아직 이르다며 내가 계속 인도해요','Say it’s too early and keep leading yourself'],['맡기고 신경 쓰지 않아요','Hand it over and stop paying attention']],['선교사의 목표는 현지 리더가 세워져, 내가 떠나도 사역이 이어지는 것이에요.','A missionary’s goal is local leaders who carry on after you leave.']]],
+ admin:[[['수련회 예산이 빠듯해요.','The retreat budget is tight.'],[['꼭 필요한 것부터 정리하고, 간사들과 기도하며 나눠요','Sort out the essentials and share it with staff in prayer'],['아무에게도 말하지 않고 혼자 메워요','Quietly cover it yourself and tell no one'],['수련회를 취소해요','Cancel the retreat']],['보이지 않는 뿌리도 함께 기도하며 일해요.','Even the unseen roots work together in prayer.']],
+  [['지친 캠퍼스 간사에게서 연락이 왔어요.','An exhausted campus staff member calls you.'],[['먼저 안부를 묻고, 쉼과 돌봄을 연결해 줘요','Ask how they are first, and connect them to rest and care'],['업무 보고서부터 요청해요','Ask for their report first'],['나중에 답해요','Reply later']],['간사를 돌보는 것도 사역이에요. 서로 짐을 지라. (갈 6:2)','Caring for staff is ministry too. Carry each other’s burdens. (Gal 6:2)']]],
+ office:[[['마감 전날, 팀원이 큰 실수를 했어요.','The day before a deadline, a teammate makes a big mistake.'],[['같이 원인을 찾고 고쳐요. 탓하지 않아요','Find the cause and fix it together, without blame'],['누가 했는지 단체방에 올려요','Post who did it in the group chat'],['혼자 몰래 고치고 생색내요','Fix it quietly and take the credit']],['일터의 태도가 가장 큰 간증이에요.','Your attitude at work is your loudest testimony.']],
+  [['점심시간에 동료가 “인생에 의미가 있을까?”라고 물어요.','At lunch a colleague asks, “Does life have any meaning?”'],[['내 이야기를 나누고, 4영리를 같이 읽어 보자고 해요','Share your story and offer to read the Four Spiritual Laws together'],['일이나 하자고 해요','Say “let’s just get back to work”'],['검색해 보라고 해요','Tell them to look it up online']],['질문은 복음으로 가는 다리예요.','A question is a bridge to the gospel.']]],
+ biz:[[['거래처가 세금을 줄이는 편법을 제안해요.','A partner suggests a shady way to cut taxes.'],[['정직하게 하겠다고 정중히 거절해요','Politely decline — you’ll do it honestly'],['이번 한 번만 해요','Just this once'],['모른 척 넘어가요','Pretend you didn’t hear']],['속이는 저울은 여호와께서 미워하시나 공평한 추는 그가 기뻐하시느니라 (잠 11:1)','The LORD detests dishonest scales, but accurate weights find favour with him. (Prov 11:1)']],
+  [['오늘은 직원의 생일이에요.','It’s an employee’s birthday today.'],[['축하하고, 그의 수고를 구체적으로 칭찬해요','Celebrate and praise their work specifically'],['바빠서 넘어가요','Skip it — too busy'],['보너스만 보내요','Just send a bonus']],['사람을 귀하게 여기는 리더가 복음을 보여 줘요.','A leader who values people shows the gospel.']]],
+ civic:[[['민원인이 화가 나서 크게 소리쳐요.','A member of the public is shouting angrily at your desk.'],[['끝까지 들어 주고, 할 수 있는 일을 정직하게 안내해요','Listen to the end and honestly explain what can be done'],['규정만 말하고 돌려보내요','Just quote the rules and send them away'],['같이 언성을 높여요','Raise your voice back']],['오직 정의를 물 같이, 공의를 마르지 않는 강 같이 흐르게 할지어다 (암 5:24)','Let justice roll on like a river, righteousness like a never-failing stream! (Amos 5:24)']],
+  [['회의에서 생각이 다른 두 그룹이 크게 부딪혀요.','In a meeting, two groups with different views clash badly.'],[['양쪽 이야기를 듣고, 함께 지킬 수 있는 가치를 찾아요','Hear both sides and look for values everyone can keep'],['내 쪽 의견만 밀어붙여요','Push only your own side’s view'],['회의를 피해 버려요','Avoid the meeting altogether']],['화평하게 하는 자는 복이 있나니 그들이 하나님의 아들이라 일컬음을 받을 것임이요 (마 5:9)','Blessed are the peacemakers, for they will be called children of God. (Matt 5:9)']]],
+ care:[[['수업 시간에 한 학생이 계속 엎드려 있어요.','A student keeps putting their head down in class.'],[['수업 뒤 조용히 불러 요즘 어떤지 물어요','Quietly ask after class how they’re doing'],['모두 앞에서 혼내요','Scold them in front of everyone'],['모른 척해요','Ignore it']],['한 사람을 향한 관심이 복음의 문을 열어요.','Care for one person opens the door for the gospel.']],
+  [['밤샘 근무 뒤, 환자 보호자가 불안해해요.','After a night shift, a patient’s family member is anxious.'],[['차분히 설명하고, 원하면 함께 기도하겠다고 말해요','Explain calmly and offer to pray with them if they wish'],['바쁘다며 짧게 끝내요','Cut it short — you’re busy'],['괜찮다고만 말해요','Just say it’ll be fine']],['몸을 돌보는 손이 마음도 돌볼 수 있어요.','Hands that care for bodies can care for hearts too.']]],
+ arts:[[['중요한 경기에서 졌는데 팀원이 크게 실망했어요.','You lost a big match and a teammate is crushed.'],[['같이 아쉬워하고, 결과보다 함께 뛴 시간에 감사하자고 말해요','Share the disappointment, and say let’s be thankful for the time we played together'],['실수한 사람을 탓해요','Blame whoever made the mistake'],['혼자 먼저 가 버려요','Leave on your own']],['이기든 지든, 경기장에서의 태도가 복음을 보여 줘요.','Win or lose, how you carry yourself on the field shows the gospel.']],
+  [['공연이 끝나고 관객이 “어떻게 그렇게 기쁘게 연주해요?”라고 물어요.','After a performance someone asks, “How do you play with such joy?”'],[['받은 재능과 사랑을 이야기하며 예수님을 나눠요','Talk about the gift and love you received, and share about Jesus'],['연습량만 자랑해요','Only boast about how much you practise'],['웃고 그냥 지나가요','Just smile and move on']],['무슨 일을 하든지 마음을 다하여 주께 하듯 하라 (골 3:23)','Whatever you do, work at it with all your heart, as working for the Lord. (Col 3:23)']]],
+ pastor:[[['교회에 대학생 새가족이 왔어요.','A university student visits your church for the first time.'],[['캠퍼스 CCC 순장과 연결해 순모임을 하게 해요','Connect them with a CCC MD on campus for follow-up'],['바로 봉사 팀에 넣어요','Put them straight onto a serving team'],['예배만 드리고 가게 해요','Let them just attend and leave']],['교회와 캠퍼스가 함께 제자를 세워요.','Church and campus raise disciples together.']],
+  [['설교 준비로 많이 지쳤어요.','You’re exhausted from sermon prep.'],[['먼저 말씀 앞에서 나 자신이 은혜를 받아요','First receive grace yourself before the Word'],['지난 설교를 다시 써요','Reuse an old sermon'],['밤새 자료만 모아요','Pull an all-nighter gathering material']],['먼저 먹어야 먹일 수 있어요.','You must be fed before you can feed others.']]]};
+function deskDraw(x){const a=x-camX,b=GROUND-4;sceneBox(a-50,b-48,100,10,'#b98352','#8f5f35',4);g.fillStyle='#8f5f35';g.fillRect(a-44,b-38,7,38);g.fillRect(a+37,b-38,7,38);
+  sceneBox(a-34,b-60,30,12,'#fffaf0','#e0d6c4',2);sceneBox(a-30,b-63,30,4,'#f3ead8','#e0d6c4',1);g.strokeStyle='#8f5f35';g.lineWidth=2;g.beginPath();g.moveTo(a+26,b-48);g.lineTo(a+26,b-74);g.lineTo(a+16,b-82);g.stroke();cozyEllipse(g,a+16,b-82,9,5,'#f6d58a');
+  g.save();g.font='13px Jua, sans-serif';g.textAlign='center';g.fillStyle='#5b3e2a';g.fillText(dL('💼 사역 책상','💼 Ministry desk'),a,b-92);g.restore()}
+async function ministryDesk(){if(!P.path)return;const who=pathTitle(),r=P.path.r,ready=(P.careClock||0)-(P.minAt||0)>=MIN_GAP,left=Math.ceil((MIN_GAP-((P.careClock||0)-(P.minAt||0)))/3600);
+  const staff=P.path.t==='staff',d=gDay();
+  for(;;){const opts=[ready?{t:dL('💼 오늘의 사역 이야기','💼 Today’s ministry story'),v:'m',ok:1}:{t:dL(`💼 다음 이야기까지 약 ${left}분`,`💼 Next story in about ${left} min`),fb:dL('플레이 10분마다 새 이야기가 와요.','A new story comes every 10 minutes of play.')}];
+    opts.push(staff?(d.letter?{t:dL('📨 오늘 후원자 편지를 보냈어요','📨 Today’s supporter letter is sent'),fb:dL('편지는 하루에 한 번 보내요.','Letters go out once a day.')}:{t:dL('📨 후원자에게 편지 쓰기','📨 Write to supporters'),v:'l',ok:1}):(d.support?{t:dL('🤝 오늘 간사를 후원했어요','🤝 You supported staff today'),fb:dL('후원은 하루에 한 번 할 수 있어요.','You can give once a day.')}:{t:dL('🤝 캠퍼스 간사 후원하기 (★50)','🤝 Support campus staff (★50)'),v:'s',ok:1}));
+    opts.push({t:t('close'),v:'x',ok:1});
+    const c=await step({who:`${JOBS[r].ic} ${who}`,title:dL('💼 사역 책상','💼 Ministry desk'),body:`<p class="ref">${esc(dL(JOBS[r].ab[0],JOBS[r].ab[1]))}</p>`,keep:1,noStop:1,opts});
+    if(!c||c.v==='x')return;
+    if(c.v==='m'){const pool=MIN_SC[r],S=pool[Math.random()*pool.length|0],ord=[0,1,2].sort(()=>Math.random()-.5);
+      const a=await step({who:`${JOBS[r].ic} ${who}`,title:dL('💼 오늘의 사역','💼 Today’s ministry'),npc:npcLine(who,dL(S[0][0],S[0][1])),keep:1,noStop:1,opts:ord.map(i=>({t:dL(S[1][i][0],S[1][i][1]),v:i,ok:1}))});
+      if(!a)return;const best=a.v===0,e=best?60:25,st=best?30:0;gain(e);P.stars+=st;P.minAt=P.careClock||0;save();
+      await step({who:`${JOBS[r].ic} ${who}`,title:best?dL('✨ 좋은 선택이에요','✨ Good choice'):dL('🌱 다음엔 이렇게 해 봐요','🌱 Next time, try this'),body:`${best?'':`<p class="ref">${esc(dL('더 좋은 길: ','A better way: '))}${esc(dL(S[1][0][0],S[1][0][1]))}</p>`}<div class="card vCard"><p>${esc(dL(S[2][0],S[2][1]))}</p></div><p class="ref">EXP +${e}${st?` · ★${st}`:''}</p>`,btn:t('ok'),noStop:1});return}
+    if(c.v==='l'){const L=await step({who:`${JOBS[r].ic} ${who}`,title:dL('📨 후원자 편지','📨 Supporter letter'),npc:npcLine(who,dL('이번 편지에는 무엇을 나눌까요?','What will you share in this letter?')),keep:1,noStop:1,opts:[{t:dL('🌱 순원이 예수님을 영접한 이야기','🌱 A student who received Christ'),v:0,ok:1},{t:dL('🙏 이번 학기 기도제목','🙏 Prayer requests for this term'),v:1,ok:1},{t:dL('📸 수련회 사진과 감사','📸 Retreat photos and thanks'),v:2,ok:1}]});
+      if(!L)return;const st=40+(Math.random()*41|0);P.stars+=st;d.letter=1;gain(30);save();
+      const from=[dL('김 집사님','Mrs Kim'),dL('나사렛 사업가 박 대표님','Mr Park, a Nazareth businessman'),dL('청년부 친구들','The church youth group')][Math.random()*3|0];
+      await step({who:from,title:dL('💌 답장이 왔어요','💌 A reply arrived'),npc:npcLine(from,[dL('그 학생 이야기에 눈물이 났어요. 계속 기도할게요!','That student’s story brought me to tears. I’ll keep praying!'),dL('기도제목 냉장고에 붙여 놨어요. 매일 기도해요.','I put your prayer list on my fridge. I pray every day.'),dL('사진 속 웃음이 너무 좋아요. 함께해서 기뻐요!','I love the smiles in the photos. So glad to be part of this!')][L.v]),body:`${verseCard(dL('빌 1:3-5','Philippians 1:3–5'),dL('내가 너희를 생각할 때마다 나의 하나님께 감사하며 … 너희가 첫날부터 이제까지 복음을 위한 일에 참여하고 있기 때문이라','I thank my God every time I remember you … because of your partnership in the gospel from the first day until now.'))}<p class="ref">★${st} · EXP +30</p>`,btn:t('thanks'),noStop:1});continue}
+    if(c.v==='s'){if(P.stars<50){await step({who,npc:npcLine(who,dL('별이 조금 모자라요.','Not quite enough stars.')),btn:t('ok'),noStop:1});continue}
+      P.stars-=50;d.support=1;gain(40);save();const sf=dL('캠퍼스 간사','Campus staff');
+      await step({who:sf,title:dL('💌 감사 편지','💌 A thank-you letter'),npc:npcLine(sf,dL('보내 주신 후원으로 이번 주 새내기 수련회에 두 명을 더 데려갈 수 있었어요. 일터에서 함께 복음의 길을 걸어 주셔서 고마워요!','Your gift let us bring two more freshers to this week’s retreat. Thank you for walking the gospel road with us from your workplace!')),body:`${verseCard(dL('빌 4:17','Philippians 4:17'),dL('내가 선물을 구함이 아니요 오직 너희에게 유익하도록 풍성한 열매를 구함이라','Not that I desire your gifts; what I desire is that more be credited to your account.'))}<p class="ref">EXP +40</p>`,btn:t('thanks'),noStop:1});continue}}}
 function skyArrive(from){P.hp=P.mhp;P.mp=P.mmp;P.sky=P.sky||{};
-  if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st)}
-  else say('skyRest');save()}
+  if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st,mapName(P.map))}
+  else{msg=dL(`☁ ${mapName(P.map)}에서 쉬며 체력을 회복했어요`,`☁ You rested at ${mapName(P.map)} and recovered`);msgT=200}save()}
 function mkMob(type,lvl){const s=MT[type],b=Math.floor(P.lv/2)+lvl;
   return{uid:newUid(),type,shape:s.shape,col:s.col,w:s.w,h:s.h,hp:s.hp+b*10,mhp:s.hp+b*10,atk:s.atk+b*2,spd:s.spd,x:0,y:0,dir:1,hit:0,think:60,dead:0,plat:null,boss:type==='pride'}}
 function placeMob(o){const m=MAPS[P.map];
@@ -1992,7 +2121,7 @@ function hurt(m,d,mine=true,crit){const cr=crit!==undefined?crit:Math.random()<.
   fx.push({x:m.x+m.w/2,y:m.y-8,txt:d,crit:cr,life:50,other:!mine});
   if(m.hp<=0&&!m.dead){m.dead=40;if(mine||myHits.has(m.uid))reward(m)}}
 function reward(m){if(credited.has(m.uid))return;credited.add(m.uid);apTick('kill');
-  const s=MT[m.type],e=s.exp+(Math.floor(P.lv/2)+(MAPS[P.map].lvl||0)+(m.boss?2:0))*3;gain(e);
+  const s=MT[m.type],e=Math.round((s.exp+(Math.floor(P.lv/2)+(MAPS[P.map].lvl||0)+(m.boss?2:0))*3)*(job('office')?1.15:1));gain(e);
   for(let i=0;i<1+(Math.random()*3|0);i++)drops.push({k:'star',x:m.x+m.w/2,y:m.y,vx:(Math.random()-.5)*4,vy:-6,life:600});
   let fr=s.fr;if(fr===-1){const left=[0,1,2,3,4,5,6,7,8].filter(f=>!P.fruits.includes(f));fr=left.length?left[Math.random()*left.length|0]:null}
   if(fr!=null&&!P.fruits.includes(fr)&&(m.boss||Math.random()<.18))drops.push({k:'fruit',fr,x:m.x+m.w/2,y:m.y,vx:0,vy:-7,life:900});
@@ -2015,7 +2144,7 @@ function update(){
     if(po){keys.upP=false;const bad=gateCheck(po.gate);
       if(bad){msg=bad;msgT=200}else if(po.to==='world')flow(worldMap,P.map);else if(po.ride)startTrip(po.ride,po.to,P.map);else enterMap(po.to,P.map);return}
   }
-  const spd=(P.onG?4:3.6)+stat('spd');
+  const spd=((P.onG?4:3.6)+stat('spd'))*(job('arts')?1.1:1);
   if(P.rope){P.vx=0;P.vy=0;if(keys.up)P.y-=3;if(keys.down)P.y+=3;
     if(P.y+P.h<P.rope.top){P.y=P.rope.top-P.h;P.rope=null;P.onG=true}
     else if(P.y+P.h>P.rope.bot){P.y=P.rope.bot-P.h;P.rope=null}
@@ -2041,7 +2170,7 @@ function update(){
       for(const o of mobs)if(!o.dead&&Math.abs(o.x+o.w/2-(P.x+15))<130+o.w/2&&Math.abs(o.y+o.h/2-(P.y+24))<80)dmg(o,atkB+4+P.lv+(Math.random()*8|0))}
       else fx.push({x:P.x+15,y:P.y-12,txt:t('noMP'),life:40,info:1})}
   }else if(keys.atkP||keys.skillP)fx.push({x:P.x+15,y:P.y-70,txt:t('peaceful'),life:40,info:1});
-  if(keys.prayP&&P.prayCD<=0){if(P.mp>=15){P.mp-=15;P.prayCD=240;apTick('pray');const h=Math.round(P.mhp*.4);P.hp=Math.min(P.mhp,P.hp+h);fx.push({x:P.x+15,y:P.y-12,txt:'+'+h,heal:1,life:60});fx.push({ring:1,pray:1,x:P.x+15,y:P.y+24,life:40})}
+  if(keys.prayP&&P.prayCD<=0){const pc=job('pastor')?10:15;if(P.mp>=pc){P.mp-=pc;P.prayCD=job('pastor')?150:240;apTick('pray');const h=Math.round(P.mhp*(job('care')?.6:.4));P.hp=Math.min(P.mhp,P.hp+h);fx.push({x:P.x+15,y:P.y-12,txt:'+'+h,heal:1,life:60});fx.push({ring:1,pray:1,x:P.x+15,y:P.y+24,life:40})}
     else fx.push({x:P.x+15,y:P.y-12,txt:t('noMP'),life:40,info:1})}
   keys.upP=keys.skillP=keys.prayP=keys.atkP=false;
   if(apOn()&&apD().kind==='explore'&&FIELD_CFG[P.map]&&P.x>MAPS[P.map].w-260)apTick('explore');
@@ -2049,7 +2178,7 @@ function update(){
   if(tk%30===0)syncSkillLock();
   if(tk%120===0){fruitNews();bloomCheck()}
   bloomPetals();
-  if(tk%40===0)P.mp=Math.min(P.mmp,P.mp+(m.safe?3:1));if(tk%90===0)P.hp=Math.min(P.mhp,P.hp+(m.safe?10:1));
+  if(tk%40===0)P.mp=Math.min(P.mmp,P.mp+(m.safe?3:1));if(tk%90===0)P.hp=Math.min(P.mhp,P.hp+(m.safe?10:1)*(job('care')?2:1));
   const host=amHost();
   if(m.boss&&host&&!mobs.some(o=>o.boss)){if((admin||P.lv>=4)&&--bossT<=0){const b=mkMob('pride',m.lvl+2);placeMob(b);mobs.push(b);say('bossAppear')}}
   const def=stat('def');
@@ -2068,7 +2197,7 @@ function update(){
   }
   for(const d of drops){d.vy+=.4;d.x+=d.vx;d.y+=d.vy;d.vx*=.96;const fy=standY({x:d.x-6,y:d.y-12,w:12,h:12});if(d.y>fy){d.y=fy;d.vy=0;d.vx=0}d.life--;
     if(Math.abs(d.x-(P.x+15))<26&&Math.abs(d.y-(P.y+P.h))<40){d.life=0;
-      if(d.k==='star')P.stars+=5+(Math.random()*10|0);
+      if(d.k==='star')P.stars+=Math.round((5+(Math.random()*10|0))*(job('biz')?1.5:1));
       else if(!P.fruits.includes(d.fr)){P.fruits.push(d.fr);fx.push({x:P.x+15,y:P.y-30,txt:t('gotFruit',C().fruits[d.fr]),life:90,info:1});
         if(P.fruits.length===9){say('allFruits');P.mhp+=50;P.mmp+=30}save()}}}
   drops=drops.filter(d=>d.life>0);
@@ -2086,7 +2215,9 @@ function sceneShape(points,col){g.fillStyle=col;g.beginPath();g.moveTo(...points
 function sceneWindow(x,y,w=24,h=32){sceneBox(x,y,w,h,'#c8aa89','#aa8c73',6);sceneBox(x+3,y+3,w-6,h-6,'#e3f1e9','#91bccb',4);g.strokeStyle='#fff5df';g.lineWidth=2;g.beginPath();g.moveTo(x+w/2,y+3);g.lineTo(x+w/2,y+h-3);g.moveTo(x+3,y+h/2);g.lineTo(x+w-3,y+h/2);g.stroke()}
 function sceneTree(x,y,s,col='#84b48b',light='#c8dfa4'){g.save();g.translate(x,y);g.scale(s,s);sceneShape([[-11,0],[-5,-77],[-2,-117],[8,-116],[9,-58],[17,0]],'#b39476');g.strokeStyle='#ad9074';g.lineWidth=7;g.beginPath();g.moveTo(3,-55);g.lineTo(-32,-104);g.moveTo(3,-67);g.lineTo(38,-107);g.stroke();for(let i=0;i<8;i++){let a=i*Math.PI/4,xx=Math.cos(a)*29+Math.sin(tk*.024+x*.012+i*.3)*1.5,yy=-115+Math.sin(a)*20;let z=g.createLinearGradient(0,yy-28,0,yy+28);z.addColorStop(0,light);z.addColorStop(1,col);cozyEllipse(g,xx,yy,32,30,z)}for(let i=0;i<6;i++)cozyEllipse(g,Math.sin(i*8)*39,-130+Math.cos(i*5)*21,6,3,'rgba(255,248,211,.35)');g.restore()}
 // 미용실·의상실 앞에는 뒷배경 집을 그리지 않아요 (겹쳐 보이지 않게)
-function nearShop(m,sx){return (m.npcs||[]).some(n=>(n.role==='salon'||n.role==='tailor')&&Math.abs(n.x-camX-sx)<165)}
+function shopFade(m,sx){let a=1;for(const n of (m.npcs||[]))if(n.role==='salon'||n.role==='tailor')a=Math.min(a,Math.max(0,Math.min(1,(Math.abs(n.x-camX-sx)-130)/110)));return a}
+function nearShop(m,sx){return shopFade(m,sx)<=0.02}
+function fadeHouse(m,x,y,t,k){sceneHouse(x,y,t,k)}
 function sceneHouse(x,y,type,s=1){g.save();g.translate(x,y);g.scale(s,s);const cream='#fff3d9',sand='#ead4b2';
  if(type==='dutch'){sceneBox(-94,-110,188,110,cream,sand);sceneShape([[-105,-105],[-72,-149],[72,-149],[105,-105]],'#9b948c');g.fillStyle=cream;g.beginPath();g.moveTo(-32,-101);g.lineTo(-32,-139);g.bezierCurveTo(-49,-152,-8,-145,0,-180);g.bezierCurveTo(8,-145,49,-152,32,-139);g.lineTo(32,-101);g.fill();sceneWindow(-73,-83);sceneWindow(49,-83);sceneWindow(-12,-134,24,23)}
  else if(type==='hall'){sceneBox(-138,-120,276,120,cream,sand);sceneShape([[-149,-116],[0,-175],[149,-116]],'#b5a08d');sceneBox(-145,-119,290,13,'#ebd4b4','#c6a888');for(let i=-120;i<=120;i+=48){sceneBox(i,-108,11,100,'#fff5df','#cdb697',3);sceneBox(i-4,-12,19,12,'#e5d1b3','#c5aa88',2)}for(let i of [-97,-49,49,97])sceneWindow(i-12,-87,24,40);for(let i=0;i<3;i++)sceneBox(-66-i*8,-5+i*5,132+i*16,6,'#d8c5ac','#bca68e',2)}
@@ -2173,7 +2304,85 @@ function regionalBG(m,r){let id=m.bg,[sky,horizon,far,near,accent]=r.colors;g.sa
  for(let i=0;i<10;i++){let x=at(85+i*250+(i%3)*37,.76);if(!visible(x))continue;if(m.safe&&['uct','su','ufs','up','wits'].includes(id)){const anchors=id==='uct'?[300,850,1450,1950]:[380,1020,1710];if(anchors.some(p=>Math.abs(x-at(p,.82))<(id==='uct'?125:155)))continue;}if(id==='su'){if(!m.safe||i%2===0)sceneVines(x-60,base);if(i%2)sceneTree(x,base,1.1)}else if(id==='ufs'){for(let j=0;j<5;j++){cozyEllipse(g,x+j*17,base-14,21,18,'#a4bf8b');bloom(x+j*17,base-29,7,j%2?'#edb5b9':'#f9e3b7')}if(i%3===0)sceneTree(x,base,.9)}else if(id==='up'||id==='dgu'){sceneTree(x,base,1.05+(i%3)*.12,id==='up'?'#ad98cf':'#e2a5b6',id==='up'?'#e0d1f0':'#ffe1dc')}else if(id==='wits'||id==='icn'||id==='sel'){if(i%2===0)sceneLamp(x,base);else sceneTree(x,base,.9,id==='sel'?'#9aa9b8':'#8db39b','#d2dfad');if(!m.safe&&i%3===0)sceneFence(x-40,base,5)}else{if(id==='uct'){if(!m.safe){if(i%3===0)sceneTree(x,base,.62,'#84a88c','#c7d7a4');else for(let j=0;j<4;j++)cozyEllipse(g,x+j*13,base-8,13,9,j%2?'#a2b98a':'#bacb9b')}else if(i%3===0)sceneTree(x,base,.75,'#84b48b','#d6e3b2');else if(i%3===1)sceneLamp(x,base);}else{sceneTree(x,base,.95);if(i%2===0)sceneFence(x+45,base,5)}}}
  if(id==='up'||id==='dgu')for(let i=0;i<22;i++){let x=((i*113+tk*.35-camX*.3)%W+W)%W,y=100+(i*47+tk*.28)%330;cozyEllipse(g,x,y,3,2,accent)}g.restore()}
 function islandStory(m){g.save();const z=g.createLinearGradient(0,0,0,H);z.addColorStop(0,'#b8dfe4');z.addColorStop(.6,'#e3f0e7');z.addColorStop(1,'#fff3da');g.fillStyle=z;g.fillRect(0,0,W,H);cozyEllipse(g,780-camX*.04,90,40,40,'#fff7d5');for(let i=0;i<6;i++)cloud(((i*380-camX*.12-tk*.15)%2280+2280)%2280-140,60+i%3*34,1);hills('#c4dcb1',.12,310,55,1,1);let sea=g.createLinearGradient(0,320,0,470);sea.addColorStop(0,'#b5e1de');sea.addColorStop(1,'#79bccb');g.fillStyle=sea;g.fillRect(0,320,W,150);for(let i=0;i<28;i++)isleWave(((i*107-camX*.25+tk*.35)%1200+1200)%1200-100,334+i*31%116,22);isleBirds();let base=GROUND-4,at=x=>x-camX*.82;
- if(m.safe){for(let [x,t,s] of [[375,'cottage',.9],[740,'chapel',1.08],[1080,'cottage',.8],[1510,'cottage',1]])if(!nearShop(m,at(x)))sceneHouse(at(x),base,t,s);for(let x of [285,970,1410,1790])sceneTree(at(x),base,.9);for(let x of [480,900,1660])sceneFence(at(x),base,5);let x=at(170);sceneBox(x-110,base-19,180,19,'#e0c39d','#b58e68',5);for(let i=0;i<6;i++)sceneBox(x-105+i*30,base-28,7,35,'#d8bd93','#aa8867',2);sceneLamp(x-90,base)}else{for(let i=0;i<8;i++){let x=at(150+i*280);sceneTree(x,base,.9+(i%3)*.1);dune(x+100,base,1);shell(x+50,base-4,i);beachGrass(x+80,base,1)}tidePool(at(650),base-8,1);tidePool(at(1750),base-8,1.2)}g.restore()}
+ if(m.safe){for(let [x,t,s] of [[375,'cottage',.9],[740,'chapel',1.08],[1080,'cottage',.8],[1510,'cottage',1]])fadeHouse(m,at(x),base,t,s);for(let x of [285,970,1410,1790])sceneTree(at(x),base,.9);for(let x of [480,900,1660])sceneFence(at(x),base,5);let x=at(170);sceneBox(x-110,base-19,180,19,'#e0c39d','#b58e68',5);for(let i=0;i<6;i++)sceneBox(x-105+i*30,base-28,7,35,'#d8bd93','#aa8867',2);sceneLamp(x-90,base)}else{for(let i=0;i<8;i++){let x=at(150+i*280);sceneTree(x,base,.9+(i%3)*.1);dune(x+100,base,1);shell(x+50,base-4,i);beachGrass(x+80,base,1)}tidePool(at(650),base-8,1);tidePool(at(1750),base-8,1.2)}g.restore()}
+function retreatBG(theme){
+  const coast=theme==='coast',oasis=theme==='oasis';
+  const at=x=>x-camX, base=GROUND-4;
+  g.save();
+  const sky=g.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,coast?'#b6dfe7':oasis?'#eed2a3':'#c5cbe2');
+  sky.addColorStop(1,coast?'#f9ebd0':oasis?'#fff2ce':'#ffd8ad');
+  g.fillStyle=sky;g.fillRect(0,0,W,H);
+  cozyEllipse(g,at(930),108,38,38,'#fff3cb');
+  if(coast){
+    g.fillStyle='#8abfc5';g.fillRect(0,298,W,base-298);
+    for(let i=0;i<21;i++)isleWave(((i*89-camX*.22+tk*.22)%1300+1300)%1300-80,307+(i*19)%128,22);
+  }else if(oasis){
+    hills('#dfbf8c',.14,324,68,1,1);
+    hills('#d8ae7d',.28,365,45,1,1);
+    for(const x of [375,1020,1240])palm(at(x),base,1,true);
+    cozyEllipse(g,at(1020),base-6,133,21,'#8ebbb5');
+  }else{
+    for(let i=0;i<4;i++)sceneMount(at(145+i*370),390,250,118+i%3*40,['#abaec1','#a5a9b9','#999eb3'][i%3]);
+    for(const x of [355,476,1050,1180,1300])sceneTree(at(x),base,.72,'#819b83','#adbea0');
+  }
+  const x=at(740);
+  if(oasis){
+    sceneShape([[x-205,base],[x-172,base-64],[x-87,base-169],[x+90,base-169],[x+176,base-64],[x+205,base]],'#c69f78');
+    sceneShape([[x-179,base],[x-84,base-162],[x+84,base-162],[x+179,base]],'#efd6ad');
+    sceneBox(x-88,base-117,176,117,'#a6806b','#6f594c',[47,47,3,3]);
+    sceneBox(x-110,base-12,220,12,'#c58678','#a76961',7);
+    sceneLamp(x+119,base);
+  }else if(coast){
+    sceneBox(x-238,base-12,476,12,'#d6b58c','#af8864',6);
+    sceneBox(x-164,base-146,328,134,'#fff2d6','#dbc4a4',12);
+    sceneShape([[x-189,base-140],[x-110,base-186],[x+110,base-186],[x+189,base-140]],'#a88b7d');
+    sceneBox(x-177,base-150,354,13,'#caac8e','#a78b77',6);
+    sceneWindow(x-132,base-122,109,76);
+    sceneWindow(x+23,base-122,109,76);
+    sceneBox(x-16,base-82,32,70,'#c3a07f','#92765d',[12,12,3,3]);
+  }else{
+    // Wide timber lodge with a panoramic window and a covered terrace.
+    sceneBox(x-225,base-13,450,13,'#d2aa83','#997555',5);
+    for(let i=0;i<13;i++)sceneBox(x-212+i*33,base-11,2,9,'#ba906c','#9e775a',1);
+    sceneBox(x-183,base-152,366,139,'#f1dbb8','#c1a183',9);
+    for(const dx of [-171,171])sceneBox(x+dx-6,base-150,12,137,'#bb9272','#8f6b56',3);
+    // 대칭 박공지붕: 굴뚝은 지붕 뒤에서 솟고, 앞면에 지붕널 줄
+    sceneBox(x+104,base-244,24,74,'#b7957d','#846558',4);sceneBox(x+100,base-248,32,8,'#dcc0a2','#9b7660',3);
+    sceneShape([[x-226,base-150],[x,base-240],[x+226,base-150]],'#3f3534');
+    sceneShape([[x-206,base-156],[x,base-229],[x+206,base-156]],'#5a4a47');
+    g.strokeStyle='rgba(30,22,20,.35)';g.lineWidth=1.3;for(let i=1;i<4;i++){const y=base-229+i*18,hw=206*(i*18)/73;g.beginPath();g.moveTo(x-hw,y);g.lineTo(x+hw,y);g.stroke()}
+    sceneBox(x-230,base-156,460,12,'#6e5a52','#3c2f2b',5);
+    // The glass reflects the flat-topped mountain and the warm sky.
+    sceneBox(x-148,base-128,235,82,'#97765f','#765848',[11,11,5,5]);
+    sceneBox(x-140,base-120,219,66,'#ffe5b1','#d9a584',[6,6,2,2]);
+    sceneShape([[x-138,base-69],[x-111,base-81],[x-88,base-104],[x-12,base-103],[x+32,base-80],[x+77,base-69],[x+77,base-56],[x-138,base-56]],'#9c909b');
+    for(const dx of [-67,5])sceneBox(x+dx,base-121,5,69,'#bd9475','#86644f',2);
+    sceneBox(x-153,base-55,245,10,'#c79873','#976e55',4);
+    sceneBox(x+101,base-112,54,99,'#bd9672','#8c644d',[15,15,3,3]);
+    sceneBox(x+111,base-101,33,42,'#ffe8b9','#d3a07c',[9,9,3,3]);
+    cozyEllipse(g,x+140,base-43,2.7,2.7,'#ffe0a0');
+    neonSign('cup',x+128,base-128);
+    for(const dx of [-157,94]){
+      sceneBox(x+dx,base-142,4,14,'#a37a58','#735748',2);
+      cozyEllipse(g,x+dx+2,base-126,15,16,'rgba(255,213,129,.30)');
+      sceneBox(x+dx-4,base-130,12,11,'#ffedb3','#d4a568',4);
+    }
+  }
+  const y=base-7, tables=coast?[x+195]:oasis?[x+29]:[x-90,x+28];
+  for(const table of tables){
+    sceneBox(table-32,y-32,64,8,'#d6ae82','#a8805d',4);
+    sceneBox(table-24,y-24,6,24,'#b38b6a','#86664f',2);
+    sceneBox(table+18,y-24,6,24,'#b38b6a','#86664f',2);
+    for(const offset of [-13,13]){
+      cozyEllipse(g,table+offset,y-33,9,2.5,'#efdfc1');
+      sceneBox(table+offset-5,y-40,10,7,'#fff2d7','#d5b98f',[2,2,4,4]);
+    }
+    for(const offset of [-46,46])sceneBox(table+offset-9,y-15,18,15,'#c4a17f','#987454',4);
+  }
+  g.restore();
+}
+
 function skyBG(){g.save();const z=g.createLinearGradient(0,0,0,H);z.addColorStop(0,'#bfe1f6');z.addColorStop(.6,'#e9f3fb');z.addColorStop(1,'#fff3e0');g.fillStyle=z;g.fillRect(0,0,W,H);
   g.globalAlpha=.35;for(const[r,col]of[[310,'#f4a3a3'],[298,'#f7c08f'],[286,'#f6e18f'],[274,'#bfe3a2'],[262,'#a7d3f0'],[250,'#a9b4e8'],[238,'#cbb0ea']]){g.strokeStyle=col;g.lineWidth=12;g.beginPath();g.arc(620-camX*.1,470,r,Math.PI*1.05,Math.PI*1.95);g.stroke()}g.globalAlpha=1;
   const sx=820-camX*.05;g.fillStyle='rgba(255,240,190,.5)';for(let i=0;i<10;i++){const a=i*.63+tk*.002;g.beginPath();g.moveTo(sx,90);g.lineTo(sx+Math.cos(a)*600,90+Math.sin(a)*600);g.lineTo(sx+Math.cos(a+.12)*600,90+Math.sin(a+.12)*600);g.fill()}
@@ -2193,7 +2402,7 @@ function busanBG(m){
  const bx=at(540,.20);g.strokeStyle='#e9e5d5';g.lineWidth=4;g.beginPath();g.moveTo(bx-390,354);g.quadraticCurveTo(bx-260,350,bx-190,230);g.quadraticCurveTo(bx,410,bx+190,230);g.quadraticCurveTo(bx+260,350,bx+390,354);g.stroke();
  for(let i=-360;i<=360;i+=30){let d=Math.abs(i),y=d<=190?320-90*(d/190)**2:230+124*((d-190)/200);g.strokeStyle='#e9e5d5';g.lineWidth=1.6;g.beginPath();g.moveTo(bx+i,y);g.lineTo(bx+i,354);g.stroke()}
  for(let dx of [-190,190]){sceneBox(bx+dx-12,220,10,162,'#fff4df','#b9c8c7',3);sceneBox(bx+dx+8,220,10,162,'#fff4df','#b9c8c7',3);sceneBox(bx+dx-12,248,30,8,'#fff4df','#b9c8c7',2)}sceneBox(bx-410,352,820,9,'#e8dfcb','#b0b9b5',3);
- if(m.safe){for(let [x,t,k] of [[310,'cottage',.78],[760,'hall',.8],[1200,'cottage',.85],[1660,'city',.65]])if(!nearShop(m,at(x,.82)))sceneHouse(at(x,.82),base,t,k);for(let i=0;i<7;i++){let x=at(150+i*310,.84);sceneLamp(x,base);sceneFence(x+30,base,4);for(let j=0;j<4;j++)bloom(x+40+j*13,base-12,5,j%2?'#f6c7bd':'#ffe2a5')}}
+ if(m.safe){for(let [x,t,k] of [[310,'cottage',.78],[760,'hall',.8],[1200,'cottage',.85],[1660,'city',.65]])fadeHouse(m,at(x,.82),base,t,k);for(let i=0;i<7;i++){let x=at(150+i*310,.84);sceneLamp(x,base);sceneFence(x+30,base,4);for(let j=0;j<4;j++)bloom(x+40+j*13,base-12,5,j%2?'#f6c7bd':'#ffe2a5')}}
  else {for(let i=0;i<9;i++){let x=at(140+i*280,.8);dune(x,base,1);beachGrass(x+45,base,1);shell(x+80,base-4,i);if(i%2===0){sceneTree(x+130,base,.82,'#7fae9a','#bed5a3')}}tidePool(at(650,.8),base-8,1);tidePool(at(1750,.8),base-8,1.2)}
  g.restore();
 }
@@ -2320,7 +2529,7 @@ function campusBG(m,c){if(m.bg==='inha'){inhaLakeBG();return;}campusLandmarkBG(m
 
 function bg(){
   const m=MAPS[P.map],b=m.bg;
-  if(b==='sky'){skyBG();return}
+  if(b==='sky'){if(m.retreat)retreatBG(m.retreat.theme);else skyBG();return}
   if(b==='garden'){gardenBG(m);return}
   if(b==='home'){homeBG(m);return}
   if(CAMPUS[b]){campusBG(m,CAMPUS[b]);return}
@@ -2347,7 +2556,7 @@ function bg(){
     isleBirds();
     if(m.safe)isleVillageScene(); else isleBeachScene();
   }
-  else if(b==='village'){hills('#c4dcb1',.15,320,60,1,1);houses()}
+  else if(b==='village'){hills('#c4dcb1',.15,320,60,1,1);houses();g.fillStyle='rgba(234,243,229,.42)';g.fillRect(0,0,W,GROUND)}
   else if(b==='table'){
     g.fillStyle='#4a90c0';g.fillRect(0,400,W,70);
     const ox=-camX*.2;g.fillStyle='#6f8796';g.strokeStyle='#3a4a55';g.lineWidth=2;g.beginPath();g.moveTo(ox-100,420);g.lineTo(ox+120,260);g.lineTo(ox+160,200);g.lineTo(ox+760,195);g.lineTo(ox+820,240);g.lineTo(ox+960,300);g.lineTo(ox+1100,330);g.lineTo(ox+1300,420);g.fill();g.stroke();
@@ -2418,7 +2627,7 @@ function trees(c1,c2,par,base){for(let i=0;i<44;i++){const x=i*142-camX*par+(i*7
   for(let j=0;j<9;j++){let xx=x+Math.sin(i*3+j*7)*r*.8,yy=y-12+Math.cos(j*5)*r*.45;cozyEllipse(g,xx,yy,7,3,'rgba(255,249,201,.34)')}
 }}
 function bushes(c,par){for(let i=0;i<50;i++){const x=i*110-camX*par+(i*37)%40;if(x<-60||x>W+60)continue;for(let j=0;j<4;j++)cozyEllipse(g,x+j*13,GROUND-14-(j%2)*5,19,16,j%2?'#a9c997':'#86b58d');if(i%2===0)bloom(x+15,GROUND-29,4,'#f5c0c5')}}
-function houses(){for(let i=0;i<14;i++){const x=i*230-camX*.6;if(x<-200||x>W+180||nearShop(MAPS[P.map],x+73))continue;const h=100+i%3*17,y=GROUND-h,w=146,roof=['#c98d87','#9cb4a0','#a99cc6'][i%3];
+function houses(){for(let i=0;i<14;i++){const x=i*230-camX*.6;if(x<-200||x>W+180)continue;g.save();const h=100+i%3*17,y=GROUND-h,w=146,roof=['#c98d87','#9cb4a0','#a99cc6'][i%3];
   g.fillStyle='#e8d7b8';rr(g,x-4,y+4,w+8,h,7);g.fill();let wall=g.createLinearGradient(x,y,x+w,y+h);wall.addColorStop(0,'#fff3d9');wall.addColorStop(1,'#ead4b2');g.fillStyle=wall;rr(g,x,y,w,h,6);g.fill();
   g.fillStyle='#b69a83';rr(g,x+104,y-66,18,55,3);g.fill();g.fillStyle='#e2c7ae';rr(g,x+100,y-69,26,8,3);g.fill();
   g.fillStyle=roof;g.beginPath();g.moveTo(x-16,y+8);g.quadraticCurveTo(x+9,y-14,x+w/2,y-69);g.quadraticCurveTo(x+w-9,y-17,x+w+16,y+8);g.quadraticCurveTo(x+w/2,y+15,x-16,y+8);g.fill();g.strokeStyle='rgba(100,68,65,.17)';g.lineWidth=1.4;for(let j=0;j<4;j++){let yy=y-45+j*14,span=25+j*18;g.beginPath();g.moveTo(x+w/2-span,yy);g.quadraticCurveTo(x+w/2,yy+5,x+w/2+span,yy);g.stroke()}
@@ -2426,7 +2635,7 @@ function houses(){for(let i=0;i<14;i++){const x=i*230-camX*.6;if(x<-200||x>W+180
   for(let wx of [x+12,x+103]){g.fillStyle='#c5a78a';rr(g,wx,y+25,30,36,8);g.fill();g.fillStyle='#b7d9df';rr(g,wx+4,y+29,22,28,5);g.fill();g.strokeStyle='#fff5dd';g.lineWidth=2;g.beginPath();g.moveTo(wx+15,y+30);g.lineTo(wx+15,y+57);g.moveTo(wx+4,y+43);g.lineTo(wx+26,y+43);g.stroke();g.fillStyle='#a97f63';rr(g,wx-2,y+61,34,8,3);g.fill();for(let j=0;j<4;j++)bloom(wx+3+j*8,y+58,4,j%2?'#fff1ca':'#e8a0ab')}
   if(i%4===1){g.fillStyle='#fff3da';rr(g,x+70,y-105,7,28,2);g.fill();rr(g,x+61,y-97,25,7,2);g.fill()}
   for(let j=0;j<5;j++)bloom(x-15+j*8,GROUND-9,4,j%2?'#f2b1bc':'#fff4cb');
-}}
+g.restore()}}
 function campus(){for(let i=0;i<8;i++){const x=i*320-camX*.6;if(x<-260||x>W+60)continue;g.strokeStyle=OLC;g.lineWidth=2;
   g.fillStyle='#efe4c8';g.beginPath();g.rect(x,GROUND-150,220,150);g.fill();g.stroke();g.fillStyle='#d4c39b';for(let k=0;k<6;k++){g.beginPath();g.rect(x+14+k*34,GROUND-130,14,110);g.fill();g.stroke()}
   g.fillStyle='#c2ad80';g.beginPath();g.moveTo(x-10,GROUND-150);g.lineTo(x+110,GROUND-200);g.lineTo(x+230,GROUND-150);g.closePath();g.fill();g.stroke()}}
@@ -2480,7 +2689,7 @@ function rope(r){
   g.strokeStyle='#8a6a3a';g.lineWidth=2;for(let y=r.top;y<r.bot;y+=10){g.beginPath();g.moveTo(r.x-3,y);g.lineTo(r.x+3,y+5);g.stroke()}}
 function portalFx(po,lk,wp){
   const x=po.x,y=(po.y||GROUND)-46,rx=wp?28:22,ry=wp?52:44;
-  const col=lk?'155,155,165':wp?'186,167,245':po.to==='sky'?'210,237,255':po.to==='garden'?'150,214,140':'119,205,249';
+  const col=lk?'155,155,165':wp?'186,167,245':isPrayerRetreat(po.to)?'210,237,255':po.to==='garden'?'150,214,140':'119,205,249';
   g.save();g.translate(x,y);
   if(!lk){const halo=g.createRadialGradient(0,0,3,0,0,ry);halo.addColorStop(0,`rgba(${col},.19)`);halo.addColorStop(1,`rgba(${col},0)`);g.fillStyle=halo;g.fillRect(-ry,-ry,ry*2,ry*2)}
   for(let i=0;i<3;i++){g.strokeStyle=`rgba(${col},${lk?.30:.20+i*.20})`;g.lineWidth=7-i*2;g.beginPath();g.ellipse(0,0,rx-i*4,ry-i*6,0,0,Math.PI*2);g.stroke()}
@@ -2677,7 +2886,7 @@ function navRoute(from,to){
  const q=[[from,[]]],seen=new Set([from]);
  const destinations=['sunjang',...WORLD.flatMap(c=>c.cs.flatMap(k=>k.camps.map(a=>a.map).filter(Boolean)))];
  while(q.length){const [id,path]=q.shift();if(id===to)return path;
-  for(const p of MAPS[id].portals){if(gateCheck(p.gate)||p.to==='sky')continue;
+  for(const p of MAPS[id].portals){if(gateCheck(p.gate)||isPrayerRetreat(p.to))continue;
    for(const dest of p.to==='world'?destinations:[p.to]){if(!MAPS[dest]||seen.has(dest))continue;seen.add(dest);q.push([dest,[...path,{from:id,to:dest,portal:p}]]);}
   }
  }return null;
@@ -2698,9 +2907,9 @@ function world(){
   for(const r of m.ropes)rope(r);
   for(const p of m.plats)platform(p.x,p.y,p.w);
   for(const po of m.portals){if(po.boat)boat(po.x+105);if(po.station)station(po.x+110);const lk=!!gateCheck(po.gate),wp=po.to==='world';portalFx(po,lk,wp);
-    const tm=MAPS[po.to],py=po.y||GROUND,lb=wp?t('worldPortal'):po.to==='sky'?'☁ '+mapName('sky'):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
-    label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':po.to==='sky'?'#bfe6ff':po.to==='garden'?'#c9f0b8':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
-  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='salon'||n.role==='tailor')drawShopFront(n.x,n.role);drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor'});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
+    const tm=MAPS[po.to],py=po.y||GROUND,lb=wp?t('worldPortal'):isPrayerRetreat(po.to)?'☁ '+mapName(po.to):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
+    label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':isPrayerRetreat(po.to)?'#bfe6ff':po.to==='garden'?'#c9f0b8':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
+  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='salon'||n.role==='tailor')drawShopFront(n.x,n.role);drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor'});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
     tag(npcN(n.id),n.x,GROUND+3,'#ffe27a');
     const mk=npcMark(n);if(mk){const yy=GROUND-74+Math.sin(tk*.1)*3;g.fillStyle=mk==='♥'?'#ff6a8a':'#ffe0a0';g.strokeStyle=OLC;g.lineWidth=2;g.beginPath();g.arc(n.x,yy-8,11,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='16px Jua, sans-serif';g.textAlign='center';g.fillText(mk,n.x,yy-2)}
     if(near(n.x,40))label(t('upTalk'),n.x,GROUND-100,'#ffe066',13)}
@@ -2764,7 +2973,7 @@ function hud(){
   // 상태바
   const sy=H-46;g.fillStyle='rgba(96,79,69,.94)';g.fillRect(0,sy,W,36);g.fillStyle='#d9bca1';g.fillRect(0,sy,W,2);
   g.textAlign='left';g.fillStyle='#ffe0a0';g.font='12px Jua, sans-serif';g.fillText('Lv.',12,sy+25);g.font='22px Jua, sans-serif';g.lineWidth=3;g.strokeStyle='#5a3a00';g.strokeText(P.lv,32,sy+27);g.fillText(P.lv,32,sy+27);
-  g.fillStyle='#fff';fitText(name,72,sy+16,110,13*UI);g.fillStyle='#e5d9bf';fitText(C().ranks[P.rank],72,sy+31,110,11*UI);
+  g.fillStyle='#fff';fitText(name,72,sy+16,110,13*UI);g.fillStyle='#e5d9bf';fitText(rankLabel(),72,sy+31,110,11*UI);
   gbar(190,sy+8,200,20,P.hp,P.mhp,'#f6b4b7','#cf8191','HP');gbar(398,sy+8,170,20,P.mp,P.mmp,'#b8d8e8','#7eaccb','MP');
   const qs=IS_MOBILE?[]:[['Z',t('pSword')],['X',P.lv<SKILL_LV&&!admin?'🔒 Lv.'+SKILL_LV:t('pSkill')],['C',t('pPray')],['I',t('pBag')]];
   qs.forEach(([k,l],i)=>{const x=586+i*58;g.fillStyle='#6e625f';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,x,sy+5,52,26,5);g.fill();g.stroke();g.fillStyle='#ffe0a0';g.font='11px Jua, sans-serif';g.textAlign='left';g.fillText(k,x+4,sy+16);g.fillStyle='#fff';g.textAlign='center';fitText(l,x+30,sy+26,40,12)});
