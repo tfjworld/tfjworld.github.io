@@ -53,7 +53,10 @@ const PERSONA={
  u3:{kind:'sfl'},
  i1:{kind:'seek',circle:'right',pray:'yes',interrupt:{at:0,a:3}},
  i2:{kind:'seek',circle:'left',want:'left',pray:'no2',quiet:3,interrupt:{at:2,a:2}},
- i3:{kind:'sfl'}
+ i3:{kind:'sfl'},
+ w1:{kind:'seek',circle:'unsure',want:'right',pray:'yes',interrupt:{at:1,a:2}},w2:{kind:'seek',heard:1,circle:'left',want:'right',pray:'no'},w3:{kind:'seek',circle:'right',pray:'no2',quiet:2},
+ w4:{kind:'seek',event:1,circle:'left',want:'left',pray:'yes',interrupt:{at:2,a:4}},w5:{kind:'seek',circle:'unsure',want:'right',pray:'no',interrupt:{at:0,a:1}},w6:{kind:'seek',heard:1,circle:'right',pray:'yes'},
+ w7:{kind:'sfl'},w8:{kind:'seek',event:1,circle:'left',want:'right',pray:'no2',quiet:3}
 };
 const GROUND=470,H=540,W=960,L=(x,y,w)=>({x,y,w});
 const MAPS={
@@ -207,6 +210,11 @@ MAPS.garden={w:2300,bg:'garden',safe:1,spawn:220,plats:[L(1180,350,200)],ropes:[
 // 쉼의 동산: 지붕보다 높은 발판 위, 밧줄로 올라가요
 MAPS.sunjang.plats.push(L(1540,180,190));MAPS.sunjang.ropes.push({x:1562,top:180,bot:GROUND});
 MAPS.sunjang.portals.push({x:1650,y:180,to:'garden'},{x:1990,to:'myhome',gate:'home'});
+// 나사렛 마을 (Alumni Village): 평생순장의 일터. 건물마다 동료(전도 대상)와 내 일터 사역
+const WORKS=[{k:'office',x:330,ic:'💼',ko:'회사',en:'Office',h:'city',jobs:['office'],np:'w1'},{k:'shop',x:640,ic:'🏪',ko:'가게',en:'Shop',h:'cottage',jobs:['biz'],np:'w2'},{k:'hall',x:950,ic:'🏛',ko:'시청',en:'City hall',h:'hall',jobs:['civic'],np:'w3'},{k:'care',x:1260,ic:'🏥',ko:'학교·병원',en:'School · Clinic',h:'hall',jobs:['care'],np:'w4'},
+ {k:'arts',x:1570,ic:'🎭',ko:'공연장·경기장',en:'Theatre · Stadium',h:'chapel',jobs:['arts'],np:'w5'},{k:'church',x:1880,ic:'⛪',ko:'교회',en:'Church',h:'chapel',jobs:['pastor'],np:'w6'},{k:'hq',x:2190,ic:'🗂',ko:'CCC 본부',en:'CCC HQ',h:'city',jobs:['admin','campus'],np:'w7'},{k:'mission',x:2500,ic:'🌍',ko:'선교 센터',en:'Mission centre',h:'hanok',jobs:['missionary'],np:'w8'}];
+MAPS.alumni={w:2700,bg:'village',safe:1,spawn:200,plats:[],ropes:[],npcs:[...WORKS.map(w=>({id:'wk_'+w.k,x:w.x,role:'work',wk:w.k})),...WORKS.map((w,i)=>({id:w.np,x:w.x+95,look:[[1,6,1,1,0,1,0,0],[0,14,3,3,1,2,1,3],[2,11,0,4,1,3,1,5],[3,2,2,2,0,0,0,2],[1,8,1,5,0,4,0,4],[0,15,4,6,1,5,1,6],[2,5,0,0,0,6,0,1],[4,10,1,3,1,7,1,3]][i]}))],portals:[{x:90,to:'sunjang',ride:'train',station:1}]};
+MAPS.sunjang.portals.push({x:430,to:'alumni',gate:'alumni',ride:'train',station:1});
 MAPS.myhome={w:1500,bg:'home',safe:1,spawn:200,plats:[],ropes:[],npcs:[],portals:[]};
 MAPS.sky={w:1500,bg:'sky',safe:1,spawn:300,plats:[L(520,370,200),L(900,300,220)],ropes:[],npcs:[],portals:[{x:140,to:'town'}]};
 const PRAYER_RETREATS={
@@ -650,7 +658,7 @@ function tpTo(m){if(!canReach(m))return t('tpLocked',mapName(m));if(m===P.map)re
 // 순간이동: 지금 내 단계로 갈 수 있는 곳만
 function canReach(m){if(!MAPS[m])return false;if(admin)return true;if(isPrayerRetreat(m))return false;if(m==='sky')return false;if(/^isle/.test(m))return true;
   if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
-  if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2'||m==='garden')return true;return !gateCheck('world')}
+  if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2'||m==='garden')return true;if(m==='alumni')return !!P.path;return !gateCheck('world')}
 // 랭킹에서 누른 사람 정보: 캐릭터 · 직분 · 기록 · 접속 위치 + 이동 · 쪽지
 async function rankProfile(r,onl){if(!r)return null;
   const R={...r,lv:+r.lv||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(C().ranks.length-1,Math.trunc(+r.r)||0))};
@@ -1562,6 +1570,7 @@ function talk(npc){
   if(npc.role==='agent')return flow(travelAgent);
   if(npc.role==='deco')return flow(homeMenu);
   if(npc.role==='desk')return flow(ministryDesk);
+  if(npc.role==='work')return flow(workPlace,npc.wk);
   if(npc.role==='peter'||npc.role==='david'||npc.role==='paul'){dlgFaceNext={look:npc.look,name:npcN(npc.role)};return flow(npc.role==='peter'?peterFlow:npc.role==='david'?davidFlow:paulFlow)}
   if(npc.role==='jesus'){dlgFaceNext={look:npc.look,name:npcN('jesus'),jesus:1};return flow(jesusFlow)}
   const key=npc.gk||P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
@@ -1617,6 +1626,7 @@ function talk(npc){
 }
 function npcMark(n){
   if(n.role==='deco')return '';
+  if(n.role==='work'){const w=WORKS.find(x=>x.k===n.wk);return P.path&&w.jobs.includes(P.path.r)&&(P.careClock||0)-(P.minAt||0)>=MIN_SC_GAP()?'!':''}
   if(n.role==='desk')return P.path&&(P.careClock||0)-(P.minAt||0)>=MIN_GAP?'!':'';
   if(n.role==='jesus')return !penseeToday()?'♥':'';
   if(n.role==='agent')return '✈';if(n.role==='salon')return '✂';if(n.role==='tailor')return '♧';
@@ -1635,6 +1645,7 @@ function gateCheck(gt){
   if(gt==='sunjang'){const ok=[P.rank>=2,P.lv>=5];return ok.every(Boolean)?null:t('gateSunjang',ok[0]?'✔':'✘',ok[1]?'✔':'✘')}
   if(gt==='isle')return P.my>=6?null:t('gateIsle',P.my);
   if(gt==='world')return P.rank>=4?null:t('gateWorld');
+  if(gt==='alumni')return P.path?null:dL('🕊 평생순장으로 파송받으면 나사렛 마을로 가는 기차를 탈 수 있어요','🕊 Once commissioned as a lifelong MD, you can take the train to Alumni Village');
   if(gt==='home')return P.rank>=4?null:dL('🏠 순장(MD)이 되면 대표간사에게 집 열쇠를 받아요','🏠 You receive your house key from the staff leader when you become an MD');
   return null;
 }
@@ -2041,31 +2052,38 @@ function pickRows(title,intro,rows,back){return new Promise(res=>{
 async function choosePath(who){
   const road=await pickRows(dL('🧭 어느 길로 가시겠어요?','🧭 Which road will you take?'),`${who} · ${dL('어떤 길이든 평생순장이에요.','Whichever road, you are a lifelong MD.')}`,[
     {ic:'🎓',name:dL('간사의 길','The staff road'),desc:dL('캠퍼스에서 학생 순장을 세우거나, 본부에서 사역을 받쳐 주는 보이지 않는 뿌리가 돼요.','Raise student MDs on campus, or become the unseen roots that hold up the ministry at HQ.'),v:'staff'},
-    {ic:'🔨',name:dL('나사렛의 길','The Nazareth road'),desc:dL('예수님이 나사렛 목수로 일하셨듯, 일터에서 평생순장으로 살아요.','As Jesus worked as a carpenter in Nazareth, live as a lifelong MD in your workplace.'),v:'naz'}]);
+    {ic:'🔨',name:dL('나사렛의 길','The alumni road'),desc:dL('예수님이 나사렛 목수로 일하셨듯, 일터에서 평생순장으로 살아요.','As Jesus once worked as a carpenter, live as a lifelong MD in your workplace as an alumnus.'),v:'naz'}]);
   if(!road)return null;
   const list=road==='staff'?['campus','missionary','admin']:['office','biz','civic','care','arts','pastor'];
-  const r=await pickRows(road==='staff'?dL('🎓 간사의 길','🎓 The staff road'):dL('🔨 나사렛의 길','🔨 The Nazareth road'),'',list.map(k=>({ic:JOBS[k].ic,name:jobName(k),desc:dL(JOBS[k].ab[0],JOBS[k].ab[1]),v:k})),dL('뒤로','Back'));
+  const r=await pickRows(road==='staff'?dL('🎓 간사의 길','🎓 The staff road'):dL('🔨 나사렛의 길','🔨 The alumni road'),'',list.map(k=>({ic:JOBS[k].ic,name:jobName(k),desc:dL(JOBS[k].ab[0],JOBS[k].ab[1]),v:k})),dL('뒤로','Back'));
   if(!r)return choosePath(who);
   let camp='';if(r==='missionary'){const ls=missionLands();camp=await pickRows(dL('🌍 어느 나라로 가시겠어요?','🌍 Which country will you go to?'),'',ls.map(id=>({ic:'🌍',name:C().world[id]||id,v:'land:'+id})),dL('뒤로','Back'));if(!camp)return choosePath(who)}
   if(r==='campus'){const cs=campusList();camp=await pickRows(dL('🏫 어느 캠퍼스로 가시겠어요?','🏫 Which campus will you serve?'),'',cs.map(m=>({ic:'🏫',name:mapName(m),v:m})),dL('뒤로','Back'));if(!camp)return choosePath(who)}
   return {t:road,r,camp}}
+// 📜 나사렛 파송장 / Alumni Commissioning Certificate
+function certCard(){const pa=P.path||{};return `<div class="invite cert"><span class="seal">📜</span><h3>${esc(dL('나사렛 파송장','Alumni Commissioning Certificate'))}</h3>
+  <p class="to">${esc(dL('이름','Name'))} · <b>${esc(name)}</b><br>${esc(dL('사명','Calling'))} · <b>${esc(rankLabel())}</b></p>
+  <div class="call">${esc(dL(`위 사람은 CCC에서 전도와 양육, 훈련의 과정을 마치고 한 사람을 찾아가 복음을 전하고 제자로 세우는 순장의 삶을 살아왔기에, 이제 ${pathTitle()}의 자리로 평생순장으로 파송합니다.`,`Having completed evangelism, follow-up and training in CCC, and having lived as an MD who seeks out one person, shares the gospel and builds disciples, the above is now commissioned as a lifelong MD to serve as a ${pathTitle().toLowerCase()}.`))}</div>
+  <blockquote>${esc(dL('그러므로 너희는 가서 모든 민족을 제자로 삼아 아버지와 아들과 성령의 이름으로 세례를 베풀고 내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라 볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라','Therefore go and make disciples of all nations, baptising them in the name of the Father and of the Son and of the Holy Spirit, and teaching them to obey everything I have commanded you. And surely I am with you always, to the very end of the age.'))}<cite>— ${esc(dL('마 28:19-20','Matthew 28:19–20'))}</cite></blockquote>
+  <p class="from">${esc(pa.at||todayKey())} · ${esc(dL('CCC 대표간사','CCC Director'))}</p></div>`}
 async function sendoff(who){
   await step({who,title:dL('🕊 평생순장 파송식','🕊 Lifelong MD commissioning'),npc:npcLine(who,dL('리더십 순장으로 순장들을 세워 온 시간, 정말 고마워요. 이제 학생 때만이 아니라 평생 순장으로 살도록 당신을 파송하려고 해요.','Thank you for raising up MDs as a leadership MD. Now we want to send you out to live as an MD not just as a student, but for life.')),body:ROM12(),btn:t('next'),noStop:1});
   const pth=await choosePath(who);if(!pth)return;
   const r=await step({who,title:dL('🙏 헌신','🙏 Commitment'),body:`<div class="card vCard"><p>${esc(dL(`나는 ${jobName(pth.r)}의 자리에서, 평생 한 사람을 찾아가 복음을 전하고 세우는 순장으로 살겠습니다.`,`As a ${jobName(pth.r).toLowerCase()}, I will live all my life as an MD who seeks out one person, shares the gospel and builds them up.`))}</p></div>`,keep:1,noStop:1,opts:[{t:dL('아멘, 가겠습니다','Amen, I will go'),v:1,ok:1},{t:dL('조금 더 생각할게요','Let me think a little more'),v:0,ok:1}]});
   if(!r||!r.v)return;
-  P.path=Object.assign({ch:0},pth);P.stars+=300;save();fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:80});msg=dL('🕊 평생순장으로 파송되었어요!','🕊 Commissioned as a lifelong MD!');msgT=260;
-  await step({who,title:`🕊 ${dL('평생순장','Lifelong MD')} · ${pathTitle()}`,npc:npcLine(who,dL('가는 곳마다 하나님 나라가 임하길 축복해요. 집에 사역 책상을 놓아 두었어요.','May God’s kingdom come wherever you go. I’ve put a ministry desk in your home.')),body:`<p class="ref">✨ ${esc(dL(JOBS[pth.r].ab[0],JOBS[pth.r].ab[1]))}</p><p class="ref">🏠 ${esc(dL('집의 💼 사역 책상에서 일터·사역 이야기가 10분마다 찾아와요.','Ministry stories arrive at the 💼 desk in your home every 10 minutes.'))}</p><p class="ref">★300</p>`,btn:t('thanks'),noStop:1})}
+  P.path=Object.assign({ch:0,at:todayKey()},pth);P.stars+=300;save();fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:80});msg=dL('🕊 평생순장으로 파송되었어요!','🕊 Commissioned as a lifelong MD!');msgT=260;
+  await step({who,title:`🕊 ${dL('평생순장','Lifelong MD')} · ${pathTitle()}`,npc:npcLine(who,dL('가는 곳마다 하나님 나라가 임하길 축복해요. 집에 사역 책상을 놓아 두었어요.','May God’s kingdom come wherever you go. I’ve put a ministry desk in your home.')),body:`<p class="ref">✨ ${esc(dL(JOBS[pth.r].ab[0],JOBS[pth.r].ab[1]))}</p><p class="ref">🏠 ${esc(dL('집의 💼 사역 책상에서 일터·사역 이야기가 10분마다 찾아와요.','Ministry stories arrive at the 💼 desk in your home every 10 minutes.'))}</p><p class="ref">★300</p>`,btn:t('next'),noStop:1});
+  await step({who,title:dL('📜 파송장을 받았어요','📜 Your commissioning certificate'),body:certCard()+`<p class="ref">${esc(dL('대표간사에게 가면 언제든 다시 볼 수 있어요.','You can view it again anytime with the director.'))}</p>`,btn:t('thanks'),noStop:1})}
 async function lifeMenu(who){
   for(;;){const opts=[];
     if(!P.path)opts.push(P.lv>=LIFE_LV?{t:dL('🕊 평생순장 파송식','🕊 Lifelong MD commissioning'),v:'s',ok:1}:{t:dL(`🕊 평생순장 파송식 (Lv.${LIFE_LV})`,`🕊 Lifelong MD commissioning (Lv.${LIFE_LV})`),fb:dL(`Lv.${LIFE_LV}가 되면 평생순장으로 파송받을 수 있어요. 지금은 영적 4세대를 세워 가요.`,`At Lv.${LIFE_LV} you can be commissioned as a lifelong MD. For now, keep building four generations.`)});
-    else opts.push({t:dL(`🧭 나의 길 바꾸기 (★${PATH_CHANGE}, 한 번)`,`🧭 Change my road (★${PATH_CHANGE}, once)`),v:'c',ok:1});
+    else opts.push({t:dL('📜 파송장 보기','📜 View my certificate'),v:'cert',ok:1},{t:dL(`🧭 나의 길 바꾸기 (★${PATH_CHANGE}, 한 번)`,`🧭 Change my road (★${PATH_CHANGE}, once)`),v:'c',ok:1});
     opts.push({t:dL('🌳 영적 4세대','🌳 Four generations'),v:'g',ok:1},{t:t('close'),v:'x',ok:1});
     const r=await step({who,npc:npcLine(who,P.path?dL(`${pathTitle()}의 자리는 어때요?`,`How is life as a ${pathTitle().toLowerCase()}?`):dL('리더십 순장님, 반가워요!','Good to see you, leadership MD!')),body:P.path?`<p class="ref">🕊 ${esc(rankLabel())}</p>`:'',keep:1,noStop:1,opts});
-    if(!r||r.v==='x')return;if(r.v==='g')return fourGenerationsFlow(who);if(r.v==='s'){await sendoff(who);continue}
+    if(!r||r.v==='x')return;if(r.v==='g')return fourGenerationsFlow(who);if(r.v==='s'){await sendoff(who);continue}if(r.v==='cert'){await step({who,title:dL('📜 파송장','📜 Certificate'),body:certCard(),btn:t('ok'),noStop:1});continue}
     if(r.v==='c'){if(P.path.ch){await step({who,npc:npcLine(who,dL('길은 이미 한 번 바꿨어요. 지금 자리에서 끝까지 걸어가요.','You’ve already changed roads once. Walk this one to the end.')),btn:t('ok'),noStop:1});continue}
       if(P.stars<PATH_CHANGE){await step({who,npc:npcLine(who,dL(`길을 바꾸려면 ★${PATH_CHANGE}가 필요해요.`,`Changing roads needs ★${PATH_CHANGE}.`)),btn:t('ok'),noStop:1});continue}
-      const pth=await choosePath(who);if(pth){P.stars-=PATH_CHANGE;P.path=Object.assign(pth,{ch:1});save();await step({who,npc:npcLine(who,dL(`이제 ${pathTitle()}의 자리로 보내요. 축복해요!`,`Now I send you as a ${pathTitle().toLowerCase()}. Bless you!`)),btn:t('thanks'),noStop:1})}}}}
+      const pth=await choosePath(who);if(pth){P.stars-=PATH_CHANGE;P.path=Object.assign(pth,{ch:1,at:todayKey()});save();await step({who,npc:npcLine(who,dL(`이제 ${pathTitle()}의 자리로 보내요. 축복해요!`,`Now I send you as a ${pathTitle().toLowerCase()}. Bless you!`)),btn:t('thanks'),noStop:1})}}}}
 // ---------- 💼 사역 책상 (집) ----------
 const MIN_SC={
  campus:[[['새 학기 첫 주, 캠퍼스에 새내기가 가득해요. 무엇부터 할까요?','First week of term — the campus is full of freshers. Where do you start?'],[['순장들과 기도로 시작하고, 함께 새내기를 찾아가요','Start in prayer with your MDs and go to the freshers together'],['전도지를 혼자 최대한 많이 돌려요','Hand out as many tracts as possible on your own'],['바쁘니까 다음 주부터 해요','It’s busy — start next week']],['간사는 혼자 일하지 않아요. 순장을 세워 함께 가요. (딤후 2:2)','Staff don’t work alone. Raise MDs and go together. (2 Tim 2:2)']],
@@ -2102,11 +2120,21 @@ async function ministryDesk(){if(!P.path)return;const who=pathTitle(),r=P.path.r
       await step({who:`${JOBS[r].ic} ${who}`,title:best?dL('✨ 좋은 선택이에요','✨ Good choice'):dL('🌱 다음엔 이렇게 해 봐요','🌱 Next time, try this'),body:`${best?'':`<p class="ref">${esc(dL('더 좋은 길: ','A better way: '))}${esc(dL(S[1][0][0],S[1][0][1]))}</p>`}<div class="card vCard"><p>${esc(dL(S[2][0],S[2][1]))}</p></div><p class="ref">EXP +${e}${st?` · ★${st}`:''}</p>`,btn:t('ok'),noStop:1});return}
     if(c.v==='l'){const L=await step({who:`${JOBS[r].ic} ${who}`,title:dL('📨 후원자 편지','📨 Supporter letter'),npc:npcLine(who,dL('이번 편지에는 무엇을 나눌까요?','What will you share in this letter?')),keep:1,noStop:1,opts:[{t:dL('🌱 순원이 예수님을 영접한 이야기','🌱 A student who received Christ'),v:0,ok:1},{t:dL('🙏 이번 학기 기도제목','🙏 Prayer requests for this term'),v:1,ok:1},{t:dL('📸 수련회 사진과 감사','📸 Retreat photos and thanks'),v:2,ok:1}]});
       if(!L)return;const st=40+(Math.random()*41|0);P.stars+=st;d.letter=1;gain(30);save();
-      const from=[dL('김 집사님','Mrs Kim'),dL('나사렛 사업가 박 대표님','Mr Park, a Nazareth businessman'),dL('청년부 친구들','The church youth group')][Math.random()*3|0];
+      const from=[dL('김 집사님','Mrs Kim'),dL('나사렛 사업가 박 대표님','Mr Park, an alumni businessman'),dL('청년부 친구들','The church youth group')][Math.random()*3|0];
       await step({who:from,title:dL('💌 답장이 왔어요','💌 A reply arrived'),npc:npcLine(from,[dL('그 학생 이야기에 눈물이 났어요. 계속 기도할게요!','That student’s story brought me to tears. I’ll keep praying!'),dL('기도제목 냉장고에 붙여 놨어요. 매일 기도해요.','I put your prayer list on my fridge. I pray every day.'),dL('사진 속 웃음이 너무 좋아요. 함께해서 기뻐요!','I love the smiles in the photos. So glad to be part of this!')][L.v]),body:`${verseCard(dL('빌 1:3-5','Philippians 1:3–5'),dL('내가 너희를 생각할 때마다 나의 하나님께 감사하며 … 너희가 첫날부터 이제까지 복음을 위한 일에 참여하고 있기 때문이라','I thank my God every time I remember you … because of your partnership in the gospel from the first day until now.'))}<p class="ref">★${st} · EXP +30</p>`,btn:t('thanks'),noStop:1});continue}
     if(c.v==='s'){if(P.stars<50){await step({who,npc:npcLine(who,dL('별이 조금 모자라요.','Not quite enough stars.')),btn:t('ok'),noStop:1});continue}
       P.stars-=50;d.support=1;gain(40);save();const sf=dL('캠퍼스 간사','Campus staff');
       await step({who:sf,title:dL('💌 감사 편지','💌 A thank-you letter'),npc:npcLine(sf,dL('보내 주신 후원으로 이번 주 새내기 수련회에 두 명을 더 데려갈 수 있었어요. 일터에서 함께 복음의 길을 걸어 주셔서 고마워요!','Your gift let us bring two more freshers to this week’s retreat. Thank you for walking the gospel road with us from your workplace!')),body:`${verseCard(dL('빌 4:17','Philippians 4:17'),dL('내가 선물을 구함이 아니요 오직 너희에게 유익하도록 풍성한 열매를 구함이라','Not that I desire your gifts; what I desire is that more be credited to your account.'))}<p class="ref">EXP +40</p>`,btn:t('thanks'),noStop:1});continue}}}
+
+// ---------- 🏙 나사렛 마을: 일터 건물 ----------
+const MIN_SC_GAP=()=>MIN_GAP;
+function workFront(x,k){const w=WORKS.find(v=>v.k===k);if(!w)return;if(x-camX<-260||x-camX>W+260)return;g.save();g.translate(x,GROUND-3);sceneHouse(0,0,w.h,w.h==='city'?.95:1.02);
+  const mine=P.path&&w.jobs.includes(P.path.r);g.font='22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(w.ic,0,-150);
+  tag(dL(w.ko,w.en)+(mine?dL(' · 나의 일터',' · My workplace'):''),0,-120,'#fff',mine?'rgba(77,124,84,.9)':'rgba(122,82,53,.82)');g.restore()}
+async function workPlace(k){const w=WORKS.find(v=>v.k===k),mine=P.path&&w.jobs.includes(P.path.r);
+  if(mine)return ministryDesk();
+  const names=w.jobs.map(j=>jobName(j)).join(', ');
+  await step({title:`${w.ic} ${dL(w.ko,w.en)}`,body:`<p>${esc(dL(`${names}의 일터예요. 이 길을 걷는 평생순장은 여기서 사역 이야기를 만나요.`,`This is the workplace of the ${names.toLowerCase()} road. Lifelong MDs on that road meet their ministry stories here.`))}</p><p class="ref">${esc(dL('옆에 있는 동료에게 말을 걸어 보세요. 일터에서도 복음을 전할 수 있어요.','Talk to the colleague nearby — you can share the gospel at work too.'))}</p>`,btn:t('ok'),noStop:1})}
 function skyArrive(from){P.hp=P.mhp;P.mp=P.mmp;P.sky=P.sky||{};
   if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st,mapName(P.map))}
   else{msg=dL(`☁ ${mapName(P.map)}에서 쉬며 체력을 회복했어요`,`☁ You rested at ${mapName(P.map)} and recovered`);msgT=200}save()}
@@ -2556,7 +2584,7 @@ function bg(){
     isleBirds();
     if(m.safe)isleVillageScene(); else isleBeachScene();
   }
-  else if(b==='village'){hills('#c4dcb1',.15,320,60,1,1);houses();g.fillStyle='rgba(234,243,229,.42)';g.fillRect(0,0,W,GROUND)}
+  else if(b==='village'){hills('#c4dcb1',.15,320,60,1,1);villageHouses(P.map)}
   else if(b==='table'){
     g.fillStyle='#4a90c0';g.fillRect(0,400,W,70);
     const ox=-camX*.2;g.fillStyle='#6f8796';g.strokeStyle='#3a4a55';g.lineWidth=2;g.beginPath();g.moveTo(ox-100,420);g.lineTo(ox+120,260);g.lineTo(ox+160,200);g.lineTo(ox+760,195);g.lineTo(ox+820,240);g.lineTo(ox+960,300);g.lineTo(ox+1100,330);g.lineTo(ox+1300,420);g.fill();g.stroke();
@@ -2627,6 +2655,9 @@ function trees(c1,c2,par,base){for(let i=0;i<44;i++){const x=i*142-camX*par+(i*7
   for(let j=0;j<9;j++){let xx=x+Math.sin(i*3+j*7)*r*.8,yy=y-12+Math.cos(j*5)*r*.45;cozyEllipse(g,xx,yy,7,3,'rgba(255,249,201,.34)')}
 }}
 function bushes(c,par){for(let i=0;i<50;i++){const x=i*110-camX*par+(i*37)%40;if(x<-60||x>W+60)continue;for(let j=0;j<4;j++)cozyEllipse(g,x+j*13,GROUND-14-(j%2)*5,19,16,j%2?'#a9c997':'#86b58d');if(i%2===0)bloom(x+15,GROUND-29,4,'#f5c0c5')}}
+// 마을 집: 뒷배경 층 없이 가게와 같은 층(앞쪽)에, 가게·포털과 겹치지 않는 자리에만
+const VILLAGE_HOUSES={town:[[300,'cottage',1],[830,'chapel',1],[1080,'cottage',.9],[1690,'cottage',1]],sunjang:[[720,'hall',.85],[1610,'cottage',1]]};
+function villageHouses(id){for(const [x,t,k] of VILLAGE_HOUSES[id]||[]){const a=x-camX;if(a>-220&&a<W+220)sceneHouse(a,GROUND-4,t,k)}}
 function houses(){for(let i=0;i<14;i++){const x=i*230-camX*.6;if(x<-200||x>W+180)continue;g.save();const h=100+i%3*17,y=GROUND-h,w=146,roof=['#c98d87','#9cb4a0','#a99cc6'][i%3];
   g.fillStyle='#e8d7b8';rr(g,x-4,y+4,w+8,h,7);g.fill();let wall=g.createLinearGradient(x,y,x+w,y+h);wall.addColorStop(0,'#fff3d9');wall.addColorStop(1,'#ead4b2');g.fillStyle=wall;rr(g,x,y,w,h,6);g.fill();
   g.fillStyle='#b69a83';rr(g,x+104,y-66,18,55,3);g.fill();g.fillStyle='#e2c7ae';rr(g,x+100,y-69,26,8,3);g.fill();
@@ -2858,7 +2889,13 @@ function drawShopFront(x,role){
   const pale=salon?'#d9ebe0':'#f1d7d0';
   g.save();
   g.translate(x,GROUND-3);
-  sceneHouse(0,0,'cottage',1.04);
+  // 가게는 사다리꼴(망사르드) 지붕으로 마을 집과 구분
+  const roof=salon?'#6f8f84':'#a36a68',roofD=salon?'#5a776d':'#87524f';
+  sceneBox(-74,-112,148,112,'#fff3d9','#ead4b2',6);
+  sceneShape([[-90,-108],[-66,-166],[66,-166],[90,-108]],roofD);
+  sceneShape([[-84,-110],[-62,-162],[62,-162],[84,-110]],roof);
+  g.strokeStyle='rgba(40,30,30,.18)';g.lineWidth=1.2;for(let i=1;i<3;i++){const y=-110-i*17.3,hw=84-22*(i*17.3/52);g.beginPath();g.moveTo(-hw,y);g.lineTo(hw,y);g.stroke()}
+  sceneBox(-70,-170,140,9,'#f3e4c8','#b99b7a',4);
   sceneBox(-70,-106,140,15,trim,'#a48672',4);
   for(let i=0;i<9;i++)cozyEllipse(g,-62+i*15.5,-93,8,5,i%2?pale:trim);
   
@@ -2909,7 +2946,7 @@ function world(){
   for(const po of m.portals){if(po.boat)boat(po.x+105);if(po.station)station(po.x+110);const lk=!!gateCheck(po.gate),wp=po.to==='world';portalFx(po,lk,wp);
     const tm=MAPS[po.to],py=po.y||GROUND,lb=wp?t('worldPortal'):isPrayerRetreat(po.to)?'☁ '+mapName(po.to):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
     label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':isPrayerRetreat(po.to)?'#bfe6ff':po.to==='garden'?'#c9f0b8':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
-  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='salon'||n.role==='tailor')drawShopFront(n.x,n.role);drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor'});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
+  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='work'){workFront(n.x,n.wk);continue}if(n.role==='salon'||n.role==='tailor')drawShopFront(n.x,n.role);drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor'});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
     tag(npcN(n.id),n.x,GROUND+3,'#ffe27a');
     const mk=npcMark(n);if(mk){const yy=GROUND-74+Math.sin(tk*.1)*3;g.fillStyle=mk==='♥'?'#ff6a8a':'#ffe0a0';g.strokeStyle=OLC;g.lineWidth=2;g.beginPath();g.arc(n.x,yy-8,11,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='16px Jua, sans-serif';g.textAlign='center';g.fillText(mk,n.x,yy-2)}
     if(near(n.x,40))label(t('upTalk'),n.x,GROUND-100,'#ffe066',13)}
