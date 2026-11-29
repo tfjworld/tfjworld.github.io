@@ -44,6 +44,13 @@
         }
       }
     },
+    "homes": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        ".validate": "!newData.exists() || (newData.child('d').isString() && newData.child('d').val().length < 4000)"
+      }
+    },
     "refBox": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

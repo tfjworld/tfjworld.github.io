@@ -78,6 +78,9 @@
     // 친구 추천: refBox/{추천인}/{새 친구} = 시각. 새 친구가 한 번만 써요.
     async sendRef(to){await init();if(!this.signedIn||!to||to===user.uid)return false;await db.ref('refBox/'+to+'/'+user.uid).set(firebase.database.ServerValue.TIMESTAMP);return true},
     async getRefBox(){await init();if(!this.signedIn)return {};const s=await db.ref('refBox/'+user.uid).get();return s.val()||{}},
+    // 집: homes/{uid} = {d:JSON, t}. 누구나(로그인) 읽고, 본인만 써요.
+    async saveHome(o){await init();if(!this.signedIn)return;await db.ref('homes/'+user.uid).set({d:JSON.stringify(o).slice(0,3900),t:firebase.database.ServerValue.TIMESTAMP})},
+    async getHome(uid){await init();if(!user)await this.guest();const s=await db.ref('homes/'+uid).get();const v=s.val();if(!v||!v.d)return null;try{return JSON.parse(v.d)}catch(e){return null}},
     async uidOf(nick){await init();const s=await db.ref('names/'+String(nick).toLowerCase()).get();return s.val()||null},
     async sendDM(to,text,from){await init();if(!this.signedIn)throw Object.assign(new Error('sign'),{code:'need-sign'});
       await db.ref('dm/'+to).push({f:user.uid,n:String(from).slice(0,12),m:String(text).slice(0,80),t:firebase.database.ServerValue.TIMESTAMP})},
