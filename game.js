@@ -947,7 +947,7 @@ async function prayerActivity(who){
   await step({who,title:prayer.requests,body:card(prayer.requestsRef,prayer.requestsPrompt),btn:prayer.prayed});
   await step({who,title:prayer.close,body:`<p>${esc(prayer.closePrompt)}</p>`,btn:t('continue')});
 }
-async function coachDisciple(npc,c,preview=false){const nm=npcN(npc.id),n=c.coach||0;const titles=[['훈련을 향한 첫걸음','A first step toward training'],['복음 전하기 연습','Practise sharing the gospel'],['순모임 인도 연습','Practise leading a meeting']];if(n>=3){await step({who:nm,npc:npcLine(nm,dL('이제 저도 순장으로 섬기고 있어요!','I am serving as an MD now!')),btn:t('ok')});return}if(!admin&&c.coachAt!=null&&(P.careClock||0)-c.coachAt<1800){await step({who:nm,body:`<p>${esc(dL('배운 것을 실천하고 다음에 다시 만나요.','Let me practise before our next meeting.'))}</p>`,btn:t('ok')});return}await step({who:nm,title:dL(...titles[n]),body:`<p>${esc(dL('순원이 스스로 배우고 실천하도록 격려해요.','Encourage your disciple to learn and practise independently.'))}</p>`});await step({who:nm,...QQ(n===1?C().fuDp.mid[3]:n===2?C().fuDp.mid[0]:C().fuDp.open)});c.coach=n+1;c.coachAt=P.careClock||0;if(!preview){touchCare(c);gain(25);save();}await step({who:nm,title:dL('코칭 완료','Coaching complete'),body:`<p>${c.coach}/3</p>`,btn:t('ok'),noStop:1});}
+async function coachDisciple(npc,c,preview=false){const nm=npcN(npc.id),n=c.coach||0;const titles=[['훈련을 향한 첫걸음','A first step toward training'],['복음 전하기 연습','Practise sharing the gospel'],['순모임 인도 연습','Practise leading a meeting']];if(n>=3){await step({who:nm,npc:npcLine(nm,dL('이제 저도 순장으로 섬기고 있어요!','I am serving as an MD now!')),btn:t('ok')});return}if(!admin&&c.coachAt!=null&&(P.careClock||0)-c.coachAt<1800){await step({who:nm,body:`<p>${esc(dL('배운 것을 실천하고 다음에 다시 만나요.','Let me practise before our next meeting.'))}</p>`,btn:t('ok')});return}await step({who:nm,title:dL(...titles[n]),body:`<p>${esc(dL('순원이 스스로 배우고 실천하도록 격려해요.','Encourage your disciple to learn and practise independently.'))}</p>`});if(n===0){await step({who:nm,title:dL('순장의 삶으로 초대하기','Invite them to the life of an MD'),body:inviteCard(nm,name,dL(`${nm.split(' ').pop()}, 이제 너도 순장의 삶으로 초대하고 싶어.`,`${nm.replace(/\s*\(.*\)$/,'')}, I want to invite you into the life of an MD.`)),btn:dL('초대장 건네기','Hand over the invitation'),noStop:1});const R=C().ui.mdCallReplies||[];if(R.length)await step({who:nm,npc:npcLine(nm,R[Math.random()*R.length|0]),btn:t('next'),noStop:1});}await step({who:nm,...QQ(n===1?C().fuDp.mid[3]:n===2?C().fuDp.mid[0]:C().fuDp.open)});c.coach=n+1;c.coachAt=P.careClock||0;if(!preview){touchCare(c);gain(25);save();}await step({who:nm,title:dL('코칭 완료','Coaching complete'),body:`<p>${c.coach}/3</p>`,btn:t('ok'),noStop:1});}
 async function fourGenerationsFlow(who,preview=false){
   const disciple=P.conv.find(c=>c.fu>=6&&c.coach>=3);
   const title=dL('영적 4세대','Four spiritual generations');
@@ -1042,16 +1042,18 @@ async function nltcFlow(){
 }
 
 // ================= MD 훈련 초대 장면 =================
-let inviteLater=false;
+let inviteLater=false,lastCall=-1;
+function mdCall(){const L=C().ui.mdCalls||[];if(!L.length)return '';let i=Math.random()*L.length|0;if(L.length>1&&i===lastCall)i=(i+1)%L.length;lastCall=i;return L[i]}
+function inviteCard(to,from,intro){return `<div class="invite"><span class="seal">💌</span><p class="to">${esc(dL('받는 사람','To'))} · <b>${esc(to)}</b></p>
+    <p>${esc(intro)}</p><p class="call">${esc(mdCall())}</p>
+    <blockquote>${esc(dL('“또 네가 많은 증인 앞에서 내게 들은 바를 충성된 사람들에게 부탁하라 그들이 또 다른 사람들을 가르칠 수 있으리라”','“What you have heard from me in the presence of many witnesses entrust to faithful men, who will be able to teach others also.”'))}<cite>${esc(dL('디모데후서 2:2','2 Timothy 2:2'))}</cite></blockquote>
+    <p class="from">${esc(dL('보내는 사람','From'))} · ${esc(from)}</p></div>`}
 async function mdInviteScene(){const who=npcN('staff');
   await step({who,npc:npcLine(who,dL(`${name}님, 순장마을에 온 걸 환영해요! LTC를 마치고 친구에게 복음까지 전했다니 정말 기뻐요.`,`Welcome to Leaders' Village, ${name}! You finished NLTC and even shared the gospel with a friend. I'm so glad.`)),btn:t('next'),noStop:1});
   const S=[[dL('전도','WIN'),dL('복음을 듣고 영접','Heard and believed')],[dL('양육','BUILD'),dL('순모임으로 자라기','Grew in follow-up')],[dL('훈련','TRAIN'),dL('순장으로 준비','Prepare as an MD')],[dL('파송','SEND'),dL('세상으로 보내짐','Sent to the world')]];
   const path=`<div class="journey">${S.map((x,i)=>`<div class="${i<2?'done':i===2?'now':''}"><b>${i<2?'✓ ':i===2?'📍 ':''}${esc(x[0])}</b>${esc(x[1])}${i===2?`<em>${esc(dL('지금 여기','You are here'))}</em>`:''}</div>`).join('<i>›</i>')}</div>`;
   await step({who,title:dL('제자의 여정','The Discipleship Journey'),npc:npcLine(who,dL('지금까지는 복음을 듣고 양육을 받았죠. 이제는 다른 사람을 세우는 사람이 될 차례예요.','So far you have been reached and built up. Now it is your turn to build up others.')),body:path,btn:t('next'),noStop:1});
-  const card=`<div class="invite"><span class="seal">💌</span><p class="to">${esc(dL('받는 사람','To'))} · <b>${esc(name)}</b></p>
-    <p>${esc(dL('예비순장훈련(MDT)에 당신을 초대합니다. 순장은 대단한 사람이 아니라, 한 사람 곁에 끝까지 머무는 사람이에요.','You are invited to MD Training (MDT). An MD is not someone extraordinary, but someone who stays beside one person to the end.'))}</p>
-    <blockquote>${esc(dL('“또 네가 많은 증인 앞에서 내게 들은 바를 충성된 사람들에게 부탁하라 그들이 또 다른 사람들을 가르칠 수 있으리라”','“What you have heard from me in the presence of many witnesses entrust to faithful men, who will be able to teach others also.”'))}<cite>${esc(dL('디모데후서 2:2','2 Timothy 2:2'))}</cite></blockquote>
-    <p class="from">${esc(dL('보내는 사람','From'))} · ${esc(who)}</p></div>`;
+  const card=inviteCard(name,who,dL('예비순장훈련(MDT)에 당신을 초대합니다.','You are invited to MD Training (MDT).'));
   const r=await step({who,title:dL('초대장','An Invitation'),body:card,keep:1,noStop:1,opts:[{t:dL('훈련에 참여하기','Join MD Training'),ok:1,v:1},{t:dL('조금 더 생각해 볼게요','Let me think about it'),ok:1,v:0}]});
   if(!r.v){inviteLater=true;await step({who,npc:npcLine(who,dL('괜찮아요. 준비되면 저나 MD 훈련관에게 말을 걸어 주세요.','That is okay. When you are ready, talk to me or the MD Trainer.')),btn:t('ok'),noStop:1});return false}
   P.mdInvite=true;save();for(let i=0;i<14;i++)fx.push({x:P.x+15+(Math.random()-.5)*60,y:P.y-10-Math.random()*40,txt:i%2?'✨':'💛',life:70+i*3,info:1});
