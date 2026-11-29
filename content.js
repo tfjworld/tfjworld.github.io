@@ -45,7 +45,7 @@ ui:{
 
  title:"TFJ World",subtitle:"영접부터 순장, 세계 파송까지 — 제자의 여정. 영접하고, LTC로 훈련받고, 친구에게 복음을 전하고, 순장(MD)이 되어 순원을 양육하며 세계로 파송되는 모험이에요.",
  makeTitle:"나의 캐릭터 만들기",nameLbl:"이름",namePh:"닉네임 (영문·숫자 2~12자)",skinLbl:"피부색",hairLbl:"머리 모양",eyeLbl:"눈동자 색",hairColorLbl:"머리 색",outfitLbl:"기본 옷",continueSaved:"저장된 모험 이어하기",start:"시작하기",
- kMove:"이동",kUp:"대화·포털·밧줄",kJump:"점프",kSword:"말씀의 검",kSkill:"말씀 선포 (MP 10)",kPray:"기도 (MP 15)",kChat:"채팅",kBag:"가방 (순원·양육)",
+ kMove:"이동",kUp:"대화·포털·밧줄",kJump:"점프",kSword:"말씀의 검",kSkill:"말씀 선포 (Lv.5 · MP 10)",kPray:"기도 (MP 15)",kChat:"채팅",kBag:"가방 (순원·양육)",
  pPray:"기도",pSkill:"선포",pSword:"검",pJump:"점프",pChat:"채팅",pBag:"가방",
  note:"같은 사냥터에 있는 사람들은 몬스터를 함께 잡고, 때린 사람 모두 경험치를 받아요.",
  chatPh:"메시지 입력 후 Enter (최대 80자)",send:"보내기",chatLog:"채팅 기록",logEmpty:"아직 대화가 없어요. Enter로 채팅해요.",
@@ -325,7 +325,7 @@ ui:{
 
  title:"TFJ World",subtitle:"From new life to sent out to the world — a disciple's journey. Receive Christ, train in NLTC, share the gospel with friends, become a Multiplying Disciple (MD), follow up your disciples, and be sent out to the world.",
  makeTitle:"Create your character",nameLbl:"Name",namePh:"Nickname (letters & numbers, 2–12)",skinLbl:"Skin tone",hairLbl:"Hair style",eyeLbl:"Eye colour",hairColorLbl:"Hair colour",outfitLbl:"Outfit",continueSaved:"Continue saved adventure",start:"Start",
- kMove:"Move",kUp:"Talk · portal · rope",kJump:"Jump",kSword:"Sword of the Word",kSkill:"Proclaim (MP 10)",kPray:"Pray (MP 15)",kChat:"Chat",kBag:"Bag (disciples)",
+ kMove:"Move",kUp:"Talk · portal · rope",kJump:"Jump",kSword:"Sword of the Word",kSkill:"Proclaim (Lv.5 · MP 10)",kPray:"Pray (MP 15)",kChat:"Chat",kBag:"Bag (disciples)",
  pPray:"Pray",pSkill:"Proclaim",pSword:"Sword",pJump:"Jump",pChat:"Chat",pBag:"Bag",
  note:"Players in the same hunting ground fight monsters together, and everyone who hits a monster gets EXP.",
  chatPh:"Type a message, press Enter (max 80)",send:"Send",chatLog:"Chat log",logEmpty:"No messages yet. Press Enter to chat.",

@@ -237,7 +237,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{}}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -996,10 +996,30 @@ async function adminLesson(arr,label){
     opts:arr.map((lesson,i)=>({t:`${i+1}. ${lesson.t}`,v:i,ok:1}))});
   return selected.v;
 }
+
+// ================= 순모임 Action Point (순모임 사이 한 주의 실천) =================
+const AP_DEF=[{v:'rev3_20',s:1,kind:'kill',n:5},{v:'1jn1_9',s:2,kind:'pray',n:3},{v:'eph5_18',s:3,kind:'kill',n:15},{v:'jn14_21',s:2,kind:'talk',n:1},{v:'1pe5_7',s:4,kind:'explore',n:1},{v:'rom8_28',s:3,kind:'pray',n:5}];
+const SKILL_LV=5;let skillLearnPending=false;
+function apOn(){return !!(P.ap&&!P.ap.done&&AP_DEF[P.ap.k])}
+function apVerse(d){return (C().verses||[]).find(v=>v.id===d.v)}
+function apKindText(d){return {kill:dL(`사냥터에서 몬스터 ${d.n}마리`,`Defeat ${d.n} monsters in a field`),pray:dL(`기도(C) ${d.n}번`,`Pray (C) ${d.n} times`),talk:dL('채팅으로 인사하거나 NPC 친구와 대화하기','Say hello in chat or talk with an NPC friend'),explore:dL('사냥터 한 곳 끝까지 가 보기','Reach the far end of a field')}[d.kind]}
+function apParts(){const d=AP_DEF[P.ap.k],v=apVerse(d),vOk=v&&vStage(v)>=d.s,c=Math.min(d.n,P.ap.c|0);
+  return [{ok:vOk,txt:`${v?v.ref:''} ${C().ui.wpStages[d.s-1]}`},{ok:c>=d.n,txt:apKindText(d)+(d.n>1?` ${c}/${d.n}`:'')}]}
+function apLine(){return '📝 Action Point · '+apParts().map(p=>(p.ok?'✓ ':'')+p.txt).join(' · ')}
+function apCard(){return `<div class="card apCard"><b>📝 Action Point</b><ul>${apParts().map(p=>`<li class="${p.ok?'ok':''}">${p.ok?'✓':'○'} ${esc(p.txt)}</li>`).join('')}</ul><p class="ref">${esc(dL('말씀은 가방 → 말씀 탭에서 연습해요.','Practise the verse in Bag → Verses.'))}</p></div>`}
+function npcKey(id){for(const k in MAPS){const m=MAPS[k];if(m.npcs&&m.npcs.some(n=>n.id===id))return k+':'+id}return null}
+function apCheck(){if(!apOn())return;if(apParts().every(p=>p.ok)){const k=P.ap.k;P.ap.done=1;gain(15);if(k===5)P.stars+=30;save();
+  msg=dL('📝 Action Point 완료! ','📝 Action Point done! ')+(k<5?dL('다음 순모임을 받을 수 있어요','You can have your next meeting'):dL('LTC를 시작할 수 있어요 · ★+30','You can start NLTC · ★+30'));msgT=240;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  const key=k<5?npcKey('mentor'):null;if(key)navSet(key)}}
+function apTick(kind){if(!apOn()||AP_DEF[P.ap.k].kind!==kind)return;P.ap.c=(P.ap.c|0)+1;apCheck()}
+async function apGate(who){if(!apOn())return false;await step({who,npc:npcLine(who,dL('지난번에 배운 걸 한 주 동안 실천해 봤어? Action Point를 마치면 다시 만나자!','Did you practise what we learned this week? Let us meet again after your Action Point!')),body:apCard(),btn:t('ok'),noStop:1});return true}
+async function skillLearn(){await step({title:dL('✨ 새 스킬: 말씀 선포 (X)','✨ New skill: Proclaim the Word (X)'),body:`<div class="card vCard"><p>${esc(dL('그러므로 믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라','Consequently, faith comes from hearing the message, and the message is heard through the word about Christ.'))}</p><p class="ref">${esc(dL('로마서 10:17','Romans 10:17'))}</p></div><p>${esc(dL('이제 X 키로 주변의 어둠을 한꺼번에 물리치는 말씀 선포를 쓸 수 있어요. (MP 10)','Now press X to proclaim the Word and drive back the darkness around you. (MP 10)'))}</p>`,btn:t('amen'),noStop:1});fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:80})}
+function syncSkillLock(){const lk=P.lv<SKILL_LV&&!admin;document.querySelectorAll('[data-k="skill"]').forEach(b=>b.classList.toggle('locked',lk))}
 async function myFuFlow(){
   const preview=admin;
   const who=npcN('mentor');
   if(!preview&&P.my>=6){await step({who,npc:npcLine(who,t('myAllDone')),btn:t('amen'),noStop:1});return}
+  if(!preview&&await apGate(who))return;
   const k=preview?await adminLesson(C().fu,who):P.my,need=preview?0:myReq(k);
   await step({who,title:t('myTitle'),npc:npcLine(who,P.lv>=need?t('myHi'):t('myNeedLv',need)),body:`<div class="list">${C().fu.map((l,j)=>`<div class="li">${j+1}. ${esc(l.t)}<span>${j<k?esc(t('passed')):j===k?(P.lv>=need?esc(t('thisTime')):esc(t('needLv',need))):''}</span></div>`).join('')}</div>`,btn:P.lv>=need?t('myStart'):t('close')});
   if(P.lv<need){say('growTo',need);return}
@@ -1010,10 +1030,10 @@ async function myFuFlow(){
   await step({who:W,npc:npcLine(who,nb.a),body:`<p class="ref">${esc(t('myAsk'))}: “${esc(nb.q)}”</p>`});
   await step({who:W,body:`<div class="card"><b>${esc(t('myLeader'))}</b><p>${esc(L.tip)}</p></div><p class="ref">${esc(t('myHw',L.hw))}</p>`});
   if(preview)return;
-  P.my=k+1;const e=20+k*6;gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
-  if(P.my>=6){say('myDoneTitle');const cz=unlockCos('band');await step({title:t('myDoneTitle'),body:`<p>${esc(t('myPray'))}</p><p>${esc(t('myDoneBody'))}</p>${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1});return}
+  P.my=k+1;P.ap={k,c:0,done:0};const e=20+k*6;gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  if(P.my>=6){say('myDoneTitle');const cz=unlockCos('band');await step({title:t('myDoneTitle'),body:`<p>${esc(t('myPray'))}</p><p>${esc(t('myDoneBody'))}</p>${apCard()}${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1});return}
   const nx=C().fu[k+1],nl=myReq(k+1);
-  await step({title:t('myOneDone',L.t),body:`<p>${esc(t('myPray'))}</p><p>${esc(P.lv>=nl?t('myNextNow',nx.t):t('myNextLv',nx.t,nl))}</p><p class="ref">EXP +${e}</p>`,btn:t('ok'),noStop:1});
+  await step({title:t('myOneDone',L.t),body:`<p>${esc(t('myPray'))}</p>${apCard()}<p class="ref">${esc(dL(`Action Point를 마치면 「${nx.t}」 순모임을 받을 수 있어요.`,`Finish the Action Point to have “${nx.t}”.`))}</p><p class="ref">EXP +${e}</p>`,btn:t('ok'),noStop:1});
 }
 
 // ================= 훈련 =================
@@ -1034,7 +1054,7 @@ async function course(arr,label,prog,setProg,reqFn){
   return true;
 }
 async function nltcFlow(){
-  if(admin)return course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v);
+  if(admin)return (P.nltc===0&&!admin&&await apGate(t('ltcName')))?false:course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v);
   if(P.rank<1){await step({who:npcN('nltc'),npc:npcLine(npcN('nltc'),t('nltcNeedRank')),btn:t('close'),noStop:1});return}
   if(P.nltc>=NLTC_N()&&P.rank<2&&P.evk.length<EV_NEED){await step({who:npcN('nltc'),title:t('practiceTitle'),npc:npcLine(npcN('nltc'),t('practiceTalk')),body:`<p class="cos">${esc(t('practiceN',P.evk.length,EV_NEED))}</p>`,btn:t('goShare'),noStop:1});return}
   const done=P.nltc>=NLTC_N()||await course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v,nltcReq);
@@ -1328,7 +1348,7 @@ async function verseGame(v){P.verses=P.verses||{};const cur=vStage(v),st=cur>=VS
   else{const others=shuffle(C().verses.filter(o=>o.id!==v.id)).slice(0,2).map(o=>{const c=vChunks(o.text);return c[Math.random()*c.length|0]});
     r=await vTiles(v,3,`<p class="ref">${esc(U().wpInitHint)}</p><div class="card vInit"><p>${esc(vInitials(v.text))}</p></div>`,shuffle([...ch,...others]),ch)}
   if(!r.ok)return;
-  const was=cur;if(st>=cur&&cur<VSTAGES)P.verses[v.id]=st+1;const e=was>=VSTAGES?3:6+st*3;gain(e);save();
+  const was=cur;setTimeout(apCheck,0);if(st>=cur&&cur<VSTAGES)P.verses[v.id]=st+1;const e=was>=VSTAGES?3:6+st*3;gain(e);save();
   const mastered=was<VSTAGES&&P.verses[v.id]>=VSTAGES;
   if(mastered)fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   const nx=vStage(v)<VSTAGES&&vStage(v)>was;
@@ -1386,6 +1406,7 @@ async function styleShop(role){
 }
 
 function talk(npc){
+  if(PERSONA[npc.id])apTick('talk');
   if(npc.role==='salon'||npc.role==='tailor')return flow(styleShop,npc.role);
   if(npc.role==='agent')return flow(travelAgent);
   const key=P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
@@ -1459,6 +1480,7 @@ function gateCheck(gt){
 function goal(){
   if(admin)return adminText("관리자 점검 모드 · N 키로 맵 이동","Test mode · N to travel");
   if(P.rank<1)return t('gAccept');
+  if(apOn()&&(P.my<6||P.nltc===0))return apLine();
   if(P.my<6)return P.lv<myReq(P.my)?t('gMyGrow',myReq(P.my),P.my+1):t('gMyFu',P.my+1,C().fu[P.my].t);
   if(/^isle/.test(P.map))return t('gLeaveIsle');
   if(P.rank<2&&P.nltc>=NLTC_N())return P.evk.length<EV_NEED?t('gPractice',P.evk.length,EV_NEED):t('gNltcGrad');
@@ -1506,7 +1528,7 @@ function standY(o){let b=GROUND;for(const p of MAPS[P.map].plats)if(o.x+o.w>p.x&
 function hurt(m,d,mine=true,crit){const cr=crit!==undefined?crit:Math.random()<.2;if(cr&&crit===undefined)d=Math.round(d*1.6);m.hp-=d;m.hit=12;if(!m.boss&&mine)m.x+=P.face*6;
   fx.push({x:m.x+m.w/2,y:m.y-8,txt:d,crit:cr,life:50,other:!mine});
   if(m.hp<=0&&!m.dead){m.dead=40;if(mine||myHits.has(m.uid))reward(m)}}
-function reward(m){if(credited.has(m.uid))return;credited.add(m.uid);
+function reward(m){if(credited.has(m.uid))return;credited.add(m.uid);apTick('kill');
   const s=MT[m.type],e=s.exp+(Math.floor(P.lv/2)+(MAPS[P.map].lvl||0)+(m.boss?2:0))*3;gain(e);
   for(let i=0;i<1+(Math.random()*3|0);i++)drops.push({k:'star',x:m.x+m.w/2,y:m.y,vx:(Math.random()-.5)*4,vy:-6,life:600});
   let fr=s.fr;if(fr===-1){const left=[0,1,2,3,4,5,6,7,8].filter(f=>!P.fruits.includes(f));fr=left.length?left[Math.random()*left.length|0]:null}
@@ -1516,7 +1538,7 @@ function dmg(o,d){if(amHost()){myHits.add(o.uid);hurt(o,d,true);return}
   const cr=Math.random()<.2;if(cr)d=Math.round(d*1.6);o.hit=12;myHits.add(o.uid);
   fx.push({x:o.x+o.w/2,y:o.y-8,txt:d,crit:cr,life:50});hitSeq++;hitQ.push([hitSeq,o.uid,d,cr?1:0]);if(hitQ.length>12)hitQ.shift();pushPresence(true)}
 function gain(e){if(admin)return;P.exp+=e;
-  while(P.exp>=P.next){P.exp-=P.next;P.lv++;P.next=Math.round(P.next*1.4);P.mhp+=20;P.mmp+=10;P.hp=P.mhp;P.mp=P.mmp;
+  while(P.exp>=P.next){P.exp-=P.next;P.lv++;if(P.lv===SKILL_LV)skillLearnPending=true;P.next=Math.round(P.next*1.4);P.mhp+=20;P.mmp+=10;P.hp=P.mhp;P.mp=P.mmp;
     msg='LEVEL UP!  Lv.'+P.lv;msgT=120;fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:60});
     for(const a of ARMOR)if(a.lv===P.lv&&!P.armor.includes(a.id)){P.armor.push(a.id);fx.push({x:P.x+15,y:P.y-30,txt:t('got',C().armor[a.id]),life:90,info:1})}}
   save()}
@@ -1550,13 +1572,17 @@ function update(){
   if(!m.safe){
     if(keys.atk&&P.atkCD<=0&&!P.rope){P.atkT=14;P.atkCD=22;const hx=P.face>0?P.x+P.w:P.x-70;
       for(const o of mobs)if(!o.dead&&o.x<hx+70&&o.x+o.w>hx&&o.y<P.y+P.h&&o.y+o.h>P.y-10)dmg(o,atkB+(Math.random()*6|0))}
-    if(keys.skillP&&P.spin<=0&&!P.rope){if(P.mp>=10){P.mp-=10;P.spin=30;P.atkCD=30;
+    if(keys.skillP&&P.lv<SKILL_LV&&!admin)fx.push({x:P.x+15,y:P.y-70,txt:dL(`말씀 선포는 Lv.${SKILL_LV}에 배워요`,`Proclaim unlocks at Lv.${SKILL_LV}`),life:60,info:1});
+    else if(keys.skillP&&P.spin<=0&&!P.rope){if(P.mp>=10){P.mp-=10;P.spin=30;P.atkCD=30;
       for(const o of mobs)if(!o.dead&&Math.abs(o.x+o.w/2-(P.x+15))<130+o.w/2&&Math.abs(o.y+o.h/2-(P.y+24))<80)dmg(o,atkB+4+P.lv+(Math.random()*8|0))}
       else fx.push({x:P.x+15,y:P.y-12,txt:t('noMP'),life:40,info:1})}
   }else if(keys.atkP||keys.skillP)fx.push({x:P.x+15,y:P.y-70,txt:t('peaceful'),life:40,info:1});
-  if(keys.prayP&&P.prayCD<=0){if(P.mp>=15){P.mp-=15;P.prayCD=240;const h=Math.round(P.mhp*.4);P.hp=Math.min(P.mhp,P.hp+h);fx.push({x:P.x+15,y:P.y-12,txt:'+'+h,heal:1,life:60});fx.push({ring:1,pray:1,x:P.x+15,y:P.y+24,life:40})}
+  if(keys.prayP&&P.prayCD<=0){if(P.mp>=15){P.mp-=15;P.prayCD=240;apTick('pray');const h=Math.round(P.mhp*.4);P.hp=Math.min(P.mhp,P.hp+h);fx.push({x:P.x+15,y:P.y-12,txt:'+'+h,heal:1,life:60});fx.push({ring:1,pray:1,x:P.x+15,y:P.y+24,life:40})}
     else fx.push({x:P.x+15,y:P.y-12,txt:t('noMP'),life:40,info:1})}
   keys.upP=keys.skillP=keys.prayP=keys.atkP=false;
+  if(apOn()&&AP_DEF[P.ap.k].kind==='explore'&&FIELD_CFG[P.map]&&P.x>MAPS[P.map].w-260)apTick('explore');
+  if(skillLearnPending&&mode==='play'){skillLearnPending=false;flow(skillLearn)}
+  if(tk%30===0)syncSkillLock();
   if(tk%40===0)P.mp=Math.min(P.mmp,P.mp+(m.safe?3:1));if(tk%90===0)P.hp=Math.min(P.mhp,P.hp+(m.safe?10:1));
   const host=amHost();
   if(m.boss&&host&&!mobs.some(o=>o.boss)){if((admin||P.lv>=4)&&--bossT<=0){const b=mkMob('pride',m.lvl+2);placeMob(b);mobs.push(b);say('bossAppear')}}
@@ -2244,7 +2270,7 @@ function hud(){
   g.textAlign='left';g.fillStyle='#ffe0a0';g.font='12px Jua, sans-serif';g.fillText('Lv.',12,sy+25);g.font='22px Jua, sans-serif';g.lineWidth=3;g.strokeStyle='#5a3a00';g.strokeText(P.lv,32,sy+27);g.fillText(P.lv,32,sy+27);
   g.fillStyle='#fff';fitText(name,72,sy+16,110,13*UI);g.fillStyle='#e5d9bf';fitText(C().ranks[P.rank],72,sy+31,110,11*UI);
   gbar(190,sy+8,200,20,P.hp,P.mhp,'#f6b4b7','#cf8191','HP');gbar(398,sy+8,170,20,P.mp,P.mmp,'#b8d8e8','#7eaccb','MP');
-  const qs=IS_MOBILE?[]:[['Z',t('pSword')],['X',t('pSkill')],['C',t('pPray')],['I',t('pBag')]];
+  const qs=IS_MOBILE?[]:[['Z',t('pSword')],['X',P.lv<SKILL_LV&&!admin?'🔒 Lv.'+SKILL_LV:t('pSkill')],['C',t('pPray')],['I',t('pBag')]];
   qs.forEach(([k,l],i)=>{const x=586+i*58;g.fillStyle='#6e625f';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,x,sy+5,52,26,5);g.fill();g.stroke();g.fillStyle='#ffe0a0';g.font='11px Jua, sans-serif';g.textAlign='left';g.fillText(k,x+4,sy+16);g.fillStyle='#fff';g.textAlign='center';fitText(l,x+30,sy+26,40,12)});
   g.fillStyle='#ffe0a0';star(830,sy+18,8);g.fillStyle='#fff';g.textAlign='left';g.font='14px Jua, sans-serif';g.fillText(P.stars,842,sy+23);
   // EXP 바
@@ -2274,7 +2300,7 @@ function hud(){
 
 // ================= 채팅 =================
 function openChat(){mode='chat';clearKeys();$('chat').classList.add('on');$('chatIn').value='';$('chatIn').focus()}
-function sendChat(){const v=$('chatIn').value.trim().slice(0,80);$('chat').classList.remove('on');mode='play';cv.focus();if(v&&/^\/(r|w)\s/i.test(v)){whisperCmd(v);return}if(v){chatMsg=v;chatT=420;chatId++;logLine(`${name}: ${v}`,'me');pushPresence(true)}}
+function sendChat(){const v=$('chatIn').value.trim().slice(0,80);$('chat').classList.remove('on');mode='play';cv.focus();if(v&&/^\/(r|w)\s/i.test(v)){whisperCmd(v);return}if(v){apTick('talk');chatMsg=v;chatT=420;chatId++;logLine(`${name}: ${v}`,'me');pushPresence(true)}}
 $('chatGo').addEventListener('click',sendChat);
 // 폰에서 길게 누르거나 끌 때 글자·버튼이 파랗게 선택되는 것 막기
 if(IS_MOBILE){document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()})}
