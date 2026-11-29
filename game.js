@@ -566,6 +566,7 @@ async function settings(){
       <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))} ${esc(P.nf>0?t('nickCostNote',NICK_COST,Math.floor(P.stars)):t('nickFreeNote'))}</p>
         <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}${P.nf>0?` (★${NICK_COST})`:''}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
+      <div class="setSec"><b>🎵 ${esc(dL('배경음악','Music'))}</b><div class="row setRow" style="gap:10px;align-items:center"><button class="btn sm${BGM.on?' main':''}" id="stBgm">${esc(BGM.on?dL('켜짐','On'):dL('꺼짐','Off'))}</button><input type="range" id="stVol" min="0" max="100" value="${Math.round(BGM.vol*100)}" style="flex:1"></div><p class="ref">${esc(bgmNowName())}</p></div>
       <div class="setSec"><b>${esc(t('shareTitle'))}</b><p class="ref">${esc(t('shareHint'))}</p><div class="row shareRow"><button class="btn sm wa" id="stWa">💬 WhatsApp</button><button class="btn sm kk" id="stShare">💛 ${esc(t('shareKakao'))}</button><button class="btn sm" id="stCopy">🔗 ${esc(t('shareCopy'))}</button></div></div>
       ${signed?`<div class="setSec"><b>👥 ${esc(t('refLbl'))}</b>${P.refBy?`<p class="ref">✓ ${esc(P.refN||'')}</p>`:`<p class="ref">${esc(t('refSetHint'))}</p><div class="row setRow"><input id="stRef" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t('refPh'))}" value="${esc(refFromLink().toLowerCase()===String(name).toLowerCase()?'':refFromLink())}"><button class="btn sm main" id="stRefGo">${esc(t('ok'))}</button></div>`}<p class="lgMsg${refOk?' ok':''}">${esc(refMsg)}</p></div>`:''}
       <div class="setSec"><b>${esc(t('setChar'))}</b><p class="ref">🎨 ${esc(t('lookWhere'))}</p><div class="row"><button class="btn sm" id="stReset">↺ ${esc(t('setRestart'))}</button></div>
@@ -590,6 +591,7 @@ $('stReset').onclick=()=>res('askReset');
       const ao=$('stAdmOff');if(ao)ao.onclick=()=>res('admOff');const am=$('stAdmMaps');if(am)am.onclick=()=>res('admMaps');
       const ag=$('stAdmGo');if(ag){ag.onclick=()=>res('adm');$('stAdm').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')res('adm')})}
       $('dlgP').querySelector('h2').onclick=()=>{const n=Date.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=5){taps=[];res('gate')}};
+      $('stBgm').onclick=()=>{bgmSet(!BGM.on,BGM.vol);const b=$('stBgm');b.classList.toggle('main',BGM.on);b.textContent=BGM.on?dL('켜짐','On'):dL('꺼짐','Off')};$('stVol').oninput=e=>bgmSet(BGM.on,e.target.value/100);
       $('stWa').onclick=()=>{shareWhatsApp();res('shared')};$('stShare').onclick=()=>res('share');$('stCopy').onclick=()=>res('copy');
       const so=$('stOut');if(so)so.onclick=()=>$('acctOut').click();$('stX').focus()});
     if(!r)return;
@@ -1677,6 +1679,7 @@ function goal(){
 function newUid(){return 1+Math.floor(Math.random()*9e8)}
 function enterMap(id,fromId){
   if(id==='myhome')id=myHome();
+  setTimeout(()=>bgmPlay(songFor(id)),0);
   if(id==='sky'&&fromId&&MAPS[fromId])MAPS.sky.portals[0].to=fromId;
   P.map=id;const m=MAPS[id];mobs=[];drops=[];fx=[];
   const back=fromId&&m.portals.find(p=>p.to===fromId||(/^home_/.test(fromId)&&p.to==='myhome'));
@@ -2135,6 +2138,89 @@ async function workPlace(k){const w=WORKS.find(v=>v.k===k),mine=P.path&&w.jobs.i
   if(mine)return ministryDesk();
   const names=w.jobs.map(j=>jobName(j)).join(', ');
   await step({title:`${w.ic} ${dL(w.ko,w.en)}`,body:`<p>${esc(dL(`${names}의 일터예요. 이 길을 걷는 평생순장은 여기서 사역 이야기를 만나요.`,`This is the workplace of the ${names.toLowerCase()} road. Lifelong MDs on that road meet their ministry stories here.`))}</p><p class="ref">${esc(dL('옆에 있는 동료에게 말을 걸어 보세요. 일터에서도 복음을 전할 수 있어요.','Talk to the colleague nearby — you can share the gospel at work too.'))}</p>`,btn:t('ok'),noStop:1})}
+// ================= 🎵 배경음악: 오르골 (Web Audio, 파일 없음) =================
+// 찬송가 선율은 저작권이 끝난 곡만: 예수 사랑하심은(Bradbury 1862), 나 같은 죄인 살리신(New Britain),
+// 기뻐하며 경배하세(베토벤 1824 선율), 고요한 밤 거룩한 밤(Gruber 1818, 12월). 나머지는 이 게임용 자작곡.
+const SONGS={
+ jesus:{ko:'예수 사랑하심은',en:'Jesus Loves Me',bpm:96,m:4,
+  mel:'G4:1 E4:1 E4:1 D4:1 E4:1 G4:1 G4:2 A4:1 A4:1 C5:1 A4:1 A4:1 G4:1 G4:2 G4:1 E4:1 E4:1 D4:1 E4:1 G4:1 G4:2 A4:1 A4:1 G4:1 C4:1 E4:1 D4:1 C4:2 G4:2 E4:1 G4:1 A4:2 C5:2 G4:2 E4:1 C4:1 E4:2 D4:2 G4:2 E4:1 G4:1 A4:2 C5:2 A4:1 G4:1 C4:1 E4:1 D4:2 C4:2',
+  ch:'C:4 C:4 F:4 C:4 C:4 C:4 F:2 C:2 G:2 C:2 C:4 F:4 C:4 G:4 C:4 F:4 F:2 C:2 G:2 C:2'},
+ grace:{ko:'나 같은 죄인 살리신',en:'Amazing Grace',bpm:72,m:3,
+  mel:'D4:1 G4:2 B4:0.5 G4:0.5 B4:2 A4:1 G4:2 E4:1 D4:2 D4:1 G4:2 B4:0.5 G4:0.5 B4:2 A4:1 D5:3 D5:2 B4:1 D5:2 B4:0.5 G4:0.5 B4:2 A4:1 G4:2 E4:1 D4:2 D4:1 G4:2 B4:0.5 G4:0.5 B4:2 A4:1 G4:3 R:2',
+  ch:'R:1 G:3 G:3 C:3 G:3 G:3 D:3 D:3 D7:3 G:3 G:3 C:3 G:3 G:3 D:3 G:3 G:2'},
+ joy:{ko:'기뻐하며 경배하세',en:'Joyful, Joyful, We Adore Thee',bpm:104,m:4,
+  mel:'E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:0.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:0.5 C4:2 D4:1 D4:1 E4:1 C4:1 D4:1 E4:0.5 F4:0.5 E4:1 C4:1 D4:1 E4:0.5 F4:0.5 E4:1 D4:1 C4:1 D4:1 G3:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:0.5 C4:2',
+  ch:'C:4 G:4 C:4 G:4 C:4 G:4 C:2 G:2 C:4 G:2 C:2 G:2 C:2 G:2 C:2 Am:2 G:2 C:4 G:4 C:2 G:2 C:4'},
+ joyworld:{ko:'기쁘다 구주 오셨네',en:'Joy to the World',bpm:84,m:4,
+  mel:'C5:1 B4:0.75 A4:0.25 G4:1.5 F4:0.5 E4:1 D4:1 C4:2 G4:0.5 A4:1.5 A4:0.5 B4:1.5 B4:0.5 C5:3.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:1.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:1.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.25 F4:0.25 G4:1.5 F4:0.25 E4:0.25 D4:0.5 D4:0.5 D4:0.5 D4:0.25 E4:0.25 F4:1.5 E4:0.25 D4:0.25 C4:0.5 C5:1 A4:0.5 G4:0.75 F4:0.25 E4:0.5 F4:0.5 E4:1 D4:1 C4:2',
+  ch:'C:4 G:2 C:2 F:2 G:2 C:4 C:5 C:5 C:4 G:4 C:1 F:1.5 C:1.5 F:0.5 C:1 G:1 C:2'},
+ silent:{ko:'고요한 밤 거룩한 밤',en:'Silent Night',bpm:66,m:6,
+  mel:'G4:1.5 A4:0.5 G4:1 E4:3 G4:1.5 A4:0.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:0.5 A4:1 G4:1.5 A4:0.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:0.5 A4:1 G4:1.5 A4:0.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:0.5 B4:1 C5:3 E5:3 C5:1.5 G4:0.5 E4:1 G4:1.5 F4:0.5 D4:1 C4:6',
+  ch:'C:6 C:6 G:6 C:6 F:6 C:6 F:6 C:6 G:6 C:6 C:3 G:3 C:6'},
+ friend:{ko:'죄짐 맡은 우리 구주',en:'What a Friend We Have in Jesus',bpm:80,m:4,
+  mel:'C5:1.5 C5:0.5 D5:1 C5:1 A4:1.5 F4:0.5 F4:1 D4:1 C5:1.5 F5:0.5 A5:1 F5:1 C5:1 A4:1 G4:2 C5:1.5 C5:0.5 D5:1 C5:1 A4:1.5 F4:0.5 F4:1 D4:1 C5:1.5 F5:0.5 A5:1 G5:1 F5:1 E5:1 F5:2 G4:1.5 F#4:0.5 G4:1 A4:1 Bb4:1.5 G4:0.5 A4:1 C5:1 D5:1.5 D5:0.5 C5:1 A4:1 Bb4:1 A4:1 G4:2 C5:1.5 C5:0.5 D5:1 C5:1 A4:1.5 F4:0.5 F4:1 D4:1 C5:1.5 F5:0.5 A5:1 G5:1 F5:1 E5:1 F5:2',
+  ch:'F:4 Bb:4 F:4 C:4 F:4 Bb:4 F:4 C:2 F:2 C7:4 F:4 Bb:2 F:2 C:4 F:4 Bb:4 F:4 C:2 F:2'},
+ nkosi:{ko:'주여 아프리카를 축복하소서',en:'Nkosi Sikelel’ iAfrika',bpm:76,m:4,
+  mel:'Bb4:0.5 A4:0.5 Bb4:0.5 C5:0.5 D5:1 D5:1 C5:1 C5:1 Bb4:2 D5:0.5 D5:0.5 C5:0.5 D5:0.5 Eb5:1 Eb5:1 D5:0.5 D5:0.5 D5:1 C5:2 Bb4:0.5 A4:0.5 Bb4:0.5 C5:0.5 D5:1 D5:1 C5:1 Eb5:1 D5:2 C5:2 Bb4:2 A4:0.5 Bb4:0.5 C5:1 Bb4:2 C5:2 Bb4:1.5 Bb4:0.5 A4:0.5 Bb4:0.5 C5:1 Bb4:2 Bb4:1 A4:0.5 G4:0.5 F4:6 Bb4:1 A4:0.5 G4:0.5 F4:6 Bb4:1 C5:0.5 D5:0.5 G4:2 Eb5:0.5 D5:0.5 C5:1 Bb4:2 A4:0.5 Bb4:0.5 C5:1 Bb4:2',
+  ch:'Bb:4 F7:2 Bb:2 Bb:2 F7:2 Bb:2 F7:2 Bb:4 F7:2 Bb:2 Cm:2 Bb:2 F7:2 Bb:2 Cm:2 Bb:2 F7:2 Bb:2 Bb:8 Bb:8 Bb:2 Eb:2 Cm:2 Bb:2 F7:2 Bb:2'},
+ home:{ko:'우리 집 오르골',en:'Home music box',bpm:76,m:3,
+  mel:'C5:2 A4:1 F4:2 A4:1 G4:1 A4:1 Bb4:1 A4:3 D5:2 C5:1 Bb4:2 A4:1 G4:1 A4:1 G4:1 F4:2 C4:1 F4:1 A4:1 C5:1 F5:2 E5:1 D5:1 C5:1 Bb4:1 A4:2 G4:1 C5:2 A4:1 Bb4:1 D5:1 C5:1 A4:1 G4:1 E4:1 F4:3',
+  ch:'F:3 F:3 C7:3 F:3 Bb:3 F:3 C:3 F:3 F:3 Dm:3 Bb:3 C:3 F:3 Bb:3 C7:3 F:3'},
+ village:{ko:'순장마을 오르골',en:'Village music box',bpm:88,m:3,
+  mel:'C5:1 E5:1 G5:1 F5:2 E5:1 D5:2 C5:1 E5:3 A4:1 C5:1 F5:1 E5:2 D5:1 C5:2 B4:1 C5:3 E5:1 G5:1 C6:1 B5:2 A5:1 G5:2 E5:1 F5:3 D5:1 F5:1 A5:1 G5:2 B4:1 C5:3 R:3',
+  ch:'C:3 F:3 G:3 C:3 F:3 C:3 G:3 C:3 C:3 G:3 C:3 F:3 Dm:3 G:3 C:3 C:3'},
+ field:{ko:'사냥터 오르골',en:'Field music box',bpm:120,m:4,
+  mel:'G4:0.5 B4:0.5 D5:1 B4:0.5 D5:0.5 G5:1 F#5:0.5 E5:0.5 D5:1 B4:1 R:1 C5:0.5 E5:0.5 G5:1 E5:0.5 C5:0.5 A4:1 B4:0.5 C5:0.5 D5:2 R:1 G4:0.5 B4:0.5 D5:1 G5:0.5 F#5:0.5 E5:1 D5:0.5 C5:0.5 B4:1 A4:1 R:1 C5:0.5 B4:0.5 A4:1 D5:1 F#4:1 G4:2 R:2',
+  ch:'G:4 G:4 C:4 D:4 G:4 Em:4 C:2 D:2 G:4'},
+ campus:{ko:'캠퍼스 오르골',en:'Campus music box',bpm:100,m:4,
+  mel:'D5:1 A4:1 B4:0.5 C#5:0.5 D5:1 F#5:1 E5:1 D5:1 C#5:1 B4:1 G4:1 B4:1 D5:1 C#5:2 A4:2 D5:0.5 E5:0.5 F#5:1 G5:1 A5:1 B5:1 G5:1 E5:1 G5:1 F#5:1 E5:1 D5:1 C#5:1 D5:3 R:1',
+  ch:'D:4 Bm:4 G:4 A:4 D:4 G:4 Em:2 A:2 D:4'}};
+const BGM=(()=>{let st={on:true,vol:.5};try{Object.assign(st,JSON.parse(localStorage.getItem('ssm-bgm')||'{}'))}catch(e){}return {ctx:null,master:null,bus:null,on:st.on!==false,vol:Math.max(0,Math.min(1,+st.vol||0)),key:'',ev:[],len:0,spb:1,base:0,i:0,timer:0}})();
+function songFor(id){const m=MAPS[id]||{},dec=new Date().getMonth()===11;
+  if(id==='garden'||m.retreat||m.bg==='sky')return 'grace';
+  if(/^home_/.test(id))return dec?'silent':'home';
+  if(/^isle/.test(id))return 'jesus';
+  if(id==='town')return dec?'joyworld':'joy';
+  if(id==='sunjang')return 'village';
+  if(id==='alumni')return 'joy';
+  if(m.safe){const c=countryOf(id);return c==='kr'?'friend|'+id:c==='za'?'nkosi|'+id:'campus'}
+  return 'field'}
+function bgmNowName(){const s=SONGS[BGM.key.split('|')[0]];return s?dL(`지금: ${s.ko}`,`Now: ${s.en}`):dL('화면을 누르면 음악이 시작돼요','Music starts after you tap the screen')}
+const NOTE_PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function midiOf(n){const m=/^([A-G])([#b]?)(-?\d)$/.exec(n);if(!m)return null;return 12*(+m[3]+1)+NOTE_PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
+function chordTones(c){const m=/^([A-G][#b]?)(m(?!aj))?(7)?$/.exec(c);if(!m)return null;const r=midiOf(m[1]+'3');return [r,r+(m[2]?3:4),r+7].concat(m[3]?[r+10]:[])}
+function buildSong(S){const ev=[];let t=0;
+  for(const tok of S.mel.split(' ')){const [n,d]=tok.split(':');const dur=+d,mi=n==='R'?null:midiOf(n);if(mi!=null)ev.push({t,mi,d:dur,v:.32,mel:1});t+=dur}
+  const len=t;t=0;
+  for(const tok of S.ch.split(' ')){const [c,d]=tok.split(':');const dur=+d,ct=c==='R'?null:chordTones(c);
+    if(ct){const step=S.m===6?0.5:1;for(let b=0;b<dur-1e-6;b+=step){const k=Math.round(b/step);let mi=k===0?ct[0]-12:ct[1+((k-1)%2)];if(S.m===6)mi=[ct[0]-12,ct[1],ct[2],ct[0],ct[2],ct[1]][k%6];ev.push({t:t+b,mi,d:step*1.6,v:k===0?.16:.09})}}
+    t+=dur}
+  ev.sort((a,b)=>a.t-b.t);return {ev,len:Math.max(len,t)}}
+function bgmInit(){if(BGM.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  const c=new AC(),master=c.createGain(),bus=c.createGain(),conv=c.createConvolver(),wet=c.createGain();master.gain.value=0;
+  const L=Math.floor(c.sampleRate*1.6),ir=c.createBuffer(2,L,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}
+  conv.buffer=ir;wet.gain.value=.28;bus.connect(master);bus.connect(conv);conv.connect(wet);wet.connect(master);master.connect(c.destination);
+  Object.assign(BGM,{ctx:c,master,bus});BGM.timer=setInterval(bgmTick,40);
+  document.addEventListener('visibilitychange',()=>{if(!BGM.ctx)return;if(document.hidden)BGM.ctx.suspend();else if(BGM.on)BGM.ctx.resume()});return true}
+function bgmNote(mi,at,dur,v){const c=BGM.ctx,f=440*Math.pow(2,(mi-69)/12),g=c.createGain(),end=at+Math.max(1.2,dur*1.4);
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.exponentialRampToValueAtTime(.0008,end);g.connect(BGM.bus);
+  for(const [mul,amp] of [[1,1],[2,.32],[4.2,.07]]){const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*mul;og.gain.value=amp;o.connect(og);og.connect(g);o.start(at);o.stop(end+.05)}}
+function bgmTick(){if(!BGM.ctx||!BGM.ev.length||BGM.ctx.state!=='running')return;const now=BGM.ctx.currentTime;
+  if(BGM.base<now-1)BGM.base=now+.05;
+  for(let guard=0;guard<64;guard++){const e=BGM.ev[BGM.i],at=BGM.base+e.t*BGM.spb;if(at>now+.3)break;if(at>=now-.05)bgmNote(e.mi,at,e.d*BGM.spb,e.v);
+    BGM.i++;if(BGM.i>=BGM.ev.length){BGM.i=0;BGM.base+=BGM.len*BGM.spb}}}
+function bgmGain(){return BGM.on?BGM.vol*.7:0}
+function bgmPlay(key){const base=key.split('|')[0],vid=key.split('|')[1]||'';if(!BGM.ctx||!SONGS[base]||key===BGM.key)return;const c=BGM.ctx,g=BGM.master.gain,now=c.currentTime;BGM.key=key;
+  g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.5);
+  setTimeout(()=>{if(BGM.key!==key)return;const S=SONGS[base],b=buildSong(S);
+    // 캠퍼스마다 조금씩 다르게: 높이(조)와 빠르기를 캠퍼스 이름으로 정해요
+    let h=0;for(const ch of vid)h=(h*31+ch.charCodeAt(0))>>>0;const tr=vid?[0,2,-1,1,-2,3][h%6]:0,sp=vid?[1,.94,1.06,.97,1.03][(h>>3)%5]:1;if(tr)for(const e of b.ev)e.mi+=tr;
+    Object.assign(BGM,{ev:b.ev,len:b.len,spb:60/(S.bpm*sp),i:0,base:c.currentTime+.08});
+    const t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(bgmGain(),t+1.2)},520)}
+function bgmSet(on,vol){BGM.on=on;BGM.vol=vol;try{localStorage.setItem('ssm-bgm',JSON.stringify({on,vol}))}catch(e){}
+  if(!BGM.ctx)return;if(on&&BGM.ctx.state!=='running')BGM.ctx.resume();const g=BGM.master.gain,t=BGM.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(bgmGain(),t+.3)}
+(()=>{const start=()=>{if(!bgmInit())return;if(BGM.ctx.state!=='running')BGM.ctx.resume();if(typeof P!=='undefined'&&P.map&&!BGM.key)bgmPlay(songFor(P.map))};
+  window.addEventListener('pointerdown',start,{passive:true});window.addEventListener('keydown',start)})();
 function skyArrive(from){P.hp=P.mhp;P.mp=P.mmp;P.sky=P.sky||{};
   if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st,mapName(P.map))}
   else{msg=dL(`☁ ${mapName(P.map)}에서 쉬며 체력을 회복했어요`,`☁ You rested at ${mapName(P.map)} and recovered`);msgT=200}save()}
