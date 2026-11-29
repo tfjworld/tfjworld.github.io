@@ -976,9 +976,9 @@ async function followUp(npc,c,preview=false){
   await step({who,npc:npcLine(nm,C().fuLines[k]),body:`<div class="card"><b>${esc(t('fuGoal'))}</b>${list(L.goal)}</div>`});
   await discipleCheckIn(nm,c);
   await step({who,...QQ(D.open)});
-  await step({who,...QQ(L.qs[0])});
+  const PQ=pickQs(L);await step({who,...QQ(PQ[0])});
   const dp=D.mid[(k+discipleStyle(c))%D.mid.length];await step({who,npc:npcLine(nm,dp.npc),...QQ(dp)});
-  await step({who,...QQ(L.qs[1])});
+  await step({who,...QQ(PQ[1])});
   const nb=C().nb[k];await step({who,npc:npcLine(nm,nb.q),q:t('nbQ'),opts:[{t:nb.a,ok:1},...nb.bad.map(b=>({t:b,fb:t('nbFb')}))]});
   await step({who,body:`<div class="card"><b>${esc(t('fuTip'))}</b><p>${esc(L.tip)}</p></div><p class="ref">${esc(t('fuHw',L.hw))}</p>`});
   await lessonActivity(who,k,L);
@@ -1005,7 +1005,7 @@ async function myFuFlow(){
   const L=C().fu[k],nb=C().nb[k],W=t('myWho',k+1,L.t);
   await step({who:W,npc:npcLine(who,C().myLines[k]),q:t('myOpenQ'),keep:1,opts:[{t:C().fuLines[k],ok:1}]});
   await step({who:W,body:`<div class="card"><b>${esc(t('myLearn'))}</b>${list(L.goal)}</div>`});
-  for(const q of L.qs)await step({who:W,...QQ(q)});
+  for(const q of pickQs(L))await step({who:W,...QQ(q)});
   await step({who:W,npc:npcLine(who,nb.a),body:`<p class="ref">${esc(t('myAsk'))}: “${esc(nb.q)}”</p>`});
   await step({who:W,body:`<div class="card"><b>${esc(t('myLeader'))}</b><p>${esc(L.tip)}</p></div><p class="ref">${esc(t('myHw',L.hw))}</p>`});
   if(preview)return;
@@ -1016,6 +1016,7 @@ async function myFuFlow(){
 }
 
 // ================= 훈련 =================
+function pickQs(L){const pool=L.qs.concat(L.qx||[]);return shuffle(pool.slice()).slice(0,L.qs.length)}
 async function course(arr,label,prog,setProg,reqFn){
   const preview=admin, i=preview?await adminLesson(arr,label):prog();
   if(i>=arr.length){await step({who:label,body:`<p>${esc(t('courseDone',label))}</p>`,btn:t('close'),noStop:1});return false}
@@ -1024,7 +1025,7 @@ async function course(arr,label,prog,setProg,reqFn){
   if(P.lv<need){say('growTo',need);return false}
   const l=arr[i];
   await step({who:t('lessonN',label,i+1),title:l.t,body:`<div class="card">${list(l.pts)}</div>`,btn:t('checkQ')});
-  for(const q of l.qs)await step({who:t('lessonCheck',label,i+1),...QQ(q,t('reCard'))});
+  for(const q of pickQs(l))await step({who:t('lessonCheck',label,i+1),...QQ(q,t('reCard'))});
   if(preview)return false;
   const e=20+i*4;setProg(i+1);gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   if(i+1<arr.length){const nl=reqFn?reqFn(i+1):0,nx=arr[i+1];
@@ -1092,7 +1093,7 @@ async function staffInterview(who,preview=false){
     await new Promise((res,rej)=>{$('pX').onclick=()=>rej('stop');$('pY').onclick=()=>{if(preview||[...$('dlgP').querySelectorAll('[data-p]')].every(c=>c.checked))res(1);else $('sfb').textContent=t('checkAll')};$('pY').focus()});
     if(!preview){P.pledge=true;save();}await step({who,npc:npcLine(who,t('pledgeThanks')),btn:t('startInterview')});
   }
-  const iv=C().mdInterview;
+  const ivX=C().mdInterviewX||[],iv=C().mdInterview.map((q,k)=>{const pool=[q].concat(ivX[k]||[]);return pool[Math.random()*pool.length|0]});
   for(let i=0;i<iv.length;i++)await step({who:t('interviewN',i+1),...QQ(iv[i],t('tryAgain'))});
   await pickIdentity(who,preview);
   if(preview){
