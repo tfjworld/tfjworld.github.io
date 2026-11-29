@@ -184,7 +184,24 @@ const FIELD_CFG={
 for(const [id,c] of Object.entries(FIELD_CFG)){const m=MAPS[id];if(!m)continue;const gf=genField(c.k,c.w);
   Object.assign(m,{w:c.w,lvl:c.lvl,n:c.n,mobs:c.mobs,boss:c.boss?1:0,plats:gf.plats,ropes:gf.ropes,kind:c.k});
   m.portals=m.portals.filter(p=>p.to!=='sky');m.portals.push({x:gf.sky.x,y:gf.sky.y,to:'sky'})}
+const FIELD_LINKS=[['field','field2'],['uct_f','su_f','ufs_f','up_f','wits_f'],['icn_f','inu','inha'],['dgu_f','ynu','daeshin'],['sel_f','kau','kw','snu','cau'],['bsn_f','pnu']];
+(function linkFields(){const h=str=>{let v=7;for(const ch of str)v=(v*31+ch.charCodeAt(0))>>>0;return v};
+  for(const grp of FIELD_LINKS){const ring=grp.length>2;
+    grp.forEach((id,i)=>{const m=MAPS[id];if(!m)return;const nb=[];
+      if(ring||i<grp.length-1)nb.push(grp[(i+1)%grp.length]);if(ring||i>0)nb.push(grp[(i-1+grp.length)%grp.length]);
+      const sky=m.portals.find(p=>p.to==='sky');const used=new Set();
+      [...new Set(nb)].forEach((to,k)=>{const seed=h(id+':'+to);let po;
+        const plats=m.plats.filter(p=>p.w>=90&&Math.abs((p.x+p.w/2)-(sky?sky.x:-999))>260&&!used.has(p));
+        const style=(seed+k)%3;
+        if(style===0&&plats.length){const p=plats[seed%plats.length];used.add(p);po={x:Math.round(p.x+p.w/2),y:p.y,to}}
+        else if(style===1){po={x:m.w-120-k*260,to}}
+        else{po={x:Math.round(m.w*(.38+.22*k)+(seed%120)-60),to}}
+        if(!po.y&&m.portals.some(q=>!q.y&&Math.abs(q.x-po.x)<160))po.x=Math.min(m.w-120,po.x+220);
+        if(MAPS[to].town==='sunjang')po.gate='sunjang';
+        m.portals.push(po)})})}})();
 MAPS.sky={w:1500,bg:'sky',safe:1,spawn:300,plats:[L(520,370,200),L(900,300,220)],ropes:[],npcs:[],portals:[{x:140,to:'town'}]};
+// Regional field connections, ground-level and reciprocal.
+
 const diffStars=l=>{const n=l<=1?1:l<=3?2:l<=5?3:l<=7?4:5;return '★'.repeat(n)+'☆'.repeat(5-n)};
 const atPortal=p=>near(p.x,34)&&Math.abs((p.y||GROUND)-(P.y+P.h))<14;
 for(const m of Object.values(MAPS)){for(const r of m.ropes)r.bot=r.bot||GROUND;m.mobs=m.mobs||[];m.n=m.n||0}
@@ -217,7 +234,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[]}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -227,7 +244,7 @@ const rankRow=()=>({n:String(name||'').slice(0,10),lv:P.lv|0,exp:Math.floor(P.ex
 const nltcReq=i=>1+Math.floor(i/2);
 const myReq=i=>1+Math.floor(i/2);
 const FU_WAIT=45000,DECL_WAIT=60000,EV_NEED=3;
-const NLTC_N=()=>C().nltc.length,canShare=()=>P.rank>=2||P.nltc>=NLTC_N();
+const NLTC_N=()=>C().nltc.length,canShare=()=>admin||P.rank>=2||P.nltc>=NLTC_N();
 // 거절 확률: 처음 전할 때는 사람마다 다르고, 다시 찾아가도 거절할 수 있어요
 const DECLINE={yes:.35,no:.55,no2:.85},DECLINE_AGAIN=.4,DECLINE_SFL=.35,DECLINE_SFL_AGAIN=.25;
 function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);if(P.rank<2&&P.evk.length===EV_NEED){say('practiceDoneMsg');return true}}return false}
@@ -236,6 +253,7 @@ function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);if(P.rank<2&&P
 const km={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray'};
 addEventListener('keydown',e=>{
   if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
+  if(e.code==='KeyM'&&mode==='play'){flow(fullMap);e.preventDefault();return}
   if(admin&&e.code==='KeyN'&&mode==='play'){flow(adminMaps);e.preventDefault();return}
   if(e.code==='Enter'&&mode==='play'){openChat();e.preventDefault();return}
   if(e.code==='KeyI'&&mode==='play'){flow(inventory);e.preventDefault();return}
@@ -421,13 +439,13 @@ async function startNew(){
   if(mkBusy)return;const n=$('nm').value.trim();mkBusy=true;mkMsg('authLoading');
   const bad=await claimNick(n,saved&&saved.name);mkBusy=false;if(bad){mkMsg(bad,n);$('nm').focus();return}mkMsg('');
   name=n;if(!BASIC_HAIR.includes(look[1]))look[1]=0;
-  Object.assign(P,{lv:1,exp:0,next:30,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]});
+  Object.assign(P,{lv:1,exp:0,next:30,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[]});
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap('isle');save();dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial);
 }
 async function continueSaved(){
   if(mkBusy)return;const n=$('nm').value.trim();mkBusy=true;mkMsg('authLoading');
   const bad=await claimNick(n,saved.name);mkBusy=false;if(bad){mkMsg(NICK_RE.test(saved.name||'')||bad!=='nickRule'?bad:'nickNeedEn',n);$('nm').focus();return}mkMsg('');
-  name=n;look=normalizeLook(saved.look||look);Object.assign(P,{cos:[],wear:[]},saved.P);if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
+  name=n;look=normalizeLook(saved.look||look);Object.assign(P,{cos:[],wear:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[]},saved.P);for(const c of P.conv||[])if(c.careAt==null)c.careAt=P.careClock||0;if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap(MAPS[P.map]?P.map:'town');
   if(P.rank<1){dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial)}else{mode='play';cv.focus()}save();
 }
@@ -448,12 +466,24 @@ async function copyLink(){try{await navigator.clipboard.writeText(shareText());r
   try{const ta=document.createElement('textarea');ta.value=shareText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return 'copied'}catch(e2){return 'fail'}}}
 
 // 내 캐릭터로 관리자 도구: 맵 이동(N) · 무적. 저장과 같이 하기는 그대로, 랭킹에는 안 올라가요.
+function syncAdminTouch(){
+  for(const [mobile,desktop,label] of [
+    ['tAdminMaps','adminTravel',adminText('맵 이동','Maps')],
+    ['tAdminExit','adminExit',adminText('관리자 종료','Exit admin')],
+    ['rotAdminExit','adminExit',adminText('관리자 종료','Exit admin')]
+  ]){
+    const button=$(mobile),source=$(desktop);
+    button.hidden=source.hidden;
+    button.textContent=label;
+    button.onclick=()=>source.click();
+  }
+}
 function adminTools(on){admin=!!on;$('adminTravel').textContent=adminText('관리자 · 맵 이동 (N)','Test mode · Maps (N)');$('adminTravel').hidden=!on;$('adminTravel').onclick=()=>{if(admin&&mode==='play')flow(adminMaps)};
-  $('adminExit').hidden=!on;$('adminExit').textContent=t('admOffBtn');$('adminExit').onclick=()=>adminTools(false);say(on?'admOn':'admOff')}
+  $('adminExit').hidden=!on;$('adminExit').textContent=t('admOffBtn');$('adminExit').onclick=()=>adminTools(false);syncAdminTouch();say(on?'admOn':'admOff')}
 // 외모 바꾸기: 마을의 디자이너에게서만. 첫 번째는 무료, 다음부터 ★300
 const LOOK_COST=300,NICK_COST=500;
 let lookEdit=null;
-async function stylistFlow(){const nm=npcN('stylist'),free=!(P.lf>0),st=Math.floor(P.stars);
+async function stylistFlow(){const nm=npcN('stylist'),free=admin||!(P.lf>0),st=Math.floor(P.stars);
   const r=await step({who:nm,npc:npcLine(nm,free?t('styFree'):t('styPaid',LOOK_COST,st)),keep:1,opts:[{t:t('styStart'),ok:1,v:1},{t:t('styLater'),ok:1,v:0}]});
   if(!r.v)return;if(!free&&st<LOOK_COST){await step({who:nm,npc:npcLine(nm,t('styPoor',LOOK_COST,st)),btn:t('ok'),noStop:1});return}
   setTimeout(()=>openLookEdit(free?0:LOOK_COST),0)}
@@ -515,7 +545,7 @@ $('stReset').onclick=()=>res('askReset');
     if(r==='share'||r==='copy'){const k=r==='share'?await shareOther():await copyLink();msg=k==='copied'?t('shareCopied'):k==='fail'?t('shareFail'):'';ok=k!=='fail';continue}
     if(r==='nick'){const n=$('stNick').value.trim();
       if(n===name){msg='';continue}
-      const paid=P.nf>0;if(paid&&P.stars<NICK_COST){msg=t('nickPoor',NICK_COST,Math.floor(P.stars));ok=false;continue}
+      const paid=!admin&&P.nf>0;if(paid&&P.stars<NICK_COST){msg=t('nickPoor',NICK_COST,Math.floor(P.stars));ok=false;continue}
       $('stMsg').textContent=t('authLoading');const bad=await claimNick(n,name);
       if(bad){msg=t(bad,n);ok=false}else{name=n;P.nf=(P.nf|0)+1;if(paid)P.stars-=NICK_COST;save();pushPresence(true);if(window.NET&&NET.signedIn)NET.setOnline({n:name,m:P.map});msg=t('nickSaved',n);ok=true}}
     else{msg='';ok=false}
@@ -545,12 +575,12 @@ function tpTo(m){if(!canReach(m))return t('tpLocked',mapName(m));if(m===P.map)re
   const free=admin;if(!free&&Math.floor(P.stars)<TP_COST)return t('tpPoor',TP_COST,Math.floor(P.stars));
   if(!free)P.stars-=TP_COST;enterMap(m);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});return null}
 // 순간이동: 지금 내 단계로 갈 수 있는 곳만
-function canReach(m){if(!MAPS[m]||m==='sky')return false;if(/^isle/.test(m))return true;
+function canReach(m){if(!MAPS[m])return false;if(admin)return true;if(m==='sky')return false;if(/^isle/.test(m))return true;
   if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
   if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2')return true;return !gateCheck('world')}
 // 랭킹에서 누른 사람 정보: 캐릭터 · 직분 · 기록 · 접속 위치 + 이동 · 쪽지
 async function rankProfile(r,onl){if(!r)return null;
-  const R={...r,lv:+r.lv||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(4,+r.r||0))};
+  const R={...r,lv:+r.lv||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(C().ranks.length-1,Math.trunc(+r.r)||0))};
   const on=onl[R.uid]&&MAPS[onl[R.uid].m]?onl[R.uid].m:null;let note='',writing=false;
   for(;;){
     const lk=normalizeLook(Array.isArray(R.l)?R.l:[1,0,0,0,0]);
@@ -580,7 +610,7 @@ async function ranking(){
     else if(err)body=`<p>${esc(err)}</p>`;
     else{
       const key=RANK_TABS.find(x=>x[0]===tab)[1];
-      const list=rows.filter(r=>r&&typeof r.n==='string').map(r=>({...r,lv:+r.lv||0,exp:+r.exp||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(4,+r.r||0)),on:onl[r.uid]&&MAPS[onl[r.uid].m]?onl[r.uid].m:null})).sort((a,b)=>key(b)-key(a));
+      const list=rows.filter(r=>r&&typeof r.n==='string').map(r=>({...r,lv:+r.lv||0,exp:+r.exp||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(C().ranks.length-1,Math.trunc(+r.r)||0)),on:onl[r.uid]&&MAPS[onl[r.uid].m]?onl[r.uid].m:null})).sort((a,b)=>key(b)-key(a));
       const val=r=>tab==='lv'?`Lv.${r.lv}`:tab==='cv'?t('peopleN',r.cv):tab==='fu'?t('peopleN',r.fu):`★ ${r.st}`;
       const line=(r,i)=>`<div class="li rk${r.me?' me':''}" data-pf="${esc(r.uid)}" role="button" tabindex="0"><b class="rkN">${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span class="rkName">${esc(r.n||'?')}<small>${esc(C().ranks[r.r]||'')}${r.on?` · <i class="rkOn">● ${esc(t('rkOnline'))} · ${esc(mapName(r.on))}</i>`:''}</small></span><span class="rkV">${esc(val(r))}</span></div>`;
       const top=list.slice(0,20),mi=list.findIndex(r=>r.me);
@@ -664,11 +694,12 @@ function setupAdmin(){
   $('bAdmin').onclick=()=>{
     admin=true; name=adminText('관리자','Admin'); P.rank=0; P.lv=1;
     $('ovMake').classList.remove('on'); $('adminTravel').hidden=false;
-    enterMap('isle'); mode='play'; cv.focus();
+    syncAdminTouch();enterMap('isle'); mode='play'; cv.focus();
   };
   $('adminTravel').onclick=()=>{if(admin&&mode==='play')flow(adminMaps)};
   $('adminExit').hidden=false;$('adminExit').textContent=adminText('관리자 모드 끄기','Exit test mode');
   $('adminExit').onclick=()=>{try{sessionStorage.removeItem('ssm-admin')}catch(e){}if(location.pathname.endsWith('/admin.html'))location.href=location.href.replace(/admin\.html.*$/,'index.html');else location.reload()};
+  syncAdminTouch();
 }
 if(adminBuild)setupAdmin();
 else{
@@ -790,8 +821,8 @@ async function evangelize(npc,key){
     await step({who,npc:npcLine(nm,ev.neverTrusted)});
   }
   await step({who,...QQ(ev.desire)});
-  const dec=Math.random()<(again?DECLINE_AGAIN:DECLINE[pe.pray]);
-  const ans=dec?'no2':again?'yes':pe.pray==='no2'?'no':pe.pray;
+  const dec=!admin&&Math.random()<(again?DECLINE_AGAIN:DECLINE[pe.pray]);
+  const ans=dec?'no2':(admin||again)?'yes':pe.pray==='no2'?'no':pe.pray;
   if(ans!=='yes'){
     await step({who,npc:npcLine(nm,ev.notYet),...QQ(ev.notYetQ)});
     await step({who,body:`<div class="card"><b>${esc(ev.ifReceive)}</b>${list(C().fiveFuture)}</div>`,q:ev.nowKnowQ,btn:t('ask')});
@@ -809,7 +840,7 @@ async function evangelize(npc,key){
 }
 function practiceLine(done){if(P.rank>=2)return '';return `<p class="cos">${esc(done?t('practiceDone'):t('practiceN',Math.min(P.evk.length,EV_NEED),EV_NEED))}</p>`}
 async function newConv(key,kind,nm,base){
-  delete P.decl[key];P.conv.push({k:key,fu:0,t:now(),kind});const pd=countShare(key);
+  delete P.decl[key];P.conv.push({k:key,fu:0,t:now(),kind,careAt:P.careClock||0,coach:0});const pd=countShare(key);
   const f=MAPS[P.map].lvl?2:1,e=Math.max(20,base-stats.miss*5)*f;gain(e);P.stars+=30*f;save();
   await step({title:t(kind==='seek'?'newConvTitle':'newPartnerTitle'),body:`<p>${esc(t(kind==='seek'?'newConvBody':'newPartnerBody',nm))}</p><p>${esc(t(P.rank>=4?'fuReady':'fuAfterMD'))}</p><p class="ref">EXP +${e} · ${esc(t('starsN',30*f))}${stats.miss?' · '+esc(t('missN',stats.miss)):' · '+esc(t('perfect'))}</p>${practiceLine(pd)}`,btn:t('goTogether'),noStop:1});
   await promote();
@@ -825,7 +856,7 @@ async function sfl(npc,key){
   await step({who,...QQ(s.how)});
   let left=C().sflSteps.slice();
   for(let i=0;i<4;i++){const r=await step({who,q:t('sflStepQ',i+1),opts:left.map(x=>({t:x,ok:x===C().sflSteps[i],fb:s.stepFb}))});left=left.filter(x=>x!==r.t)}
-  if(Math.random()<(P.decl[key]?DECLINE_SFL_AGAIN:DECLINE_SFL)){
+  if(!admin&&Math.random()<(P.decl[key]?DECLINE_SFL_AGAIN:DECLINE_SFL)){
     await step({who,body:`<p>${esc(s.prayIntro)}</p><div class="card"><p>${esc(C().sflPrayer)}</p></div>`,npc:npcLine(nm,s.notNow),btn:t('ok')});
     P.decl[key]=now();const e=20*(MAPS[P.map].lvl?2:1);gain(e);const pd=countShare(key);save();
     await step({title:t('successTitle'),body:`<p>${esc(t('sflDeclBody',nm))}</p><p>${esc(t('prayList',nm))}</p>${practiceLine(pd)}<p class="ref">EXP +${e}</p>`,btn:t('prayWait'),noStop:1});return}
@@ -836,26 +867,116 @@ async function sfl(npc,key){
 }
 
 // ================= 양육 순모임 (새 생활의 시작 6강) =================
-async function followUp(npc,c){
+// Phase 4: pastoral gameplay, separate from the source lessons.
+const dL=(ko,en)=>lang==='ko'?ko:en;
+function discipleCare(c){return Math.max(0,Math.min(100,100-Math.floor(Math.max(0,(P.careClock||0)-(c.careAt??(P.careClock||0)))/3600)*15));}
+function touchCare(c){c.careAt=P.careClock||0;save();}
+function discipleStyle(c){return Array.from(c.k).reduce((a,x)=>a+x.charCodeAt(0),0)%6;}
+async function careMeeting(npc,c,preview=false){const nm=npcN(npc.id);await step({who:nm,npc:npcLine(nm,dL('요즘 조금 지쳐서 쉬고 싶어요.','I have been tired lately and need a little rest.')),keep:1,opts:[{t:dL('안부를 묻고 들어주기','Check in and listen'),ok:1},{t:dL('함께 기도하기','Pray together'),ok:1},{t:dL('격려 쪽지 전하기','Share a note of encouragement'),ok:1}]});if(!preview)touchCare(c);await step({who:nm,npc:npcLine(nm,dL('기억해 줘서 고마워요. 다음에 다시 만나요!','Thank you for remembering me. See you next time!')),btn:t('ok'),noStop:1});}
+async function discipleCheckIn(nm,c){
+  const styles=C().followUpPractice.checkIns;
+  const style=styles[discipleStyle(c)%styles.length];
+  const styleTitle=dL('근황 나누기','Catch up');
+  const response=await step({who:nm,title:styleTitle,npc:npcLine(nm,style.open),keep:1,opts:[
+    {t:style.ask,ok:1,v:'ask'},
+    {t:dL('말씀 공부로 넘어가기','Move on to Bible study'),ok:1}
+  ]});
+  if(response.v==='ask')await step({who:nm,title:styleTitle,npc:npcLine(nm,style.reply)});
+}
+async function lessonActivity(who,k,L){const prompts=[['이번 주에 기억하고 싶은 말씀이나 생각을 하나 나눠요.','Share one verse or thought you want to remember this week.'],['기도 제목 한 가지를 함께 나눠요.','Share one prayer request together.'],['오늘 배운 내용을 생활 속에서 실천할 한 가지를 골라요.','Choose one way to practise today’s lesson.'],['순원이 이해하기 어려웠던 부분을 다시 이야기해요.','Revisit something your disciple found difficult.'],['관찰 → 해석 → 적용','Observation → interpretation → application'],['ACTS 기도 연습','ACTS prayer practice']];
+ const [ko,en]=prompts[k];await step({who,title:dL(ko,en),body:`<div class="card"><p>${esc(L.tip)}</p><p>${esc(L.hw)}</p></div>`,btn:dL('함께 나누기','Share together')});
+ if(k<4){
+   const practice=C().followUpPractice.guided[k];
+   const response=await step({who,q:practice.question,keep:1,opts:[
+     {t:dL('먼저 순원의 답을 듣기','Listen to your disciple'),ok:1},
+     {t:dL('순원이 답을 어려워해요','My disciple is unsure'),ok:1,v:'hint'}
+   ]});
+   if(response.v==='hint')await step({who,q:practice.rephrase,body:`<p>${esc(practice.hint)}</p>`});
+   await step({who,body:`<div class="card"><p>${esc(practice.answer)}</p><p>${esc(practice.action)}</p></div>`});
+ }
+ if(k===4)await scriptureActivity(who);
+ if(k===5)await prayerActivity(who);
+}
+async function scriptureActivity(who){
+  const exercise=C().followUpPractice.scripture;
+  await step({who,title:exercise.exampleTitle,body:`<p>${esc(exercise.example)}</p>`});
+  for(const prompt of exercise.questions){
+    const body=`<div class="card"><b>${esc(exercise.passage)}</b><p>${esc(exercise.summary)}</p></div>`;
+    const answer=await step({who,title:prompt.title,q:prompt.question,body,keep:1,opts:[
+      {t:prompt.answer,ok:1},
+      {t:dL('잘 모르겠어요','I’m not sure'),ok:1,v:'hint'}
+    ]});
+    if(answer.v==='hint')await step({who,title:prompt.title,q:prompt.question,body:`${body}<div class="card">${esc(prompt.hint)}</div>`,btn:prompt.answer});
+  }
+  const action=await step({who,title:exercise.apply,keep:1,opts:exercise.actions.map(action=>({t:action,ok:1}))});
+  const time=await step({who,title:exercise.plan,body:`<div class="card">${esc(action.t)}</div><p>${esc(exercise.schedule)}</p>`,
+    opts:exercise.times.map(time=>({t:time,ok:1}))});
+  await step({who,title:exercise.quietTime,body:`<div class="card">${esc(action.t)} · ${esc(time.t)}</div><p>${esc(exercise.practice)}</p>`,btn:t('continue')});
+}
+async function prayerActivity(who){
+  const prayer=C().followUpPractice.prayer;
+  const card=(ref,body)=>`<p class="ref">${esc(ref)}</p><div class="card">${esc(body)}</div>`;
+  await step({who,title:prayer.title,body:`<p>${esc(prayer.intro)}</p>`});
+  await step({who,title:prayer.praise,body:card(prayer.praiseRef,prayer.praisePrompt),btn:prayer.prayed});
+  await step({who,title:prayer.confession,body:`${card(prayer.confessionRef,prayer.confessionPrompt)}<div class="prayerPaper" aria-hidden="true"></div>`,btn:prayer.tear});
+  await step({who,title:prayer.confession,body:`<div class="prayerPaper torn" aria-hidden="true"></div><p>${esc(prayer.forgiven)}</p>`});
+  await step({who,title:prayer.thanks,body:`<p class="ref">${esc(prayer.thanksRef)}</p>${list(prayer.reflections)}`,btn:prayer.prayed});
+  await step({who,title:prayer.requests,body:card(prayer.requestsRef,prayer.requestsPrompt),btn:prayer.prayed});
+  await step({who,title:prayer.close,body:`<p>${esc(prayer.closePrompt)}</p>`,btn:t('continue')});
+}
+async function coachDisciple(npc,c,preview=false){const nm=npcN(npc.id),n=c.coach||0;const titles=[['훈련을 향한 첫걸음','A first step toward training'],['복음 전하기 연습','Practise sharing the gospel'],['순모임 인도 연습','Practise leading a meeting']];if(n>=3){await step({who:nm,npc:npcLine(nm,dL('이제 저도 순장으로 섬기고 있어요!','I am serving as an MD now!')),btn:t('ok')});return}if(!admin&&c.coachAt!=null&&(P.careClock||0)-c.coachAt<1800){await step({who:nm,body:`<p>${esc(dL('배운 것을 실천하고 다음에 다시 만나요.','Let me practise before our next meeting.'))}</p>`,btn:t('ok')});return}await step({who:nm,title:dL(...titles[n]),body:`<p>${esc(dL('순원이 스스로 배우고 실천하도록 격려해요.','Encourage your disciple to learn and practise independently.'))}</p>`});await step({who:nm,...QQ(n===1?C().fuDp.mid[3]:n===2?C().fuDp.mid[0]:C().fuDp.open)});c.coach=n+1;c.coachAt=P.careClock||0;if(!preview){touchCare(c);gain(25);save();}await step({who:nm,title:dL('코칭 완료','Coaching complete'),body:`<p>${c.coach}/3</p>`,btn:t('ok'),noStop:1});}
+async function fourGenerationsFlow(who,preview=false){
+  const disciple=P.conv.find(c=>c.fu>=6&&c.coach>=3);
+  const title=dL('영적 4세대','Four spiritual generations');
+  if(!preview&&P.fourGenerations){
+    await step({who,title,body:`<p>${esc(dL('다음 세대를 세우는 순장이 되었어요.','You helped raise up the next generation of disciple makers.'))}</p>`,btn:t('ok')});
+    return;
+  }
+  if(!preview&&!disciple){
+    await step({who,title,body:`<p>${esc(dL('순모임을 마친 순원에게 코칭 3회를 마쳐 주세요.','Complete three coaching sessions with a disciple who has finished the six meetings.'))}</p>`,btn:t('ok')});
+    return;
+  }
+  const discipleName=disciple?npcName(disciple.k):dL('코칭한 순장','Coached MD');
+  await step({who,title,body:`<p class="ref">${esc(dL('디모데후서 2:2','2 Timothy 2:2'))}</p><p>${esc(dL('코칭한 순장이 다음 사람을 가르칠 수 있도록 도와주세요.','Help the disciple maker you coached equip someone else to teach.'))}</p>`});
+  await step({who:discipleName,q:dL('제 순원이 다른 사람을 돕고 싶대요. 어디부터 시작할까요?','My disciple wants to help someone else. Where should we start?'),keep:1,opts:[
+    {t:dL('순모임을 함께 준비하고 직접 인도할 기회를 주세요.','Prepare a meeting together, then give them a chance to lead it.'),ok:1},
+    {t:dL('순원이 볼 수 있도록 계속 대신 인도하세요.','Keep leading every meeting so they can watch.'),fb:dL('함께 준비한 뒤 직접 해 볼 기회도 주세요.','Let them try leading after you prepare together.')}
+  ]});
+  await step({who:discipleName,body:`<p>${esc(dL('함께 연습한 뒤 제 순원이 직접 순모임을 인도했어요. 이제 자기 순원을 세우는 순장이 되었대요!','After we practised together, my disciple led a meeting. They are now an MD helping their own disciple!'))}</p>`});
+  if(!preview){P.fourGenerations=true;save();}
+  await step({who,title,body:`<p>${esc(dL('업적 달성!','Achievement unlocked!'))}</p><p>${esc([who,name,discipleName,dL('다음 세대 순장','Next-generation MD')].join(' → '))}</p>`,btn:t('ok'),noStop:1});
+}
+async function leadershipFlow(who,preview=false){const ready=P.conv.filter(c=>(c.coach||0)>=3);if(!preview&&(P.rank===5||!ready.length)){await step({who,title:dL('리더십 순장의 길','Path to leadership MD'),body:`<p>${esc(dL('기초 순모임을 마친 순원과 세 번의 코칭을 진행하세요.','Coach a disciple who has completed all six meetings through three sessions.'))}</p><p>${ready.length}/1</p>`,btn:t('ok')});return}await step({who,title:dL('리더십 순장으로 헌신','Commit as a leadership MD'),body:`<p>${esc(ready[0]?npcName(ready[0].k):dL('코칭한 순장','Coached MD'))} · ${esc(dL('순장으로 성장','Grown as an MD'))}</p><p>${esc(dL('새로운 순장들을 격려하고 코칭하며 제자화의 다음 세대를 섬겨요.','Serve the next generation by encouraging and coaching new MDs.'))}</p>`,btn:dL('헌신합니다','I commit')});if(!preview){P.rank=5;gain(100);save();}await step({who,title:dL('리더십 순장(ML)','Leadership MD (ML)'),body:`<p>${esc(dL('순장 코칭의 첫 열매를 맺었어요.','You have seen your first fruit of MD coaching.'))}</p>`,btn:t('ok'),noStop:1});}
+
+async function followUp(npc,c,preview=false){
   const k=c.fu,nm=npcN(npc.id),L=C().fu[k],D=C().fuDp,who=t('fuWho',nm,k+1,L.t);
   await step({who,npc:npcLine(nm,C().fuLines[k]),body:`<div class="card"><b>${esc(t('fuGoal'))}</b>${list(L.goal)}</div>`});
+  await discipleCheckIn(nm,c);
   await step({who,...QQ(D.open)});
   await step({who,...QQ(L.qs[0])});
-  const dp=D.mid[k%D.mid.length];await step({who,npc:npcLine(nm,dp.npc),...QQ(dp)});
+  const dp=D.mid[(k+discipleStyle(c))%D.mid.length];await step({who,npc:npcLine(nm,dp.npc),...QQ(dp)});
   await step({who,...QQ(L.qs[1])});
   const nb=C().nb[k];await step({who,npc:npcLine(nm,nb.q),q:t('nbQ'),opts:[{t:nb.a,ok:1},...nb.bad.map(b=>({t:b,fb:t('nbFb')}))]});
   await step({who,body:`<div class="card"><b>${esc(t('fuTip'))}</b><p>${esc(L.tip)}</p></div><p class="ref">${esc(t('fuHw',L.hw))}</p>`});
+  await lessonActivity(who,k,L);
   await step({who,...QQ(D.close)});
-  c.fu++;c.t=now();const e=30*(MAPS[P.map].lvl?2:1);gain(e);save();
+  if(preview)return;
+  touchCare(c);c.fu++;c.t=now();const e=30*(MAPS[P.map].lvl?2:1);gain(e);save();
   if(c.fu>=6){say('fuDoneMsg',fuDone());const cz=unlockCos('badge');await step({title:t('fuDoneTitle'),body:`<p>${esc(t('fuDoneBody',nm))}</p>${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1})}
   else await step({title:t('fuOneDone',L.t),body:`<p>${esc(t('fuNext',C().fu[k+1].t))}</p><p class="ref">EXP +${e}</p>`,btn:t('nextMeet'),noStop:1});
 }
 
 // ================= 내가 받는 새생활 양육 (새생활 섬) =================
+async function adminLesson(arr,label){
+  const selected=await step({who:label,title:adminText('확인할 단원 선택','Choose a lesson to preview'),keep:1,
+    opts:arr.map((lesson,i)=>({t:`${i+1}. ${lesson.t}`,v:i,ok:1}))});
+  return selected.v;
+}
 async function myFuFlow(){
+  const preview=admin;
   const who=npcN('mentor');
-  if(P.my>=6){await step({who,npc:npcLine(who,t('myAllDone')),btn:t('amen'),noStop:1});return}
-  const k=P.my,need=myReq(k);
+  if(!preview&&P.my>=6){await step({who,npc:npcLine(who,t('myAllDone')),btn:t('amen'),noStop:1});return}
+  const k=preview?await adminLesson(C().fu,who):P.my,need=preview?0:myReq(k);
   await step({who,title:t('myTitle'),npc:npcLine(who,P.lv>=need?t('myHi'):t('myNeedLv',need)),body:`<div class="list">${C().fu.map((l,j)=>`<div class="li">${j+1}. ${esc(l.t)}<span>${j<k?esc(t('passed')):j===k?(P.lv>=need?esc(t('thisTime')):esc(t('needLv',need))):''}</span></div>`).join('')}</div>`,btn:P.lv>=need?t('myStart'):t('close')});
   if(P.lv<need){say('growTo',need);return}
   const L=C().fu[k],nb=C().nb[k],W=t('myWho',k+1,L.t);
@@ -864,6 +985,7 @@ async function myFuFlow(){
   for(const q of L.qs)await step({who:W,...QQ(q)});
   await step({who:W,npc:npcLine(who,nb.a),body:`<p class="ref">${esc(t('myAsk'))}: “${esc(nb.q)}”</p>`});
   await step({who:W,body:`<div class="card"><b>${esc(t('myLeader'))}</b><p>${esc(L.tip)}</p></div><p class="ref">${esc(t('myHw',L.hw))}</p>`});
+  if(preview)return;
   P.my=k+1;const e=20+k*6;gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   if(P.my>=6){say('myDoneTitle');const cz=unlockCos('band');await step({title:t('myDoneTitle'),body:`<p>${esc(t('myPray'))}</p><p>${esc(t('myDoneBody'))}</p>${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1});return}
   const nx=C().fu[k+1],nl=myReq(k+1);
@@ -872,20 +994,22 @@ async function myFuFlow(){
 
 // ================= 훈련 =================
 async function course(arr,label,prog,setProg,reqFn){
-  const i=prog();
+  const preview=admin, i=preview?await adminLesson(arr,label):prog();
   if(i>=arr.length){await step({who:label,body:`<p>${esc(t('courseDone',label))}</p>`,btn:t('close'),noStop:1});return false}
-  const need=reqFn?reqFn(i):0;
+  const need=!preview&&reqFn?reqFn(i):0;
   await step({who:label,title:t('courseList'),body:`<div class="list">${arr.map((l,j)=>`<div class="li">${j+1}. ${esc(l.t)}<span>${j<i?esc(t('passed')):j===i?(P.lv>=need?esc(t('thisTime')):esc(t('needLv',need))):''}</span></div>`).join('')}</div>`,btn:P.lv>=need?t('startClass'):t('close')});
   if(P.lv<need){say('growTo',need);return false}
   const l=arr[i];
   await step({who:t('lessonN',label,i+1),title:l.t,body:`<div class="card">${list(l.pts)}</div>`,btn:t('checkQ')});
   for(const q of l.qs)await step({who:t('lessonCheck',label,i+1),...QQ(q,t('reCard'))});
+  if(preview)return false;
   const e=20+i*4;setProg(i+1);gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   if(i+1<arr.length){const nl=reqFn?reqFn(i+1):0,nx=arr[i+1];
     await step({title:t('lessonDoneTitle',label,i+1),body:`<p>${esc(t('lessonDoneBody',l.t))}</p><div class="card"><b>${esc(t('lessonNextL'))}</b><p>${i+2}. ${esc(nx.t)}</p><p class="ref">${esc(P.lv>=nl?t('lessonNextNow'):t('lessonNextLv',nl))}</p></div><p class="ref">EXP +${e} · ${i+1}/${arr.length}</p>`,btn:t('ok'),noStop:1})}
   return true;
 }
 async function nltcFlow(){
+  if(admin)return course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v);
   if(P.rank<1){await step({who:npcN('nltc'),npc:npcLine(npcN('nltc'),t('nltcNeedRank')),btn:t('close'),noStop:1});return}
   if(P.nltc>=NLTC_N()&&P.rank<2&&P.evk.length<EV_NEED){await step({who:npcN('nltc'),title:t('practiceTitle'),npc:npcLine(npcN('nltc'),t('practiceTalk')),body:`<p class="cos">${esc(t('practiceN',P.evk.length,EV_NEED))}</p>`,btn:t('goShare'),noStop:1});return}
   const done=P.nltc>=NLTC_N()||await course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v,nltcReq);
@@ -894,24 +1018,44 @@ async function nltcFlow(){
     await step({title:t('nltcDoneTitle'),body:`<p>${esc(t('nltcDoneBody1'))}</p><p>${esc(t('nltcDoneBody2'))}</p>${cz}`,btn:t('goShare'),noStop:1})}
 }
 async function mdtFlow(){
-  const done=await course(C().mdt,'MDT',()=>P.mdt,v=>P.mdt=v);
+  if(admin)return course(C().mdt,dL('CCC 예비순장훈련','MDT'),()=>P.mdt,v=>P.mdt=v);
+  if(!P.mdInvite){await step({who:npcN('staff'),npc:npcLine(npcN('staff'),dL('예비순장훈련에 초대합니다. 함께 순장으로 성장해요.','I invite you to MD training. Let us grow together as disciple makers.')),btn:dL('훈련에 참여하기','Join training')});P.mdInvite=true;save();}
+  const done=await course(C().mdt,dL('CCC 예비순장훈련','MDT'),()=>P.mdt,v=>P.mdt=v);
   if(done&&P.mdt>=C().mdt.length){say('mdtDoneMsg');await step({title:t('mdtDoneTitle'),body:`<p>${esc(t('mdtDoneBody'))}</p>`,btn:t('ok'),noStop:1})}
 }
 async function staffFlow(){
   const who=npcN('staff');
-  if(P.rank>=4){await step({who,npc:npcLine(who,t('staffMD')),btn:t('amen'),noStop:1});return}
+  if(admin){
+    const selection=await step({who,title:adminText('훈련 장면 선택','Choose a training scene'),keep:1,opts:[
+      {t:dL('순장헌신서와 인터뷰','Commitment and interview'),v:'interview',ok:1},
+      {t:dL('리더십 순장 승급','Leadership MD promotion'),v:'ml',ok:1},
+      {t:dL('영적 4세대','Four spiritual generations'),v:'generations',ok:1}
+    ]});
+    if(selection.v==='ml')return leadershipFlow(who,true);
+    if(selection.v==='generations')return fourGenerationsFlow(who,true);
+    return staffInterview(who,true);
+  }
+  if(P.rank>=5)return fourGenerationsFlow(who);
+  if(P.rank===4)return leadershipFlow(who);
   if(P.rank===3){await step({who,npc:npcLine(who,t('staffPMD')),btn:t('goShare'),noStop:1});return}
   const req=[[t('reqNLTC'),P.nltc>=C().nltc.length],[t('reqMDT'),P.mdt>=C().mdt.length],[t('reqPledge'),P.pledge]];
   await step({who,title:t('pmdPath'),body:`<div class="list">${req.map(r=>`<div class="li">${esc(r[0])}<span class="${r[1]?'ok':''}">${esc(r[1]?t('done'):t('notYet'))}</span></div>`).join('')}<div class="li">${esc(t('interview'))}<span>${esc(t('lastStep'))}</span></div></div><p class="ref">${esc(t('pmdNote'))}</p>`,btn:t('continue')});
   if(!req[0][1]||!req[1][1]){await step({who,npc:npcLine(who,t('staffNotReady')),btn:t('ok'),noStop:1});return}
-  if(!P.pledge){
+  return staffInterview(who);
+}
+async function staffInterview(who,preview=false){
+  if(preview||!P.pledge){
     $('dlgP').innerHTML=`<h2>${esc(t('pledgeTitle'))}</h2><p>${esc(t('pledgeSub'))}</p>${C().pledge.map((p,i)=>`<label class="chk"><input type="checkbox" data-p="${i}"><span>${esc(p)}</span></label>`).join('')}<p>${esc(t('signature'))}: <b>${esc(name)}</b></p><div class="fb" id="sfb"></div><div class="row"><button class="btn" id="pX">${esc(t('later'))}</button><button class="btn main" id="pY">${esc(t('iPledge'))}</button></div>`;
-    await new Promise((res,rej)=>{$('pX').onclick=()=>rej('stop');$('pY').onclick=()=>{if([...$('dlgP').querySelectorAll('[data-p]')].every(c=>c.checked))res(1);else $('sfb').textContent=t('checkAll')};$('pY').focus()});
-    P.pledge=true;save();await step({who,npc:npcLine(who,t('pledgeThanks')),btn:t('startInterview')});
+    await new Promise((res,rej)=>{$('pX').onclick=()=>rej('stop');$('pY').onclick=()=>{if(preview||[...$('dlgP').querySelectorAll('[data-p]')].every(c=>c.checked))res(1);else $('sfb').textContent=t('checkAll')};$('pY').focus()});
+    if(!preview){P.pledge=true;save();}await step({who,npc:npcLine(who,t('pledgeThanks')),btn:t('startInterview')});
   }
   const iv=C().mdInterview;
   for(let i=0;i<iv.length;i++)await step({who:t('interviewN',i+1),...QQ(iv[i],t('tryAgain'))});
-  await pickIdentity(who);
+  await pickIdentity(who,preview);
+  if(preview){
+    await step({who,title:t('pmdTitle'),btn:t('close')});
+    return;
+  }
   P.rank=3;gain(60);save();say('pmdMsg');fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   const cz=unlockCos('scarf');
   await step({title:t('pmdTitle'),body:`<p>${esc(t(P.conv.length?'pmdBodyHas':'pmdBodyNone'))}</p>${cz}<p class="ref">EXP +60</p>`,btn:t('continue'),noStop:1});
@@ -920,11 +1064,11 @@ async function staffFlow(){
 // 나의 순장 고백: MD Handbook의 단어 중 3개를 골라 문장을 만들어요
 function idSentence(ix){const w=C().mdWords,a=(ix||[]).map(i=>w[i]).filter(Boolean);if(!a.length)return '';
   const joined=lang==='ko'?a.join(', '):a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];return t('idSentence',joined)}
-async function pickIdentity(who){let sel=Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[];
+async function pickIdentity(who,preview=false){let sel=Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[];
   await new Promise(res=>{const paint=()=>{$('dlgP').innerHTML=`<h2>${esc(t('idTitle'))}</h2><p>${esc(t('idPick'))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${C().mdWords.map((w,i)=>`<button class="btn sm ${sel.includes(i)?'main':''}" data-w="${i}">${esc(w)}</button>`).join('')}</div><div class="card"><p><b>${esc(idSentence(sel)||'…')}</b></p></div><div class="fb" id="ifb"></div><div class="row"><button class="btn main" id="iY">${esc(t('idDone'))}</button></div>`;
     $('dlgP').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(sel.includes(i))sel=sel.filter(x=>x!==i);else if(sel.length<3)sel.push(i);paint()});
-    $('iY').onclick=()=>{if(sel.length===3)res(1);else $('ifb').textContent=t('idNeed3')};};paint();$('ovDlg').classList.add('on')});
-  P.mdWho=sel;save();await step({who,title:t('idTitle'),body:`<div class="card"><p><b>${esc(idSentence(sel))}</b></p></div>`,btn:t('continue')});
+    $('iY').onclick=()=>{if(preview||sel.length===3)res(1);else $('ifb').textContent=t('idNeed3')};};paint();$('ovDlg').classList.add('on')});
+  if(!preview){P.mdWho=sel;save();}await step({who,title:t('idTitle'),body:`<div class="card"><p><b>${esc(idSentence(sel))}</b></p></div>`,btn:t('continue')});
 }
 function unlockCos(id){if(P.cos.includes(id))return '';P.cos.push(id);if(!P.wear.includes(id))P.wear.push(id);save();fx.push({x:P.x+15,y:P.y-40,txt:t('gotCos',C().cos[id]),life:110,info:1});return `<p class="cos">${esc(t('gotCos',C().cos[id]))}</p>`}
 async function promote(){
@@ -984,6 +1128,58 @@ function atlasContinentDecor(id){
   return '';
 }
 function atlasSeaPattern(){return Array.from({length:24},(_,i)=>atlasWave(25+(i*137)%900,68+((i*61)%320),20+((i*17)%8))).join('');}
+
+const atlasKoTag={sunjang:'순장마을',uct:'케이프타운 · 계단 캠퍼스',su:'스텔렌보스 · 케이프 더치',ufs:'블룸폰테인 · 붉은 벽돌',up:'프리토리아 · 자카란다',wits:'요하네스버그 · 도시형',icn:'인천 · 전망타워',sel:'서울 · 샤 정문',dgu:'대구 · 캠퍼스 거리',bsn:'부산 · 산자락 캠퍼스'};
+const atlasEnTag={sunjang:'Cozy home village',uct:'Cape Town · iconic steps',su:'Stellenbosch · Cape Dutch',ufs:'Bloemfontein · brick campus',up:'Pretoria · jacaranda',wits:'Johannesburg · urban campus',icn:'Incheon · observatory tower',sel:'Seoul · Sha gate',dgu:'Daegu · campus road',bsn:'Busan · hillside campus'};
+function atlasTag(map){return lang==='ko'?(atlasKoTag[map]||mapName(map)):(atlasEnTag[map]||mapName(map));}
+function atlasSceneFrame(inner,view='0 0 170 104',cls='atlasThumb'){return `<svg class="${cls}" viewBox="${view}" role="img" aria-hidden="true">${inner}</svg>`}
+function atlasTableSilhouette(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-48 20 C-36 6 -28 -12 -15 -18 C-4 -23 2 -23 15 -23 H34 C46 -23 60 -16 76 -1 C82 5 90 11 103 16 L103 24 L-48 24Z" fill="#8fa0a3" stroke="#7c8d90" stroke-width="1.8" stroke-linejoin="round"/><path d="M-4 -22 H36" stroke="#d8d7d0" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><path d="M-48 20 C-28 8 -9 -3 8 3 C30 10 51 3 74 8 C84 10 94 14 103 16" fill="none" stroke="rgba(83,89,92,.16)" stroke-width="7" stroke-linecap="round"/></g>`}
+function atlasMiniGate(x,y,kind='sha'){
+  if(kind==='sha') return `<g transform="translate(${x} ${y})"><path d="M-34 18 L0 -16 L34 18" fill="none" stroke="#b6987e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 -44 V22" stroke="#88796d" stroke-width="9" stroke-linecap="round"/><path d="M48 -44 H20" stroke="#88796d" stroke-width="9" stroke-linecap="round"/><path d="M48 -10 H30 M48 10 H36" stroke="#88796d" stroke-width="7" stroke-linecap="round"/><rect x="-22" y="-2" width="44" height="13" rx="5" fill="#e9f3fa" stroke="#8d755d" stroke-width="1.6"/><circle cx="48" cy="22" r="3.5" fill="#8d755d"/></g>`;
+  return `<g transform="translate(${x} ${y})"><path d="M-40 18 H40" stroke="#8f755f" stroke-width="6" stroke-linecap="round"/><path d="M-33 18 V-14 M33 18 V-14" stroke="#8f755f" stroke-width="6" stroke-linecap="round"/><path d="M-38 -14 H38" stroke="#c09b72" stroke-width="8" stroke-linecap="round"/><path d="M-6 -14 V-26 M6 -14 V-26" stroke="#c09b72" stroke-width="4" stroke-linecap="round"/></g>`;
+}
+function atlasTower(x,y){return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="16" rx="18" ry="5" fill="rgba(86,131,140,.16)"/><path d="M-8 16 L-4 -30 H4 L8 16Z" fill="#dfe8ee" stroke="#7d95a2" stroke-width="1.8"/><path d="M-2 -30 H2" stroke="#7d95a2" stroke-width="2"/><path d="M-13 2 H13" stroke="#7d95a2" stroke-width="2"/><path d="M-10 -10 H10" stroke="#7d95a2" stroke-width="2"/><circle cx="0" cy="-37" r="4" fill="#f3d28a" stroke="#ae8960" stroke-width="1.2"/></g>`}
+function atlasLake(x,y,w=26,h=10){return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="${w}" ry="${h}" fill="#a8d6dd" stroke="#86b5bc" stroke-width="1.3"/><path d="M-${w*.62} 0 q ${w*.22} -2 ${w*.44} 0 m ${w*.1} 3 q ${w*.2} -2 ${w*.4} 0" fill="none" stroke="#eefcff" stroke-width="1.4" stroke-linecap="round" opacity=".88"/></g>`}
+function atlasPlaneMini(x,y){return `<g transform="translate(${x} ${y}) scale(.92)"><path d="M-18 5 L6 5 22 0 6 -4 -18 -4 -26 -10 -32 -10 -28 -4 -36 -2 -36 2 -28 4 -32 10 -26 10Z" fill="#fff8ef" stroke="#9d8670" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="0" r="1.4" fill="#9fc7db"/></g>`}
+function atlasShipMini(x,y){return `<g transform="translate(${x} ${y})"><path d="M-30 11 H18 L30 2 38 2 38 11 46 11 46 16 -32 16Z" fill="#6f8ea1" stroke="#6d645b" stroke-width="1.4"/><path d="M-24 11 H12 V-8 H-6 L-12 -14 H-24Z" fill="#dce6e9" stroke="#6d645b" stroke-width="1.4"/><path d="M4 -8 V-22" stroke="#7f654e" stroke-width="2.2"/><path d="M4 -22 H24 L20 -14 H4Z" fill="#f2c66f" stroke="#7f654e" stroke-width="1.2"/></g>`}
+function atlasRegionThumb(map,current){
+  const here=map===current; const overlay=here?`<g><rect x="102" y="9" width="56" height="16" rx="8" fill="#fffef8" stroke="#d8aa69" stroke-width="1.2"/><text x="130" y="20.4" text-anchor="middle" font-size="9.6" fill="#8a5b35">${esc(lang==='ko'?'현재 위치':'Here')}</text></g>`:'';
+  let inner = `<defs><linearGradient id="gSky${map}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cae8ef"/><stop offset="100%" stop-color="#f4efe2"/></linearGradient><linearGradient id="gSea${map}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9bcfd8"/><stop offset="100%" stop-color="#7db8c5"/></linearGradient></defs><rect width="170" height="104" rx="18" fill="url(#gSky${map})"/><circle cx="131" cy="21" r="15" fill="#fff0ba" opacity=".92"/><path d="M0 72 Q32 54 63 61 T118 64 T170 57 V104 H0Z" fill="#c7dcb1"/><path d="M0 78 Q35 68 70 76 T140 75 T170 71 V104 H0Z" fill="#acc694"/><path d="M0 94 H170 V104 H0Z" fill="#f1dcb4"/>`;
+  if(map==='uct') inner += `${atlasTableSilhouette(14,38,.94)}<path d="M0 79 H170 V104 H0Z" fill="#e7d5ae" opacity=".55"/>${atlasHouse(85,76,'#b99f8f','#efe3d0','hall')}${atlasTree(36,75,.78,'#9fc58d','#84b87d')}${atlasTree(132,73,.72,'#b0cd92','#8fbc7f')}<path d="M57 87 H113" stroke="#d8ccb5" stroke-width="3.6" stroke-linecap="round"/><path d="M61 83 H109 M64 79 H106 M68 75 H102" stroke="#efe6d4" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M60 68 C58 62 64 56 60 50 M67 67 C64 60 70 54 67 48" fill="none" stroke="#7aa376" stroke-width="1.8" stroke-linecap="round"/>`;
+  else if(map==='su') inner += `${atlasHouse(64,78,'#93a9bd','#fbf2e0','hall')}${atlasHouse(112,76,'#8ea7bc','#fff4e6','cottage')}${atlasTree(33,76,.84,'#a7c99a','#83b77a')}${atlasTree(138,76,.78,'#a7c99a','#83b77a')}<path d="M46 60 Q64 44 82 60" fill="none" stroke="#6e655e" stroke-width="2"/><path d="M90 58 Q112 40 134 58" fill="none" stroke="#6e655e" stroke-width="2"/>`;
+  else if(map==='ufs') inner += `${atlasHouse(84,76,'#b87e6c','#f3eadc','hall')}${atlasHouse(122,79,'#c48874','#f7efe3','cottage')}${atlasTree(42,76,.82,'#b4c79a','#8fbf7f')}<rect x="59" y="82" width="50" height="8" rx="4" fill="#9fbc84"/>`;
+  else if(map==='up') inner += `${atlasHouse(85,77,'#c7846e','#f4eadb','hall')}${atlasTree(40,74,.82,'#bfafd9','#a786d1')}${atlasTree(130,72,.76,'#c7b8e4','#ad8ed9')}<path d="M56 81 H114" stroke="#e3d7bf" stroke-width="3.5" stroke-linecap="round"/>`;
+  else if(map==='wits') inner += `<path d="M113 60 H150" stroke="#9ab2bb" stroke-width="2"/>${atlasHouse(82,79,'#9e8fa3','#f0e4d4','hall')}${atlasHouse(128,78,'#a5b6c0','#f3eadf','cottage')}${atlasMiniGate(54,82,'wits')}<rect x="0" y="90" width="170" height="14" fill="#e8dbc6" opacity=".52"/>`;
+  else if(map==='icn') inner += `${atlasLake(44,84,30,11)}${atlasTower(116,67)}${atlasHouse(78,79,'#8eaac6','#fff4e8','cottage')}${atlasTree(142,76,.72,'#a8c991','#8dbb7f')}`;
+  else if(map==='sel') inner += `<path d="M0 70 Q26 58 60 63 T120 60 T170 62 V104 H0Z" fill="#becfa9"/>${atlasMiniGate(84,76,'sha')}${atlasPine(30,76,.8)}${atlasPine(142,74,.76)}${atlasTree(120,75,.65,'#a7c792','#89b57b')}`;
+  else if(map==='dgu') inner += `${atlasHouse(74,79,'#94b2d1','#fff2e7','hanok')}${atlasHouse(117,80,'#a8c9a4','#fff4ea','cottage')}${atlasTree(38,75,.75,'#a8c893','#89b87d')}${atlasFlower(136,89,'#f0afbb')}<path d="M0 92 H170" stroke="#ceb889" stroke-width="4" opacity=".52"/>`;
+  else if(map==='bsn') inner += `<rect x="0" y="79" width="170" height="25" fill="url(#gSea${map})" opacity=".85"/><path d="M0 79 Q34 65 62 74 T121 74 T170 70 V79 H0Z" fill="#c3d8af"/>${atlasHouse(63,62,'#9bafc4','#fff0e3','hall')}${atlasMiniGate(122,67,'wits')}${atlasShipMini(27,85)}`;
+  else if(map==='sunjang') inner += `${atlasHouse(60,76,'#c9958f','#fff4e7','cottage')}${atlasHouse(107,74,'#9cb98c','#fff4e7','cottage')}${atlasTree(33,76,.74,'#acd091','#8db97c')}${atlasFlower(135,87,'#f0afbb')}${atlasShipMini(28,85)}`;
+  inner += `${overlay}<rect x="1" y="1" width="168" height="102" rx="17" fill="none" stroke="#fff9ee" stroke-width="2"/>`;
+  return atlasSceneFrame(inner);
+}
+function atlasCountryThumb(country,current){
+  const maps=(country.camps||[]).map(c=>c.map).filter(Boolean);
+  let main=maps[0]||'sunjang';
+  if(country.id==='za') main='uct'; else if(country.id==='kr') main='sel';
+  return atlasRegionThumb(main,current).replace('class="atlasThumb"','class="atlasThumb atlasThumbCountry"');
+}
+function atlasDestination(from){
+  if(!navTarget)return null;
+  const first=navRoute(from,navTarget.map)?.[0];
+  return first?.portal.to==='world'?first.to:null;
+}
+function atlasWorldCards(continent,country,w,current,back,destination=null){
+  const targetLabel=lang==='ko'?'길 안내 목적지':'Route destination';
+  const homeCard=back!=='sunjang'?`<div class="atlasReturn"><button class="atlasBtn atlasHomeLink" data-pick="home"${destination==='sunjang'?' data-route-target="true"':''}><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3Z" fill="#d8e6c8" stroke="#67866b" stroke-width="1.5" stroke-linejoin="round"/><path d="M1 11 12 2l11 9" fill="none" stroke="#a27d64" stroke-width="2" stroke-linecap="round"/><path d="M10 21v-7h4v7" fill="#a98b70"/></svg><span>${esc(t('goHome',mapName('sunjang')))}</span>${destination==='sunjang'?`<small class="atlasDestination">${esc(targetLabel)}</small>`:''}</button></div>`:'';
+  if(country){const options=activeWorldOptions(country);return `<div class="atlasPlainList">${options.map(o=>`<button class="atlasBtn atlasPlain${o.map===current?' atlasHere':''}" data-pick="${esc(o.map)}"${o.map===destination?' data-route-target="true"':''}>${esc(o.t)}${o.map===destination?` <span class="atlasDestination">${esc(targetLabel)}</span>`:''}${o.map===current?` <span class="atlasHereLabel">${esc(lang==='ko'?'현재 위치':'Here')}</span>`:''}</button>`).join('')}</div>${homeCard}`;}
+  const options=continent?activeCountries(continent).map(c=>({id:c.id,label:countryLabel(c,w)})):WORLD.filter(c=>activeCountries(c).length).map(c=>({id:c.id,label:w[c.id]}));
+  return `<div class="atlasPlainList">${options.map(o=>`<button class="atlasBtn atlasPlain" data-pick="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div>${homeCard}`;
+}
+function atlasPanelTitle(continent,country,w){
+  return country?countryLabel(country,w):continent?w[continent.id]:(lang==='ko'?'여행 지도':'Travel atlas');
+}
+
 function atlasContinent(c,w){
   const open=c.cs.some(x=>x.camps.some(y=>y.map));
   const [x,y]=ATLAS_META[c.id];
@@ -992,20 +1188,43 @@ function atlasContinent(c,w){
 }
 function atlasSVG(w){
   const continents=WORLD.map(c=>atlasContinent(c,w)).join('');
-  return `<svg class="world atlas" viewBox="0 0 960 440" role="group" aria-label="${esc(t('worldTitle'))}"><defs><filter id="atlasShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.5"/></filter><linearGradient id="atlasSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dff4f0"/><stop offset="55%" stop-color="#9ed6db"/><stop offset="100%" stop-color="#7abfca"/></linearGradient><linearGradient id="atlasLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8f1c0"/><stop offset="100%" stop-color="#9fc98e"/></linearGradient><linearGradient id="atlasMuted" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ecebde"/><stop offset="100%" stop-color="#cfd5c7"/></linearGradient><linearGradient id="atlasHighlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient><radialGradient id="atlasSun" cx="50%" cy="0%" r="75%"><stop offset="0%" stop-color="rgba(255,244,191,.92)"/><stop offset="100%" stop-color="rgba(255,244,191,0)"/></radialGradient><pattern id="atlasPaper" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#fff" opacity=".18"/><circle cx="13" cy="12" r=".55" fill="#567f7a" opacity=".08"/></pattern></defs><rect width="960" height="440" rx="18" fill="url(#atlasSea)"/><rect width="960" height="440" fill="url(#atlasPaper)"/><circle cx="792" cy="74" r="40" fill="#fff1bc" opacity=".96"/><circle cx="792" cy="74" r="78" fill="url(#atlasSun)"/>${atlasCloud(85,220,.8)}${atlasCloud(408,345,.7)}${atlasCloud(915,320,.65)}<g fill="none" stroke="#f8fff6" stroke-width="2" opacity=".6">${atlasSeaPattern()}</g>${continents}<g pointer-events="none">${atlasContinentDecor('na')}${atlasContinentDecor('sa')}${atlasContinentDecor('eu')}${atlasContinentDecor('af')}${atlasContinentDecor('as')}${atlasContinentDecor('oc')}<path d="M525 322 Q612 385 728 270 Q782 207 793 145" fill="none" stroke="#fff6d1" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 11"/><path d="M525 322 Q612 385 728 270 Q782 207 793 145" fill="none" stroke="#c79b60" stroke-width="1.4" stroke-dasharray="2 11"/><g transform="translate(74 348)"><circle r="30" fill="#fff8e8" stroke="#b79d73" stroke-width="2"/><path d="M0 -24 L6 -5 L24 0 L6 5 L0 24 L-6 5 L-24 0 L-6 -5Z" fill="#e4c48d" stroke="#b79d73"/><path d="M0 -24 L6 -5 L0 0Z" fill="#ba7f64"/><text y="-34" text-anchor="middle" font-size="12" fill="#5f4d3d">N</text></g><text x="480" y="418" text-anchor="middle" font-size="14" fill="#4f6d67">Movements everywhere!</text></g>${WORLD.map(c=>{const open=activeCountries(c).length>0,[x,y]=ATLAS_META[c.id];return `<g class="ct atlas-name ${open?'':'lock'}" data-c="${c.id}" role="button" tabindex="${open?0:-1}" aria-label="${esc(w[c.id])}" aria-disabled="${!open}"><rect class="hit" x="${x-65}" y="${y-17}" width="130" height="34" rx="17" fill="transparent" pointer-events="all"/>${atlasLabel(x,y,w[c.id],open)}</g>`}).join('')}<rect x="5" y="5" width="950" height="430" rx="15" fill="none" stroke="#fff7df" stroke-width="2" pointer-events="none"/></svg>`;
+  return `<svg class="world atlas" viewBox="0 0 960 440" role="group" aria-label="${esc(t('worldTitle'))}"><defs><filter id="atlasShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.5"/></filter><linearGradient id="atlasSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dff4f0"/><stop offset="55%" stop-color="#9ed6db"/><stop offset="100%" stop-color="#7abfca"/></linearGradient><linearGradient id="atlasLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8f1c0"/><stop offset="100%" stop-color="#9fc98e"/></linearGradient><linearGradient id="atlasMuted" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ecebde"/><stop offset="100%" stop-color="#cfd5c7"/></linearGradient><linearGradient id="atlasHighlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient><radialGradient id="atlasSun" cx="50%" cy="0%" r="75%"><stop offset="0%" stop-color="rgba(255,244,191,.92)"/><stop offset="100%" stop-color="rgba(255,244,191,0)"/></radialGradient><pattern id="atlasPaper" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#fff" opacity=".18"/><circle cx="13" cy="12" r=".55" fill="#567f7a" opacity=".08"/></pattern></defs><rect width="960" height="440" rx="18" fill="url(#atlasSea)"/><rect width="960" height="440" fill="url(#atlasPaper)"/><circle cx="792" cy="74" r="40" fill="#fff1bc" opacity=".96"/><circle cx="792" cy="74" r="78" fill="url(#atlasSun)"/>${atlasCloud(85,220,.8)}${atlasCloud(408,345,.7)}${atlasCloud(915,320,.65)}<g fill="none" stroke="#f8fff6" stroke-width="2" opacity=".6">${atlasSeaPattern()}</g>${continents}<g pointer-events="none"><path d="M525 322 Q612 385 728 270 Q782 207 793 145" fill="none" stroke="#fff6d1" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 11"/><path d="M525 322 Q612 385 728 270 Q782 207 793 145" fill="none" stroke="#c79b60" stroke-width="1.4" stroke-dasharray="2 11"/><g transform="translate(74 348)"><circle r="30" fill="#fff8e8" stroke="#b79d73" stroke-width="2"/><path d="M0 -24 L6 -5 L24 0 L6 5 L0 24 L-6 5 L-24 0 L-6 -5Z" fill="#e4c48d" stroke="#b79d73"/><path d="M0 -24 L6 -5 L0 0Z" fill="#ba7f64"/><text y="-34" text-anchor="middle" font-size="12" fill="#5f4d3d">N</text></g><text x="480" y="418" text-anchor="middle" font-size="14" fill="#4f6d67">Movements everywhere!</text></g>${WORLD.map(c=>{const open=activeCountries(c).length>0,[x,y]=ATLAS_META[c.id];return `<g class="ct atlas-name ${open?'':'lock'}" data-c="${c.id}" role="button" tabindex="${open?0:-1}" aria-label="${esc(w[c.id])}" aria-disabled="${!open}"><rect class="hit" x="${x-65}" y="${y-17}" width="130" height="34" rx="17" fill="transparent" pointer-events="all"/>${atlasLabel(x,y,w[c.id],open)}</g>`}).join('')}<rect x="5" y="5" width="950" height="430" rx="15" fill="none" stroke="#fff7df" stroke-width="2" pointer-events="none"/></svg>`;
 }
+// ================= 비행기 티켓 =================
+const TICKET_COST=200,TICKET_MAX=3;
+const countryOf=m=>{const base=MAPS[m]&&MAPS[m].town||m;for(const c of WORLD)for(const k of c.cs)if(k.camps.some(x=>x.map===base))return k.id;return null};
+async function travelAgent(){const who=npcN('agent');
+  for(;;){const st=Math.floor(P.stars),have=P.tix|0;
+    const r=await step({who,npc:npcLine(who,t('agentHi',TICKET_COST,have)),keep:1,noStop:1,opts:[{t:t('agentBuy',TICKET_COST),ok:1,v:'buy'},{t:t('agentInfo'),ok:1,v:'info'},{t:t('close'),ok:1,v:0}]});
+    if(r.v==='info'){await step({who,npc:npcLine(who,t('agentRules',TICKET_COST)),btn:t('ok'),noStop:1});continue}
+    if(r.v!=='buy')return;
+    if(have>=TICKET_MAX){await step({who,npc:npcLine(who,t('agentMax',TICKET_MAX)),btn:t('ok'),noStop:1});continue}
+    if(st<TICKET_COST){await step({who,npc:npcLine(who,t('agentPoor',TICKET_COST,st)),btn:t('ok'),noStop:1});continue}
+    P.stars-=TICKET_COST;P.tix=have+1;save();say('agentBought',P.tix);fx.push({x:P.x+15,y:P.y-40,txt:'🎫 +1',life:90,info:1});
+  }}
 async function worldMap(from){
- const back=from||'sunjang',screen=$('atlasScreen'); let continent=null,country=null;
+ const back=from||'sunjang',screen=$('atlasScreen'),destination=atlasDestination(back);let note='';
+ let continent=WORLD.find(region=>activeCountries(region).some(entry=>activeWorldOptions(entry).some(campus=>campus.map===destination)))||null;
+ let country=continent?activeCountries(continent).find(entry=>activeWorldOptions(entry).some(campus=>campus.map===destination)):null;
  $('ovDlg').classList.remove('on'); screen.hidden=false; cv.style.visibility='hidden';
  try {for(;;){const w=C().world;
- const options=country?activeWorldOptions(country).map(o=>({label:o.t,value:o.map})):continent?activeCountries(continent).map(o=>({label:countryLabel(o,w),value:o.id})):WORLD.filter(o=>activeCountries(o).length).map(o=>({label:w[o.id],value:o.id}))
- if(!country&&!continent&&back!=='sunjang')options.push({label:'🏠 '+t('goHome',mapName('sunjang')),value:'home'});
- screen.innerHTML=`<header class="atlasHead"><div><small>Movements everywhere!</small><h2>${esc(t('worldTitle'))}</h2></div><button class="atlasBtn" data-nav="back">‹ ${esc(country||continent?(lang==='ko'?'뒤로':'Back'):mapName(back))}</button></header><div class="atlasStage">${atlasSVG(w)}<div class="atlasChoices"><strong>${esc(country?countryLabel(country,w):continent?w[continent.id]:(lang==='ko'?'대륙 선택':'Choose a continent'))}</strong><div class="atlasOptions">${options.map(o=>`<button class="atlasBtn" data-pick="${esc(o.value)}">${esc(o.label)} <span>›</span></button>`).join('')}</div></div></div><footer>${esc(lang==='ko'?'대륙 → 국가 → 지역을 선택하세요':'Choose a continent, country and region')}</footer>`;
- const selection=await new Promise(resolve=>{screen.querySelector('[data-nav]').onclick=()=>resolve('back');screen.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>resolve(el.dataset.pick));screen.querySelectorAll('.ct:not(.lock)').forEach(el=>{el.onclick=()=>resolve('continent:'+el.dataset.c);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();resolve('continent:'+el.dataset.c)}}});screen.querySelector('[data-nav]').focus();});
+ const gallery=atlasWorldCards(continent,country,w,P.map,back,destination);
+ const sideTitle=atlasPanelTitle(continent,country,w);
+ screen.innerHTML=`<header class="atlasHead"><div><small>Movements everywhere!</small><h2>${esc(t('worldTitle'))}</h2></div><button class="atlasBtn atlasBack" data-nav="back">‹ ${esc(country||continent?(lang==='ko'?'뒤로':'Back'):mapName(back))}</button></header><div class="atlasStage">${atlasSVG(w)}<div class="atlasChoices"><strong>${esc(sideTitle)}</strong>${note?`<p class="atlasNote">${esc(note)}</p>`:''}${gallery}<p class="atlasHint">🎫 ${esc(t('ticketHave',P.tix|0))}</p></div></div>`;
+ const selection=await new Promise(resolve=>{
+   screen.querySelector('[data-nav]').onclick=()=>resolve('back');
+   screen.querySelectorAll('[data-pick]').forEach(el=>{el.onclick=()=>resolve(el.dataset.pick);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();resolve(el.dataset.pick)}}});
+   screen.querySelectorAll('.ct:not(.lock)').forEach(el=>{el.onclick=()=>resolve('continent:'+el.dataset.c);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();resolve('continent:'+el.dataset.c)}}});
+   const focusEl=screen.querySelector('[data-route-target]')||screen.querySelector('[data-pick], [data-nav]'); if(focusEl) focusEl.focus();
+ });note='';
  if(selection==='home'){pendingTrip={kind:'plane',to:'sunjang',from:'world',orig:back,home:1};return}
  if(selection==='back'){if(country)country=null;else if(continent)continent=null;else return;continue}
  if(selection.startsWith('continent:')){continent=WORLD.find(c=>c.id===selection.split(':')[1]);country=null;continue}
- if(country){pendingTrip={kind:'plane',to:selection,from:'world',orig:back};return}
+ if(country){const same=countryOf(back)&&countryOf(back)===countryOf(selection),first=!P.cos.includes('pack');
+   if(selection===back)continue;
+   if(same){pendingTrip={kind:'train',to:selection,from:'world',orig:back};return}
+   if(!first&&!admin){if((P.tix|0)<1){note=t('needTicket',TICKET_COST);continue}P.tix-=1;save()}
+   pendingTrip={kind:'plane',to:selection,from:'world',orig:back,ticket:first?'gift':'used'};return}
  if(continent){country=activeCountries(continent).find(c=>c.id===selection);continue}
  continent=WORLD.find(c=>c.id===selection);
  }}finally{screen.hidden=true;screen.innerHTML='';cv.style.visibility='';}
@@ -1030,10 +1249,10 @@ async function inventory(){
     let body='';
     if(tab==='conv'){
       body=P.conv.length?`<div class="list">${P.conv.map(c=>{const[mid]=c.k.split(':');const w=Math.ceil((c.t+FU_WAIT-now())/1000);
-        const st=c.fu>=6?t('fuComplete'):P.rank<4?t('fuAfterMDShort'):w>0?t('fuNextIn',C().fu[c.fu].t,w):t('fuCanMeet',C().fu[c.fu].t);
+        const st=discipleCare(c)<=40?dL("쉬는 중","Resting"):c.fu>=6?t('fuComplete'):P.rank<4?t('fuAfterMDShort'):w>0?t('fuNextIn',C().fu[c.fu].t,w):t('fuCanMeet',C().fu[c.fu].t);
         return `<div class="li col"><div class="sp"><b>${esc(npcName(c.k))}</b><span>${esc(t(c.kind==='seek'?'kindSeek':'kindSfl'))} · ${esc(mapName(mid))}</span></div>
         <div class="prog">${C().fu.map((f,i)=>`<span class="${i<c.fu?'on':''}" title="${esc(f.t)}">${i+1}</span>`).join('')}</div>
-        <span class="ref">${esc(t('fuProg',c.fu))} · ${esc(st)}</span></div>`}).join('')}</div>`:`<p>${esc(t('noConv'))}</p>`;
+        <span class="ref">${esc(t('fuProg',c.fu))} · ${esc(st)} · ♥ ${discipleCare(c)}%${c.fu>=6?` · ${dL("코칭","Coaching")} ${c.coach||0}/3`:""}</span><div class="navActions"><button class="navAction" data-guide="${esc(c.k)}">${navL("⌖ 찾아가기","⌖ Find")}</button>${mid!==P.map?`<button class="navAction navPaid" data-go="${esc(c.k)}">${navL("바로 가기","Go now")} ${admin?navL("무료","Free"):"★100"}</button>`:""}</div></div>`}).join('')}</div>`:`<p>${esc(t('noConv'))}</p>`;
       const pr=Object.keys(P.decl);if(pr.length)body+=`<p class="who" style="margin-top:10px">${esc(t('prayListTitle'))}</p><div class="list">${pr.map(k=>`<div class="li">${esc(npcName(k))}<span>${esc(t('visitAgain'))}</span></div>`).join('')}</div>`;
     }else if(tab==='wear'){
       body=`<div class="wardrobe"><canvas id="wPv" width="120" height="140"></canvas><div class="list">${COS.map(id=>{const has=P.cos.includes(id),on=P.wear.includes(id);
@@ -1046,58 +1265,89 @@ async function inventory(){
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
-      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
+      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
     }
     $('dlgP').innerHTML=`<div class="sp"><h2>${esc(t('bag'))}</h2><div class="langs">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div><div class="row tabs">${tabs.map(([k,l])=>`<button class="btn ${k===tab?'main':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${body}<div class="row"><button class="btn main" id="iX">${esc(t('close'))}</button></div>`;
     const wp=$('wPv');if(wp){const x=wp.getContext('2d');x.save();x.scale(2,2);drawChar(x,30,66,look,1,0,{wear:P.wear});x.restore()}
     $('dlgP').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.dataset.w;P.wear=P.wear.includes(id)?P.wear.filter(x=>x!==id):[...P.wear,id];save();pushPresence(true);b.dispatchEvent(new CustomEvent('re',{bubbles:true}))});
-    const r=await new Promise(res=>{$('dlgP').addEventListener('re',()=>res(tab),{once:true});$('iX').onclick=()=>res(null);$('dlgP').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>res(b.dataset.tab));$('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res(tab)});$('iX').focus()});
-    if(!r)return;tab=r;
+    const r=await new Promise(res=>{$('dlgP').addEventListener('re',()=>res(tab),{once:true});$('iX').onclick=()=>res(null);$('dlgP').querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{navSet(b.dataset.guide);res(null)});$('dlgP').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>res(['go',b.dataset.go]));$('dlgP').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>res(b.dataset.tab));$('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res(tab)});$('iX').focus()});
+    if(!r)return;if(Array.isArray(r)&&r[0]==='go'){const key=r[1],mid=key.split(':')[0];const answer=await step({title:navL('바로 가기','Travel now'),body:`<p>${esc(mapName(mid))} · ${admin?navL('무료','Free'):'★100'}</p>`,keep:1,noStop:1,opts:[{t:navL('이동','Travel'),v:1,ok:1},{t:t('cancel'),v:0,ok:1}]});if(answer.v){const err=tpTo(mid);if(err){msg=err;msgT=180;}else{navSet(key);return;}}continue;}tab=r;
   }
 }
 
 // ================= NPC =================
+MAPS.sunjang.npcs.push({id:'agent',x:960,role:'agent',look:[2,6,3,5,0,2,0,3]});
 for(const mid of ['town','sunjang']){MAPS[mid].npcs.push({id:'salon_'+mid,x:mid==='town'?760:1260,role:'salon',look:[3,19,0,4,0,3,1,2]},{id:'tailor_'+mid,x:mid==='town'?2040:1830,role:'tailor',look:[1,13,1,2,1,0,0,1]});}
 async function styleShop(role){
  const draft=normalizeLook(look),hair=role==='salon',L=(a,b)=>shopText(a,b),fields=hair?[[1,L('헤어스타일','Hair'),C().hairs],[2,L('머리색','Hair color'),HAIRC],[5,L('눈동자','Eyes'),EYES]]:[[4,L('상의','Top'),C().otypes],[3,L('상의 색','Top color'),OUT],[6,L('하의','Bottom'),[L('바지','Pants'),L('치마','Skirt')]],[7,L('하의 색','Bottom color'),BOTTOM_COL]];
- const cost=()=>fields.reduce((sum,[i])=>sum+(draft[i]===normalizeLook(look)[i]?0:i===1&&!BASIC_HAIR.includes(draft[i])?300:100),0);
+ const cost=()=>admin?0:fields.reduce((sum,[i])=>sum+(draft[i]===normalizeLook(look)[i]?0:i===1&&!BASIC_HAIR.includes(draft[i])?300:100),0);
  await new Promise(resolve=>{const panel=$('dlgP');
- function paint(){panel.innerHTML=`<h2>${hair?L('미용실','Hair salon'):L('의상실','Clothing shop')}</h2><div class="sp"><span>⭐ ${P.stars}</span><b>${L('변경 비용','Cost')}: ⭐ ${cost()}</b></div><canvas id="shopPV" width="150" height="150" style="display:block;margin:auto;background:#f5ead8;border-radius:14px"></canvas>${fields.map(([i,label,options])=>`<div class="grp"><span>${esc(label)}</span><div class="sws">${(i===1?[...BASIC_HAIR,...Array.from({length:HAIR_COUNT},(_,j)=>j).filter(j=>!BASIC_HAIR.includes(j))]:options.map((_,j)=>j)).map(j=>{const v=options[j];return `<button type="button" data-field="${i}" data-value="${j}" class="sw ${draft[i]===j?'on':''} ${v.startsWith('#')?'':'t'}" ${v.startsWith('#')?`style="background:${v}" aria-label="${esc(label)} ${j+1}"`:''}>${v.startsWith('#')?'':esc(v)}${i===1?' '+(BASIC_HAIR.includes(j)?100:300):''}</button>`}).join('')}</div></div>`).join('')}<p class="ref">${L('변경 항목마다 비용이 합산됩니다. 미리보기는 무료입니다.','Each changed item is charged. Preview is free.')}</p><div class="row"><button class="btn" id="shopClose">${L('닫기','Close')}</button><button class="btn main" id="shopBuy" ${cost()===0||cost()>P.stars?'disabled':''}>${L('변경 확정','Apply')} · ⭐ ${cost()}</button></div>${cost()>P.stars?`<p>${L('별이 부족합니다.','Not enough stars.')}</p>`:''}`;
- const c=$('shopPV').getContext('2d');c.save();c.translate(75,0);c.scale(2.2,2.2);drawChar(c,0,62,draft,1,0,{wear:P.wear});c.restore();panel.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>{draft[+b.dataset.field]=+b.dataset.value;paint()});$('shopClose').onclick=resolve;$('shopBuy').onclick=()=>{const n=cost();if(n<=0||n>P.stars)return;P.stars-=n;look=draft.slice();save();pushPresence(true);resolve()};}
+ function paint(){panel.innerHTML=`<h2>${hair?L('미용실','Hair salon'):L('의상실','Clothing shop')}</h2><div class="sp"><span>⭐ ${P.stars}</span><b>${L('변경 비용','Cost')}: ⭐ ${cost()}</b></div><canvas id="shopPV" width="150" height="150" style="display:block;margin:auto;background:#f5ead8;border-radius:14px"></canvas>${fields.map(([i,label,options])=>`<div class="grp"><span>${esc(label)}</span><div class="sws">${(i===1?[...BASIC_HAIR,...Array.from({length:HAIR_COUNT},(_,j)=>j).filter(j=>!BASIC_HAIR.includes(j))]:options.map((_,j)=>j)).map(j=>{const v=options[j];return `<button type="button" data-field="${i}" data-value="${j}" class="sw ${draft[i]===j?'on':''} ${v.startsWith('#')?'':'t'}" ${v.startsWith('#')?`style="background:${v}" aria-label="${esc(label)} ${j+1}"`:''}>${v.startsWith('#')?'':esc(v)}${i===1?' '+(BASIC_HAIR.includes(j)?100:300):''}</button>`}).join('')}</div></div>`).join('')}<p class="ref">${L('변경 항목마다 비용이 합산됩니다. 미리보기는 무료입니다.','Each changed item is charged. Preview is free.')}</p><div class="row"><button class="btn" id="shopClose">${L('닫기','Close')}</button><button class="btn main" id="shopBuy" ${!fields.some(([i])=>draft[i]!==normalizeLook(look)[i])||cost()>P.stars?'disabled':''}>${L('변경 확정','Apply')} · ⭐ ${cost()}</button></div>${cost()>P.stars?`<p>${L('별이 부족합니다.','Not enough stars.')}</p>`:''}`;
+ const c=$('shopPV').getContext('2d');c.save();c.translate(75,0);c.scale(2.2,2.2);drawChar(c,0,62,draft,1,0,{wear:P.wear});c.restore();panel.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>{draft[+b.dataset.field]=+b.dataset.value;paint()});$('shopClose').onclick=resolve;$('shopBuy').onclick=()=>{if(!fields.some(([i])=>draft[i]!==normalizeLook(look)[i]))return;const n=cost();if((!admin&&n<=0)||n>P.stars)return;P.stars-=n;look=draft.slice();save();pushPresence(true);resolve()};}
  paint();});
 }
 
 function talk(npc){
   if(npc.role==='salon'||npc.role==='tailor')return flow(styleShop,npc.role);
+  if(npc.role==='agent')return flow(travelAgent);
   const key=P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
   dlgFaceNext={look:npc.look,name:nm,book:npc.role==='nltc'||npc.role==='guide'||npc.role==='mentor'};
-  if(npc.role==='mentor')return P.rank<1?flow(tutorial):flow(myFuFlow);
+  if(npc.role==='mentor'){
+    if(admin)return flow(async()=>{
+      const selection=await step({who:nm,keep:1,opts:[
+        {t:dL('시작 튜토리얼','Opening tutorial'),v:'tutorial',ok:1},
+        {t:dL('새 생활 1~6과','New life lessons 1–6'),v:'lessons',ok:1}
+      ]});
+      return selection.v==='tutorial'?tutorial():myFuFlow();
+    });
+    return P.rank<1?flow(tutorial):flow(myFuFlow);
+  }
   if(npc.role==='guide')return flow(guideFlow);
   if(npc.role==='nltc')return flow(nltcFlow);
   if(npc.role==='mdt')return flow(mdtFlow);
   if(npc.role==='staff')return flow(staffFlow);
   const pe=PERSONA[npc.id],cp=C().persona[npc.id];
   const one=(line,body,btn)=>flow(()=>step({who:nm,npc:npcLine(nm,line),body:body||'',btn:btn||t('close'),noStop:1}));
+  if(admin)return flow(async()=>{
+    const selection=await step({who:nm,keep:1,opts:[
+      {t:dL('전도 대화','Witnessing conversation'),v:'witness',ok:1},
+      {t:dL('순모임 1~6과 확인','Preview follow-up lessons 1–6'),v:'follow',ok:1},
+      {t:dL('돌봄 확인','Preview disciple care'),v:'care',ok:1},
+      {t:dL('코칭 확인','Preview coaching'),v:'coach',ok:1}
+    ]});
+    if(selection.v==='witness')return c?step({who:nm,body:`<p>${esc(dL('이미 순원이 된 캐릭터예요. 전도 대화는 아직 순원이 아닌 NPC에게서 확인할 수 있어요.','This character is already your disciple. Try witnessing with another NPC.'))}</p>`}):(pe.kind==='sfl'?sfl(npc,key):evangelize(npc,key));
+    if(selection.v==='care')return careMeeting(npc,{k:key},true);
+    if(selection.v==='coach'){
+      const coach=await adminLesson([
+        {t:dL('훈련을 향한 첫걸음','A first step toward training')},
+        {t:dL('복음 전하기 연습','Practise sharing the gospel')},
+        {t:dL('순모임 인도 연습','Practise leading a meeting')}
+      ],nm);
+      return coachDisciple(npc,{k:key,fu:6,coach},true);
+    }
+    const fu=await adminLesson(C().fu,nm);
+    return followUp(npc,{k:key,fu},true);
+  });
   if(c){
-    if(c.fu>=6)return one(t('convDoneLine'),'',t('prayTogether'));
+    if(P.rank>=4){if(c.careAt==null){c.careAt=P.careClock||0;save();}if(discipleCare(c)<=40)return flow(careMeeting,npc,c);if(c.fu>=6)return flow(coachDisciple,npc,c);}
     if(P.rank<4)return one(t('convWaitLine'),`<p class="ref">${esc(t('fuAfterMD'))}</p>`,t('prayTogether'));
     const w=Math.ceil((c.t+FU_WAIT-now())/1000);
     if(w>0)return one(t('fuSoonLine',C().fu[c.fu].t,w),'',t('ok'));
     return flow(followUp,npc,c);
   }
   if(!canShare())return one(t('hello'),`<p class="ref">${esc(cp.bio)}</p><p>${esc(t(P.rank<1?'needAccept':'needNLTC'))}</p>`);
-  if(P.decl[key]&&now()-P.decl[key]<DECL_WAIT)return one(t('declWaitLine'),`<p class="ref">${esc(t('declWait',Math.ceil((P.decl[key]+DECL_WAIT-now())/1000)))}</p>`,t('willPray'));
+  if(!admin&&P.decl[key]&&now()-P.decl[key]<DECL_WAIT)return one(t('declWaitLine'),`<p class="ref">${esc(t('declWait',Math.ceil((P.decl[key]+DECL_WAIT-now())/1000)))}</p>`,t('willPray'));
   return flow(pe.kind==='sfl'?sfl:evangelize,npc,key);
 }
 function npcMark(n){
-  if(n.role==='salon')return '✂';if(n.role==='tailor')return '♧';
+  if(n.role==='agent')return '✈';if(n.role==='salon')return '✂';if(n.role==='tailor')return '♧';
   if(n.role==='mentor')return P.rank<1?'?':P.my<6&&P.lv>=myReq(P.my)?'♥':'';
   if(n.role==='guide')return P.rank<1?'?':'';
   if(n.role==='nltc')return P.rank>=1&&P.rank<2&&(P.nltc<NLTC_N()?P.lv>=nltcReq(P.nltc):P.evk.length>=EV_NEED)?'!':'';
   if(n.role==='mdt')return P.mdt<C().mdt.length?'!':'';
   if(n.role==='staff')return P.rank<3&&P.mdt>=C().mdt.length?'!':'';
   const c=convOf(P.map+':'+n.id);
-  if(c)return P.rank>=4&&c.fu<6&&now()-c.t>FU_WAIT?'♥':'';
+  if(c)return P.rank>=4&&(discipleCare(c)<=40||(c.fu<6&&now()-c.t>FU_WAIT)||(c.fu>=6&&(c.coach||0)<3))?'♥':'';
   const d=P.decl[P.map+':'+n.id];
   return canShare()&&(!d||now()-d>DECL_WAIT)?'!':'';
 }
@@ -1109,7 +1359,7 @@ function gateCheck(gt){
   return null;
 }
 function goal(){
-  if(admin)return adminText("관리자 점검 모드 · M 키로 맵 이동","Test mode · M to travel");
+  if(admin)return adminText("관리자 점검 모드 · N 키로 맵 이동","Test mode · N to travel");
   if(P.rank<1)return t('gAccept');
   if(P.my<6)return P.lv<myReq(P.my)?t('gMyGrow',myReq(P.my),P.my+1):t('gMyFu',P.my+1,C().fu[P.my].t);
   if(/^isle/.test(P.map))return t('gLeaveIsle');
@@ -1122,6 +1372,7 @@ function goal(){
     return t('gStaff');
   }
   if(P.rank<4)return t('gGetConv');
+  if(P.rank===4&&P.conv.some(c=>(c.coach||0)>=3))return dL('대표간사를 만나 리더십 순장으로 성장하세요','Meet the staff leader to become a leadership MD');
   const due=P.conv.find(c=>c.fu<6&&now()-c.t>FU_WAIT);
   if(due)return t('gFu',npcName(due.k),C().fu[due.fu].t);
   const base=MAPS[P.map].town||P.map,camp=WORLD.some(ct=>ct.cs.some(co=>co.camps.some(y=>y.map===base)));
@@ -1209,7 +1460,7 @@ function update(){
   keys.upP=keys.skillP=keys.prayP=keys.atkP=false;
   if(tk%40===0)P.mp=Math.min(P.mmp,P.mp+(m.safe?3:1));if(tk%90===0)P.hp=Math.min(P.mhp,P.hp+(m.safe?10:1));
   const host=amHost();
-  if(m.boss&&host&&!mobs.some(o=>o.boss)){if(P.lv>=4&&--bossT<=0){const b=mkMob('pride',m.lvl+2);placeMob(b);mobs.push(b);say('bossAppear')}}
+  if(m.boss&&host&&!mobs.some(o=>o.boss)){if((admin||P.lv>=4)&&--bossT<=0){const b=mkMob('pride',m.lvl+2);placeMob(b);mobs.push(b);say('bossAppear')}}
   const def=stat('def');
   if(!m.safe)syncMobs(host);
   for(const o of mobs){
@@ -1646,7 +1897,7 @@ let trip=null,pendingTrip=null;
 const TRIP_LEN=170;
 function startTrip(kind,to,from){clearKeys();trip={kind,to,from,t:0};mode='trip';$('log').style.visibility='hidden'}
 function endTrip(){const tr=trip;trip=null;mode='play';$('log').style.visibility='';enterMap(tr.to,tr.from);
-  if(tr.kind==='plane'&&!tr.home){say('sent',mapName(tr.to));unlockCos('pack')}cv.focus()}
+  if(tr.kind==='plane'&&!tr.home){say(tr.ticket==='gift'?'sentGift':'sent',mapName(tr.to));unlockCos('pack')}cv.focus()}
 function skipTrip(){if(trip&&trip.t>25)trip.t=TRIP_LEN}
 addEventListener('keydown',e=>{if(mode==='trip'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp'||e.code==='Escape')){skipTrip();e.preventDefault()}});
 cv.addEventListener('pointerdown',()=>{if(mode==='trip')skipTrip()});
@@ -1798,6 +2049,27 @@ function boat(x){
 }
 
 function drawShopFront(x,role){g.save();g.strokeStyle='#967963';g.lineWidth=2;g.fillStyle='#f5e6cd';rr(g,x-55,GROUND-105,110,105,9);g.fill();g.stroke();g.fillStyle=role==='salon'?'#a4bda6':'#b9a5c9';rr(g,x-63,GROUND-117,126,28,9);g.fill();g.stroke();g.fillStyle='#fff6e5';rr(g,x-45,GROUND-87,90,24,6);g.fill();g.stroke();g.fillStyle='#594238';g.font='700 14px sans-serif';g.textAlign='center';g.fillText(role==='salon'?shopText('미용실','Salon'):shopText('의상실','Clothing'),x,GROUND-70);g.restore();}
+// Navigation UI: actual portal graph, not straight-line travel between maps.
+let navTarget=null,navStamp='';
+const navL=(ko,en)=>lang==='ko'?ko:en;
+function navRoute(from,to){
+ const q=[[from,[]]],seen=new Set([from]);
+ const destinations=['sunjang',...WORLD.flatMap(c=>c.cs.flatMap(k=>k.camps.map(a=>a.map).filter(Boolean)))];
+ while(q.length){const [id,path]=q.shift();if(id===to)return path;
+  for(const p of MAPS[id].portals){if(gateCheck(p.gate)||p.to==='sky')continue;
+   for(const dest of p.to==='world'?destinations:[p.to]){if(!MAPS[dest]||seen.has(dest))continue;seen.add(dest);q.push([dest,[...path,{from:id,to:dest,portal:p}]]);}
+  }
+ }return null;
+}
+function navSet(key){const [map,id]=key.split(':');const npc=MAPS[map]?.npcs.find(n=>n.id===id);if(!npc)return;navTarget={map,id,x:npc.x};navStamp='';}
+function navNext(){if(!navTarget)return null;const r=navRoute(P.map,navTarget.map);if(!r)return {blocked:true};return r.length?{x:r[0].portal.x,y:r[0].portal.y||GROUND,next:r[0].to,world:r[0].portal.to==='world',steps:r.length}:{x:navTarget.x,y:GROUND,steps:0};}
+function navRefresh(){const el=$('navCard');if(!navTarget||mode!=='play'){el.hidden=true;return;}const n=navNext(),d=n.blocked?0:n.x-(P.x+P.w/2),arrived=!n.blocked&&!n.steps&&Math.abs(d)<40;const dir=n.blocked?'–':arrived?'✓':Math.abs(d)<35?'↑':d<0?'←':'→';const line=n.blocked?navL('현재 단계에서는 이동할 수 없어요','Route is locked'):arrived?navL('도착했어요 · ↑ 대화','Arrived · ↑ Talk'):n.steps?navL('다음: ','Next: ')+(n.world?t('worldTitle'):mapName(n.next))+(Math.abs(d)<35?navL(' · ↑ 이동',' · ↑ Travel'):''):navL('같은 맵에서 만나기','Meet in this map');const stamp=[lang,navTarget.map,navTarget.id,dir,line].join('|');if(stamp!==navStamp){navStamp=stamp;el.querySelector('.navDir').textContent=dir;el.querySelector('.navName').textContent=npcN(navTarget.id);el.querySelector('.navSub').textContent=mapName(navTarget.map);el.querySelector('.navNext').textContent=line;}el.hidden=false;}
+function navMarker(){if(!navTarget)return;const n=navNext();if(!n||n.blocked)return;const xx=n.x,yy=n.y-100+Math.sin(tk*.06)*3;g.save();g.fillStyle='#fff3df';g.strokeStyle='#769b79';g.lineWidth=2;g.beginPath();g.arc(xx,yy,10,0,7);g.fill();g.stroke();g.fillStyle='#527c59';g.beginPath();g.moveTo(xx-5,yy-2);g.lineTo(xx+5,yy-2);g.lineTo(xx,yy+5);g.fill();g.restore();}
+async function fullMap(){const m=MAPS[P.map], sx=x=>24+x/m.w*632,sy=y=>24+y/GROUND*190;const target=navNext(),top=Math.max(0,Math.min(124,...m.plats.map(p=>sy(p.y)-20),...m.portals.map(p=>sy(p.y||GROUND)-20)));const svg=`<svg viewBox="0 ${top} 680 ${248-top}" role="img" aria-label="${esc(mapName(P.map))}"><rect width="680" height="248" rx="16" fill="#e5eee0"/><path d="M24 214H656" stroke="#91ad84" stroke-width="8" stroke-linecap="round"/>${m.plats.map(p=>`<path d="M${sx(p.x)} ${sy(p.y)}h${p.w/m.w*632}" stroke="#9ba98b" stroke-width="6" stroke-linecap="round"/>`).join('')}${m.ropes.map(r=>`<path d="M${sx(r.x)} ${sy(r.top)}V${sy(r.bot)}" stroke="#bba383" stroke-dasharray="3 3"/>`).join('')}${m.portals.map(p=>`<circle cx="${sx(p.x)}" cy="${sy(p.y||GROUND)-8}" r="5" fill="#a18bb8"/>`).join('')}${m.npcs.map((n,i)=>`<circle cx="${sx(n.x)}" cy="206" r="4" fill="#bd9555"/><text x="${sx(n.x)}" y="${196-i%2*13}" text-anchor="middle" font-size="11" fill="#725638">${esc(npcN(n.id))}</text>`).join('')}${target&&!target.blocked?`<circle cx="${sx(target.x)}" cy="${sy(target.y)-8}" r="10" fill="none" stroke="#527c59" stroke-width="2"/>`:''}<circle cx="${sx(P.x+P.w/2)}" cy="${sy(P.y+P.h)-8}" r="7" fill="#537d60" stroke="white" stroke-width="2"/></svg>`;
+ $('dlgP').innerHTML=`<div class="navMap"><div class="sp"><div><small>${navL('지역 지도','LOCAL MAP')}</small><h2>${esc(mapName(P.map))}</h2></div><button class="btn sm" id="navMapClose">${esc(t('close'))}</button></div>${svg}<div class="navLegend">● ${navL('내 위치','You')}　<span>● ${navL('포털','Portal')}</span>　<span>● NPC</span></div><h3>${navL('이동 가능한 포털','Portals')}</h3><div class="navMapList">${m.portals.map(p=>`<div><span>${esc(p.to==='world'?t('worldTitle'):mapName(p.to))}</span><small>${gateCheck(p.gate)?navL('잠김','Locked'):(p.x<P.x+P.w/2?'← ': '→ ')+Math.round(p.x/m.w*100)+'%'}</small></div>`).join('')}</div></div>`;await new Promise(resolve=>{$('navMapClose').onclick=resolve;});}
+$('navCancel').onclick=()=>{navTarget=null;navRefresh();cv.focus()};
+$('navMapOpen').onclick=()=>{if(mode==='play')flow(fullMap)};
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(mode==='play'&&x>=12&&x<=222&&y>=12&&y<=104)flow(fullMap)});
 function world(){
   const m=MAPS[P.map];g.save();g.translate(-Math.round(camX),0);
   ground(m);
@@ -1815,7 +2087,7 @@ function world(){
   for(const o of mobs)drawMob(o);
   for(const p of others)if(p.m===P.map){p.dx+=(p.x-p.dx)*.25;p.dy+=(p.y-p.dy)*.25;
     drawChar(g,p.dx+15,p.dy+48,p.look,p.f,0,{sword:!m.safe,book:!!m.safe,wear:p.w});tag(p.n,p.dx+15,p.dy+51,'#fff');tag(C().ranks[p.r],p.dx+15,p.dy+70,'#bfe3ff','rgba(30,60,120,.7)');if(p.c)bubble(p.c,p.dx+15,p.dy-12)}
-  drawP();if(chatMsg&&chatT>0)bubble(chatMsg,P.x+15,P.y-12);
+  navMarker();drawP();if(chatMsg&&chatT>0)bubble(chatMsg,P.x+15,P.y-12);
   for(const f of fx){f.life--;
     if(f.pillar){const a=f.life/60;const gg=g.createLinearGradient(0,0,0,f.y);gg.addColorStop(0,`rgba(255,240,150,0)`);gg.addColorStop(1,`rgba(255,220,90,${a*.7})`);g.fillStyle=gg;g.fillRect(f.x-26,f.y-260,52,260);
       for(let i=0;i<8;i++){g.fillStyle=`rgba(255,255,200,${a})`;g.beginPath();g.arc(f.x-20+((i*13+tk)%40),f.y-((60-f.life)*4+i*24)%240,2.5,0,7);g.fill()}continue}
@@ -1897,8 +2169,8 @@ function hud(){
   g.fillStyle='#fff';gl.forEach((l,i)=>{g.font=(13*UI)+'px Jua, sans-serif';g.fillText(l,qx+10,50+i*17*UI)});
   g.fillStyle='#e5d9bf';const here=others.filter(p=>p.m===P.map).length;wrap(t('hudLine',P.conv.length,fuDone(),P.nltc,C().nltc.length,P.mdt,C().mdt.length,P.fruits.length)+' · '+(room?t('withN',here):t('solo')),qw-20,2,11).forEach((l,i)=>{g.font='11px Jua, sans-serif';g.fillText(l,qx+10,qh-2+i*14)});
   // 알림
-  if(msgT>0){g.globalAlpha=Math.min(1,msgT/30);g.font='26px Jua, sans-serif';g.textAlign='center';const w=Math.min(W-40,g.measureText(msg).width+60);
-    g.fillStyle='rgba(0,0,0,.45)';rr(g,W/2-w/2,128,w,40,20);g.fill();g.lineWidth=5;g.strokeStyle='#3a2414';g.strokeText(msg,W/2,157);g.fillStyle='#ffe066';g.fillText(msg,W/2,157);g.globalAlpha=1}
+  if(msgT>0){const toastY=navTarget&&IS_MOBILE?190:128;g.globalAlpha=Math.min(1,msgT/30);g.font='26px Jua, sans-serif';g.textAlign='center';const w=Math.min(W-40,g.measureText(msg).width+60);
+    g.fillStyle='rgba(0,0,0,.45)';rr(g,W/2-w/2,toastY,w,40,20);g.fill();g.lineWidth=5;g.strokeStyle='#3a2414';g.strokeText(msg,W/2,toastY+29);g.fillStyle='#ffe066';g.fillText(msg,W/2,toastY+29);g.globalAlpha=1}
 }
 
 // ================= 채팅 =================
@@ -1944,7 +2216,7 @@ function syncMobs(host){
 function clampIdx(v,n){v=Math.floor(Number(v));return v>=0&&v<n?v:0}
 function readPeer(p){const s=p.presence||{};if(typeof s.m!=='string'||!MAPS[s.m])return null;
   const lk=Array.isArray(s.l)?s.l:[];const o=byPeer[p.peer]||{dx:Number(s.x)||0,dy:Number(s.y)||0};
-  Object.assign(o,{m:s.m,x:Number(s.x)||0,y:Number(s.y)||0,f:s.f===-1?-1:1,n:String(s.n||'?').slice(0,10),r:clampIdx(s.r,5),
+  Object.assign(o,{m:s.m,x:Number(s.x)||0,y:Number(s.y)||0,f:s.f===-1?-1:1,n:String(s.n||'?').slice(0,10),r:clampIdx(s.r,6),
     look:normalizeLook(lk),
     c:typeof s.c==='string'?s.c.slice(0,80):'',peer:p.peer,w:Array.isArray(s.w)?s.w.filter(x=>COS.includes(x)).slice(0,5):[]});
   if(s.mb&&s.mb.m===s.m&&Array.isArray(s.mb.s)){if(o.mbRaw!==s.mb){o.mbRaw=s.mb;o.mb=s.mb.s.slice(0,30).filter(Array.isArray).map(e=>e.slice(0,9).map(v=>Number(v)||0))}}else{o.mb=null;o.mbRaw=null}
@@ -1967,10 +2239,18 @@ async function startRoom(){try{if(adminBuild||room)return;let r=null;if(window.N
   pushPresence(true)}catch(e){room=null}}
 if(!(window.NET&&NET.enabled))startRoom();
 
-let talkOn=false;
-function loop(){document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;trip.home=pendingTrip.home;pendingTrip=null}
-  if(mode==='trip'){drawTrip();requestAnimationFrame(loop);return}
-  if(mode==='play')update();bg();world();hud();
+let talkOn=false, careFrame=null;
+function updateCareClock(timestamp){
+  if(mode!=='play'||P.rank<4||document.hidden){careFrame=null;return;}
+  if(careFrame!==null)P.careClock=(P.careClock||0)+Math.max(0,timestamp-careFrame)*60/1000;
+  careFrame=timestamp;
+}
+document.addEventListener('visibilitychange',()=>{careFrame=null;});
+function loop(timestamp=performance.now()){
+  updateCareClock(timestamp);
+document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;trip.home=pendingTrip.home;trip.ticket=pendingTrip.ticket;pendingTrip=null}
+  if(mode==='trip'){navRefresh();drawTrip();requestAnimationFrame(loop);return}
+  if(mode==='play')update();bg();world();hud();navRefresh();
   if(IS_MOBILE){const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(n=>near(n.x,40))||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
   requestAnimationFrame(loop)}
 loop();
