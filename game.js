@@ -237,7 +237,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{}}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{}}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -250,7 +250,7 @@ const FU_WAIT=45000,DECL_WAIT=60000,EV_NEED=3;
 const NLTC_N=()=>C().nltc.length,canShare=()=>admin||P.rank>=2||P.nltc>=NLTC_N();
 // 거절 확률: 처음 전할 때는 사람마다 다르고, 다시 찾아가도 거절할 수 있어요
 const DECLINE={yes:.35,no:.55,no2:.85},DECLINE_AGAIN=.4,DECLINE_SFL=.35,DECLINE_SFL_AGAIN=.25;
-function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);if(P.rank<2&&P.evk.length===EV_NEED){say('practiceDoneMsg');return true}}return false}
+function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);apTick('share');if(P.rank<2&&P.evk.length===EV_NEED){say('practiceDoneMsg');return true}}return false}
 
 // ================= 입력 =================
 const km={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray'};
@@ -1082,21 +1082,27 @@ async function adminLesson(arr,label){
 }
 
 // ================= 순모임 Action Point (순모임 사이 한 주의 실천) =================
+const AP_SETS={ltc:[{v:'1jn5_12',s:1,kind:'pray',n:2},{v:'rom5_8',s:2,kind:'pray',n:3},{v:'1jn5_14',s:1,kind:'kill',n:10},{v:'eph6_17',s:2,kind:'kill',n:20},{v:'1co3_6',s:1,kind:'share',n:1},{v:'mt28_19',s:2,kind:'talk',n:1},{v:'jn3_16',s:3,kind:'share',n:1},{v:'rom3_23',s:3,kind:'share',n:1},{v:'rev3_20',s:3,kind:'pray',n:3},{v:'jn1_12',s:3,kind:'share',n:2}],
+ mdt:[{v:'2ti2_2',s:1,kind:'share',n:1},{v:'1th2_8',s:1,kind:'pray',n:3},{v:'1th2_8',s:2,kind:'talk',n:1},{v:'2ti2_2',s:2,kind:'kill',n:20},{v:'1co3_6',s:3,kind:'pray',n:5},{v:'mt28_19',s:3,kind:'share',n:1}]};
 const AP_DEF=[{v:'rev3_20',s:1,kind:'kill',n:5},{v:'1jn1_9',s:2,kind:'pray',n:3},{v:'eph5_18',s:3,kind:'kill',n:15},{v:'jn14_21',s:2,kind:'talk',n:1},{v:'1pe5_7',s:3,kind:'explore',n:1},{v:'rom8_28',s:3,kind:'pray',n:5}];
 const SKILL_LV=5;let skillLearnPending=false;
-function apOn(){return !!(P.ap&&!P.ap.done&&AP_DEF[P.ap.k])}
+function apDefs(){return P.ap&&P.ap.t&&AP_SETS[P.ap.t]||AP_DEF}
+function apD(){return P.ap?apDefs()[P.ap.k]:null}
+function apOn(){return !!(P.ap&&!P.ap.done&&apD())}
+function apName(){return !P.ap||!P.ap.t?'📝 Action Point':dL('🎓 수료 퀘스트','🎓 Lesson quest')}
 function apVerse(d){return (C().verses||[]).find(v=>v.id===d.v)}
-function apKindText(d){return {kill:dL(`사냥터에서 몬스터 ${d.n}마리`,`Defeat ${d.n} monsters in a field`),pray:dL(`기도(C) ${d.n}번`,`Pray (C) ${d.n} times`),talk:dL('채팅으로 인사하거나 NPC 친구와 대화하기','Say hello in chat or talk with an NPC friend'),explore:dL('사냥터 한 곳 끝까지 가 보기','Reach the far end of a field')}[d.kind]}
-function apParts(){const d=AP_DEF[P.ap.k],v=apVerse(d),vOk=v&&vStage(v)>=d.s,c=Math.min(d.n,P.ap.c|0);
+function apKindText(d){return {share:dL(`친구 ${d.n}명에게 복음 전하기`,`Share the gospel with ${d.n} friend${d.n>1?'s':''}`),kill:dL(`사냥터에서 몬스터 ${d.n}마리`,`Defeat ${d.n} monsters in a field`),pray:dL(`기도(C) ${d.n}번`,`Pray (C) ${d.n} times`),talk:dL('채팅으로 인사하거나 NPC 친구와 대화하기','Say hello in chat or talk with an NPC friend'),explore:dL('사냥터 한 곳 끝까지 가 보기','Reach the far end of a field')}[d.kind]}
+function apParts(){const d=apD(),v=apVerse(d),vOk=v&&vStage(v)>=d.s,c=Math.min(d.n,P.ap.c|0);
   return [{ok:vOk,txt:`${v?v.ref:''} ${C().ui.wpStages[d.s-1]}`},{ok:c>=d.n,txt:apKindText(d)+(d.n>1?` ${c}/${d.n}`:'')}]}
-function apLine(){return '📝 Action Point · '+apParts().map(p=>(p.ok?'✓ ':'')+p.txt).join(' · ')}
-function apCard(){return `<div class="card apCard"><b>📝 Action Point</b><ul>${apParts().map(p=>`<li class="${p.ok?'ok':''}">${p.ok?'✓':'○'} ${esc(p.txt)}</li>`).join('')}</ul><p class="ref">${esc(dL('말씀은 가방 → 말씀 탭에서 연습해요.','Practise the verse in Bag → Verses.'))}</p></div>`}
+function apLine(){return apName()+' · '+apParts().map(p=>(p.ok?'✓ ':'')+p.txt).join(' · ')}
+function apCard(){return `<div class="card apCard"><b>${esc(apName())}</b><ul>${apParts().map(p=>`<li class="${p.ok?'ok':''}">${p.ok?'✓':'○'} ${esc(p.txt)}</li>`).join('')}</ul><p class="ref">${esc(dL('말씀은 가방 → 말씀 탭에서 연습해요.','Practise the verse in Bag → Verses.'))}</p></div>`}
 function npcKey(id){for(const k in MAPS){const m=MAPS[k];if(m.npcs&&m.npcs.some(n=>n.id===id))return k+':'+id}return null}
-function apCheck(){if(!apOn())return;if(apParts().every(p=>p.ok)){const k=P.ap.k;P.ap.done=1;gain(15);if(k===5)P.stars+=30;save();
-  msg=dL('📝 Action Point 완료! ','📝 Action Point done! ')+(k<5?dL('다음 순모임을 받을 수 있어요','You can have your next meeting'):dL('LTC를 시작할 수 있어요 · ★+30','You can start NLTC · ★+30'));msgT=240;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
-  const key=k<5?npcKey('mentor'):null;if(key)navSet(key)}}
-function apTick(kind){if(!apOn()||AP_DEF[P.ap.k].kind!==kind)return;P.ap.c=(P.ap.c|0)+1;apCheck()}
-async function apGate(who){if(!apOn())return false;await step({who,npc:npcLine(who,dL('지난번에 배운 걸 한 주 동안 실천해 봤어? Action Point를 마치면 다시 만나자!','Did you practise what we learned this week? Let us meet again after your Action Point!')),body:apCard(),btn:t('ok'),noStop:1});return true}
+function apCheck(){if(!apOn())return;if(!apParts().every(p=>p.ok))return;const tr=P.ap.t||'fu',k=P.ap.k,last=k===apDefs().length-1;P.ap.done=1;gain(tr==='fu'?15:20);if(last)P.stars+=30;save();
+  const next=tr==='fu'?(k<5?dL('다음 순모임을 받을 수 있어요','You can have your next meeting'):dL('LTC를 시작할 수 있어요','You can start NLTC')):tr==='ltc'?(last?dL('예비순장훈련(MDT)으로 나아갈 수 있어요','You can move on to MD Training'):dL('다음 LTC 강의를 들을 수 있어요','You can take the next NLTC lesson')):(last?dL('MD 인터뷰를 받을 수 있어요','You can have your MD interview'):dL('다음 MDT 강의를 들을 수 있어요','You can take the next MDT lesson'));
+  msg=`${apName()} ${dL('완료!','done!')} ${next}${last?' · ★+30':''}`;msgT=260;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  const key=tr==='fu'?(k<5?npcKey('mentor'):npcKey('nltc')):tr==='ltc'?(last?npcKey('mdt'):npcKey('nltc')):(last?npcKey('staff'):npcKey('mdt'));if(key)navSet(key)}
+function apTick(kind){if(!apOn()||apD().kind!==kind)return;P.ap.c=(P.ap.c|0)+1;apCheck()}
+async function apGate(who){if(!apOn())return false;const fu=!P.ap.t;await step({who,npc:npcLine(who,fu?dL('지난번에 배운 걸 한 주 동안 실천해 봤어? Action Point를 마치면 다시 만나자!','Did you practise what we learned this week? Let us meet again after your Action Point!'):dL('배운 것을 먼저 실천해 보고 오세요. 수료 퀘스트를 마치면 다음으로 넘어가요!','Put what you learned into practice first. Finish the lesson quest, then we move on!')),body:apCard(),btn:t('ok'),noStop:1});return true}
 async function skillLearn(){await step({title:dL('✨ 새 스킬: 말씀 선포 (X)','✨ New skill: Proclaim the Word (X)'),body:`<div class="card vCard"><p>${esc(dL('그러므로 믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라','Consequently, faith comes from hearing the message, and the message is heard through the word about Christ.'))}</p><p class="ref">${esc(dL('로마서 10:17','Romans 10:17'))}</p></div><p>${esc(dL('이제 X 키로 주변의 어둠을 한꺼번에 물리치는 말씀 선포를 쓸 수 있어요. (MP 10)','Now press X to proclaim the Word and drive back the darkness around you. (MP 10)'))}</p>`,btn:t('amen'),noStop:1});fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:80})}
 function syncSkillLock(){const lk=P.lv<SKILL_LV&&!admin;document.querySelectorAll('[data-k="skill"]').forEach(b=>b.classList.toggle('locked',lk))}
 async function myFuFlow(){
@@ -1132,15 +1138,17 @@ async function course(arr,label,prog,setProg,reqFn){
   await step({who:t('lessonN',label,i+1),title:l.t,body:`<div class="card">${list(l.pts)}</div>`,btn:t('checkQ')});
   for(const q of pickQs(l))await step({who:t('lessonCheck',label,i+1),...QQ(q,t('reCard'))});
   if(preview)return false;
-  const e=20+i*4;setProg(i+1);gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  const e=20+i*4,tr=arr===C().nltc?'ltc':arr===C().mdt?'mdt':null;setProg(i+1);if(tr&&AP_SETS[tr][i])P.ap={t:tr,k:i,c:0,done:0};gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  if(tr&&i+1>=arr.length)await step({title:t('lessonDoneTitle',label,i+1),body:`<p>${esc(t('lessonDoneBody',l.t))}</p>${apCard()}<p class="ref">EXP +${e}</p>`,btn:t('ok'),noStop:1});
   if(i+1<arr.length){const nl=reqFn?reqFn(i+1):0,nx=arr[i+1];
-    await step({title:t('lessonDoneTitle',label,i+1),body:`<p>${esc(t('lessonDoneBody',l.t))}</p><div class="card"><b>${esc(t('lessonNextL'))}</b><p>${i+2}. ${esc(nx.t)}</p><p class="ref">${esc(P.lv>=nl?t('lessonNextNow'):t('lessonNextLv',nl))}</p></div><p class="ref">EXP +${e} · ${i+1}/${arr.length}</p>`,btn:t('ok'),noStop:1})}
+    await step({title:t('lessonDoneTitle',label,i+1),body:`<p>${esc(t('lessonDoneBody',l.t))}</p>${tr?apCard():''}<div class="card"><b>${esc(t('lessonNextL'))}</b><p>${i+2}. ${esc(nx.t)}</p><p class="ref">${esc(tr?dL('수료 퀘스트를 마치면 다음 강의를 들을 수 있어요.','Finish the lesson quest to take the next lesson.'):P.lv>=nl?t('lessonNextNow'):t('lessonNextLv',nl))}</p></div><p class="ref">EXP +${e} · ${i+1}/${arr.length}</p>`,btn:t('ok'),noStop:1})}
   return true;
 }
 async function nltcFlow(){
-  if(admin)return (P.nltc===0&&!admin&&await apGate(t('ltcName')))?false:course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v);
+  if(admin)return course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v);
   if(P.rank<1){await step({who:npcN('nltc'),npc:npcLine(npcN('nltc'),t('nltcNeedRank')),btn:t('close'),noStop:1});return}
   if(P.nltc>=NLTC_N()&&P.rank<2&&P.evk.length<EV_NEED){await step({who:npcN('nltc'),title:t('practiceTitle'),npc:npcLine(npcN('nltc'),t('practiceTalk')),body:`<p class="cos">${esc(t('practiceN',P.evk.length,EV_NEED))}</p>`,btn:t('goShare'),noStop:1});return}
+  if(P.nltc<NLTC_N()&&await apGate(npcN('nltc')))return;
   const done=P.nltc>=NLTC_N()||await course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v,nltcReq);
   if(done&&P.nltc>=NLTC_N()&&P.rank<2&&P.evk.length<EV_NEED){await step({title:t('practiceTitle'),body:`<p>${esc(t('practiceBody'))}</p><p class="cos">${esc(t('practiceN',P.evk.length,EV_NEED))}</p>`,btn:t('goShare'),noStop:1});return}
   if(done&&P.nltc>=NLTC_N()&&P.rank<2){P.rank=2;save();say('nltcDoneMsg');const cz=unlockCos('vest');
@@ -1168,11 +1176,13 @@ function maybeInvite(){if(admin||P.mdInvite||inviteLater||P.rank!==2||P.mdt>0)re
 async function mdtFlow(){
   if(admin)return course(C().mdt,dL('CCC 예비순장훈련','MDT'),()=>P.mdt,v=>P.mdt=v);
   if(!P.mdInvite&&P.mdt===0){if(!await mdInviteScene())return}else if(!P.mdInvite){P.mdInvite=true;save()}
+  if(await apGate(npcN('mdt')))return;
   const done=await course(C().mdt,dL('CCC 예비순장훈련','MDT'),()=>P.mdt,v=>P.mdt=v);
   if(done&&P.mdt>=C().mdt.length){say('mdtDoneMsg');await step({title:t('mdtDoneTitle'),body:`<p>${esc(t('mdtDoneBody'))}</p>`,btn:t('ok'),noStop:1})}
 }
 async function staffFlow(){
   const who=npcN('staff');
+  if(!admin&&P.rank<4&&await apGate(who))return;
   if(admin){
     const selection=await step({who,title:adminText('훈련 장면 선택','Choose a training scene'),keep:1,opts:[
       {t:dL('순장헌신서와 인터뷰','Commitment and interview'),v:'interview',ok:1},
@@ -1565,7 +1575,7 @@ function gateCheck(gt){
 function goal(){
   if(admin)return adminText("관리자 점검 모드 · N 키로 맵 이동","Test mode · N to travel");
   if(P.rank<1)return t('gAccept');
-  if(apOn()&&(P.my<6||P.nltc===0))return apLine();
+  if(apOn())return apLine();
   if(P.my<6)return P.lv<myReq(P.my)?t('gMyGrow',myReq(P.my),P.my+1):t('gMyFu',P.my+1,C().fu[P.my].t);
   if(/^isle/.test(P.map))return t('gLeaveIsle');
   if(P.rank<2&&P.nltc>=NLTC_N())return P.evk.length<EV_NEED?t('gPractice',P.evk.length,EV_NEED):t('gNltcGrad');
@@ -1665,7 +1675,7 @@ function update(){
   if(keys.prayP&&P.prayCD<=0){if(P.mp>=15){P.mp-=15;P.prayCD=240;apTick('pray');const h=Math.round(P.mhp*.4);P.hp=Math.min(P.mhp,P.hp+h);fx.push({x:P.x+15,y:P.y-12,txt:'+'+h,heal:1,life:60});fx.push({ring:1,pray:1,x:P.x+15,y:P.y+24,life:40})}
     else fx.push({x:P.x+15,y:P.y-12,txt:t('noMP'),life:40,info:1})}
   keys.upP=keys.skillP=keys.prayP=keys.atkP=false;
-  if(apOn()&&AP_DEF[P.ap.k].kind==='explore'&&FIELD_CFG[P.map]&&P.x>MAPS[P.map].w-260)apTick('explore');
+  if(apOn()&&apD().kind==='explore'&&FIELD_CFG[P.map]&&P.x>MAPS[P.map].w-260)apTick('explore');
   if(skillLearnPending&&mode==='play'){skillLearnPending=false;flow(skillLearn)}
   if(tk%30===0)syncSkillLock();
   if(tk%120===0){fruitNews();bloomCheck()}
