@@ -237,7 +237,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{}}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -1287,10 +1287,62 @@ async function revive(){
 
 // ================= 가방 =================
 function itemIcon(id){const paths={belt:'M3 9h18v6H3z M10 9v6m4-6v6',shoes:'M4 4h7v9l8 3v4H4z',breast:'M7 3l5 3 5-3 4 5-4 3v10H7V11L3 8z',shield:'M12 3l8 3v7q-2 5-8 8-6-3-8-8V6z M12 7v9',helmet:'M4 15V11a8 8 0 0 1 16 0v4h-5v5H9v-5z',sword:'M14 4l7-1-1 7-10 10-5-5z M3 13l8 8',band:'M3 9h18v6H3z',vest:'M7 3l5 5 5-5 4 6-3 2v10H6V11L3 9z',scarf:'M5 4h14v7H5z M14 11v10l5-3v-7',cape:'M8 3h8l5 18H3z',badge:'M12 3l3 5 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z',pack:'M6 7h12a3 3 0 0 1 3 3v11H3V10a3 3 0 0 1 3-3z M9 7V4h6v3 M7 15h10v5H7z'};return `<svg class="itemIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]||paths.badge}"/></svg>`}
+
+// ================= 말씀 조각 (암송) =================
+const VSTAGES=4,U=()=>C().ui;
+function vUnlocked(v){const i=v.at|0;return v.g==='fu'?P.my>i:v.g==='ltc'?P.nltc>i:v.g==='mdt'?P.mdt>i:true}
+function vStage(v){return ((P.verses||{})[v.id])|0}
+function versesMastered(){return (C().verses||[]).filter(v=>vStage(v)>=VSTAGES).length}
+function swordBonus(){return versesMastered()*2}
+function vNewCount(){return (C().verses||[]).filter(v=>vUnlocked(v)&&vStage(v)===0).length}
+function vLockText(v){const n=(v.at|0)+1;return v.g==='fu'?dL(`새 생활 순모임 ${n}과`,`Your Life in Christ ${n}`):v.g==='ltc'?dL(`LTC ${n}과`,`NLTC lesson ${n}`):dL(`MDT ${n}과`,`MDT lesson ${n}`)}
+const vWords=tx=>tx.replace(/[“”"]/g,'').split(/\s+/).filter(Boolean);
+function vChunks(tx){const w=vWords(tx),n=Math.max(1,Math.ceil(w.length/7)),o=[];for(let i=0;i<w.length;i+=n)o.push(w.slice(i,i+n).join(' '));return o}
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function vInitials(tx){if(lang==='ko')return [...tx.replace(/[“”"]/g,'')].map(ch=>{const c=ch.charCodeAt(0);return c>=0xac00&&c<=0xd7a3?CHO[Math.floor((c-0xac00)/588)]:ch}).join('');
+  return vWords(tx).map(w=>w.replace(/^([^A-Za-z]*[A-Za-z])[A-Za-z'’]*/,'$1')).join(' ')}
+function vHead(v,st){return `<p class="who">📖 ${esc(v.ref)} · ${esc(U().wpStages[st])}</p><div class="vSteps">${U().wpStages.map((n,i)=>`<span class="${i<st?'on':i===st?'now':''}">${i+1}</span>`).join('')}</div>`}
+function vTiles(v,st,hint,tiles,answer){return new Promise(res=>{let got=0,miss=0,bad=-1;const used=new Set();
+  const paint=()=>{$('dlgP').innerHTML=`${vHead(v,st)}${hint}<div class="vAns">${answer.slice(0,got).map(x=>`<span>${esc(x)}</span>`).join('')}${got<answer.length?'<i>…</i>':''}</div>
+    <div class="vTiles">${tiles.map((x,i)=>`<button class="vt ${used.has(i)?'used':''} ${bad===i?'bad':''}" data-i="${i}" ${used.has(i)?'disabled':''}>${esc(x)}</button>`).join('')}</div>
+    <div class="row"><span class="ref">${miss?esc(t('wpMiss',miss)):''}</span><button class="btn" id="vX">${esc(U().wpBack)}</button></div>`;
+    $('dlgP').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;bad=-1;if(tiles[i]===answer[got]){used.add(i);got++;paint();if(got===answer.length)setTimeout(()=>res({ok:1,miss}),500)}else{miss++;bad=i;paint()}});
+    $('vX').onclick=()=>res({ok:0})};paint()})}
+function vRead(v){return new Promise(res=>{$('dlgP').innerHTML=`${vHead(v,0)}<p class="ref">${esc(U().wpReadHint)}</p><div class="card vCard"><p>${esc(v.text)}</p></div><div class="row"><button class="btn" id="vX">${esc(U().wpBack)}</button><button class="btn main" id="vOk">${esc(U().wpReadBtn)}</button></div>`;
+  $('vOk').onclick=()=>res({ok:1,miss:0});$('vX').onclick=()=>res({ok:0});$('vOk').focus()})}
+function vBlank(v){const w=vWords(v.text),min=lang==='ko'?2:4;
+  let cand=w.map((x,i)=>[x.replace(/[.,;:!?—“”"]/g,'').length,i]).filter(([n,i])=>n>=min&&i>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  const picks=[];for(const i of cand){if(picks.every(p=>Math.abs(p-i)>1))picks.push(i);if(picks.length===2)break}picks.sort((a,b)=>a-b);
+  const pool=[];for(const o of C().verses)if(o.id!==v.id)for(const x of vWords(o.text))if(x.replace(/[.,;:!?—“”"]/g,'').length>=min)pool.push(x);
+  return new Promise(res=>{let k=0,miss=0,bad='';let opts=[];
+    const mk=()=>{const right=w[picks[k]],dec=shuffle(pool.filter(x=>x!==right)).slice(0,2);opts=shuffle([right,...dec])};mk();
+    const paint=()=>{const shown=w.map((x,i)=>picks.includes(i)?(picks.indexOf(i)<k?`<b class="vFill">${esc(x)}</b>`:`<b class="vGap ${picks.indexOf(i)===k?'now':''}">＿＿</b>`):esc(x)).join(' ');
+      $('dlgP').innerHTML=`${vHead(v,2)}<p class="ref">${esc(U().wpBlankHint)}</p><div class="card vCard"><p>${shown}</p></div><div class="vTiles">${opts.map(x=>`<button class="vt ${bad===x?'bad':''}" data-o="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <div class="row"><span class="ref">${miss?esc(t('wpMiss',miss)):''}</span><button class="btn" id="vX">${esc(U().wpBack)}</button></div>`;
+      $('dlgP').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=b.dataset.o;bad='';if(x===w[picks[k]]){k++;if(k>=picks.length){paint();setTimeout(()=>res({ok:1,miss}),500);return}mk();paint()}else{miss++;bad=x;paint()}});
+      $('vX').onclick=()=>res({ok:0})};paint()})}
+async function verseGame(v){P.verses=P.verses||{};const cur=vStage(v),st=cur>=VSTAGES?1+(Math.random()*3|0):cur;const ch=vChunks(v.text);let r;
+  if(st===0)r=await vRead(v);
+  else if(st===1)r=await vTiles(v,1,`<p class="ref">${esc(U().wpOrderHint)}</p>`,shuffle(ch),ch);
+  else if(st===2)r=await vBlank(v);
+  else{const others=shuffle(C().verses.filter(o=>o.id!==v.id)).slice(0,2).map(o=>{const c=vChunks(o.text);return c[Math.random()*c.length|0]});
+    r=await vTiles(v,3,`<p class="ref">${esc(U().wpInitHint)}</p><div class="card vInit"><p>${esc(vInitials(v.text))}</p></div>`,shuffle([...ch,...others]),ch)}
+  if(!r.ok)return;
+  const was=cur;if(st>=cur&&cur<VSTAGES)P.verses[v.id]=st+1;const e=was>=VSTAGES?3:6+st*3;gain(e);save();
+  const mastered=was<VSTAGES&&P.verses[v.id]>=VSTAGES;
+  if(mastered)fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  const nx=vStage(v)<VSTAGES&&vStage(v)>was;
+  const a=await step({title:mastered?t('wpMaster',v.ref):t('wpDone',U().wpStages[st]),body:`${mastered?`<div class="card vCard"><p>${esc(v.text)}</p><p class="ref">${esc(v.ref)}</p></div>`:''}<p class="ref">EXP +${e}${r.miss?' · '+esc(t('wpMiss',r.miss)):''}</p>`,keep:1,noStop:1,opts:[...(nx?[{t:U().wpAgain,ok:1,v:'next'}]:[]),{t:U().wpBack,ok:1,v:'back'}]});
+  if(a&&a.v==='next')return verseGame(v)}
+function verseTab(){const L=C().verses||[],G=U().wpGrp;let h=`<p class="ref">${esc(U().wpIntro)}</p><p class="who">${esc(t('wpCount',versesMastered(),L.length,swordBonus()))}</p>`;
+  for(const g of ['intro','law','fu','ltc','mdt']){const vs=L.filter(v=>v.g===g);if(!vs.length)continue;
+    h+=`<p class="who" style="margin-top:10px">${esc(G[g])}</p><div class="list">${vs.map(v=>{const ok=vUnlocked(v),st=vStage(v);
+      return `<div class="li"><div><b>${esc(v.ref)}</b>${ok?`<span class="vDots">${[0,1,2,3].map(i=>`<i class="${i<st?'on':''}"></i>`).join('')}</span>`:''}</div><span>${ok?`<button class="btn sm ${st>=VSTAGES?'':'main'}" data-vs="${v.id}">${esc(st>=VSTAGES?U().wpReview:U().wpPlay)}</button>`:esc(t('wpLock',vLockText(v)))}</span></div>`}).join('')}</div>`}
+  return h}
 async function inventory(){
   let tab='conv';
   for(;;){
-    const tabs=[['conv',t('tabConv')],['wear',t('tabWear')],['me',t('tabMe')],['train',t('tabTrain')]];
+    const vn=vNewCount(),tabs=[['conv',t('tabConv')],['word',t('wpTabWord')+(vn?` (${vn})`:'')],['wear',t('tabWear')],['me',t('tabMe')],['train',t('tabTrain')]];
     let body='';
     if(tab==='conv'){
       body=P.conv.length?`<div class="list">${P.conv.map(c=>{const[mid]=c.k.split(':');const w=Math.ceil((c.t+FU_WAIT-now())/1000);
@@ -1299,24 +1351,25 @@ async function inventory(){
         <div class="prog">${C().fu.map((f,i)=>`<span class="${i<c.fu?'on':''}" title="${esc(f.t)}">${i+1}</span>`).join('')}</div>
         <span class="ref">${esc(t('fuProg',c.fu))} · ${esc(st)} · ♥ ${discipleCare(c)}%${c.fu>=6?` · ${dL("코칭","Coaching")} ${c.coach||0}/3`:""}</span><div class="navActions"><button class="navAction" data-guide="${esc(c.k)}">${navL("⌖ 찾아가기","⌖ Find")}</button>${mid!==P.map?`<button class="navAction navPaid" data-go="${esc(c.k)}">${navL("바로 가기","Go now")} ${admin?navL("무료","Free"):"★100"}</button>`:""}</div></div>`}).join('')}</div>`:`<p>${esc(t('noConv'))}</p>`;
       const pr=Object.keys(P.decl);if(pr.length)body+=`<p class="who" style="margin-top:10px">${esc(t('prayListTitle'))}</p><div class="list">${pr.map(k=>`<div class="li">${esc(npcName(k))}<span>${esc(t('visitAgain'))}</span></div>`).join('')}</div>`;
+    }else if(tab==='word'){body=verseTab();
     }else if(tab==='wear'){
       body=`<div class="wardrobe"><canvas id="wPv" width="120" height="140"></canvas><div class="list">${COS.map(id=>{const has=P.cos.includes(id),on=P.wear.includes(id);
         return `<div class="li"><div class="itemName">${itemIcon(id)}${esc(C().cos[id])}</div><span>${has?`<button class="btn sm ${on?'main':''}" data-w="${id}">${esc(t(on?'wearOff':'wearOn'))}</button>`:esc(t('cosLocked',C().cosHint[id]))}</span></div>`}).join('')}</div></div>`;
     }else if(tab==='me'){
       const A=C().armor;
       body=`<div class="list"><div class="li">${esc(t('nameL'))}<span>${esc(name)}</span></div><div class="li">${esc(t('rankL'))}<span>${esc(C().ranks[P.rank])}</span></div><div class="li">${esc(t('levelL'))}<span>Lv.${P.lv} · EXP ${P.exp}/${P.next}</span></div>
-       <div class="li">${esc(t('atkDef'))}<span>${10+P.lv*3+stat('atk')} · ${stat('def')+Math.floor(P.lv/2)}</span></div><div class="li">${esc(t('starsL'))}<span>${P.stars}</span></div></div>
+       <div class="li">${esc(t('atkDef'))}<span>${10+P.lv*3+stat('atk')+swordBonus()} · ${stat('def')+Math.floor(P.lv/2)}</span></div><div class="li">${esc(t('starsL'))}<span>${P.stars}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('armorTitle'))}</p><div class="list">${ARMOR.map(a=>`<div class="li"><div class="itemName">${itemIcon(a.id)}${esc(A[a.id])}</div><span class="${P.armor.includes(a.id)?'ok':''}">${esc(P.armor.includes(a.id)?t('equipped'):a.lv?'Lv.'+a.lv:t('bossDrop'))}</span></div>`).join('')}<div class="li"><div class="itemName">${itemIcon('sword')}${esc(A.sword)}</div><span class="ok">${esc(t('equipped'))}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
-      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
+      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
     }
     $('dlgP').innerHTML=`<div class="sp"><h2>${esc(t('bag'))}</h2><div class="langs">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div><div class="row tabs">${tabs.map(([k,l])=>`<button class="btn ${k===tab?'main':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${body}<div class="row"><button class="btn main" id="iX">${esc(t('close'))}</button></div>`;
     const wp=$('wPv');if(wp){const x=wp.getContext('2d');x.save();x.scale(2,2);drawChar(x,30,66,look,1,0,{wear:P.wear});x.restore()}
     $('dlgP').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.dataset.w;P.wear=P.wear.includes(id)?P.wear.filter(x=>x!==id):[...P.wear,id];save();pushPresence(true);b.dispatchEvent(new CustomEvent('re',{bubbles:true}))});
-    const r=await new Promise(res=>{$('dlgP').addEventListener('re',()=>res(tab),{once:true});$('iX').onclick=()=>res(null);$('dlgP').querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{navSet(b.dataset.guide);res(null)});$('dlgP').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>res(['go',b.dataset.go]));$('dlgP').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>res(b.dataset.tab));$('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res(tab)});$('iX').focus()});
-    if(!r)return;if(Array.isArray(r)&&r[0]==='go'){const key=r[1],mid=key.split(':')[0];const answer=await step({title:navL('바로 가기','Travel now'),body:`<p>${esc(mapName(mid))} · ${admin?navL('무료','Free'):'★100'}</p>`,keep:1,noStop:1,opts:[{t:navL('이동','Travel'),v:1,ok:1},{t:t('cancel'),v:0,ok:1}]});if(answer.v){const err=tpTo(mid);if(err){msg=err;msgT=180;}else{navSet(key);return;}}continue;}tab=r;
+    const r=await new Promise(res=>{$('dlgP').addEventListener('re',()=>res(tab),{once:true});$('iX').onclick=()=>res(null);$('dlgP').querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{navSet(b.dataset.guide);res(null)});$('dlgP').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>res(['go',b.dataset.go]));$('dlgP').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>res(b.dataset.tab));$('dlgP').querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>res(['vs',b.dataset.vs]));$('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res(tab)});$('iX').focus()});
+    if(!r)return;if(Array.isArray(r)&&r[0]==='vs'){const v=C().verses.find(x=>x.id===r[1]);if(v)await verseGame(v);tab='word';continue}if(Array.isArray(r)&&r[0]==='go'){const key=r[1],mid=key.split(':')[0];const answer=await step({title:navL('바로 가기','Travel now'),body:`<p>${esc(mapName(mid))} · ${admin?navL('무료','Free'):'★100'}</p>`,keep:1,noStop:1,opts:[{t:navL('이동','Travel'),v:1,ok:1},{t:t('cancel'),v:0,ok:1}]});if(answer.v){const err=tpTo(mid);if(err){msg=err;msgT=180;}else{navSet(key);return;}}continue;}tab=r;
   }
 }
 
@@ -1493,7 +1546,7 @@ function update(){
   }
   P.x=Math.max(0,Math.min(m.w-P.w,P.x));
   for(const k of['atkCD','atkT','spin','inv','prayCD'])if(P[k]>0)P[k]--;
-  const atkB=10+P.lv*3+stat('atk');
+  const atkB=10+P.lv*3+stat('atk')+swordBonus();
   if(!m.safe){
     if(keys.atk&&P.atkCD<=0&&!P.rope){P.atkT=14;P.atkCD=22;const hx=P.face>0?P.x+P.w:P.x-70;
       for(const o of mobs)if(!o.dead&&o.x<hx+70&&o.x+o.w>hx&&o.y<P.y+P.h&&o.y+o.h>P.y-10)dmg(o,atkB+(Math.random()*6|0))}
