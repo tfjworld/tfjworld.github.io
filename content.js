@@ -11,7 +11,7 @@ ui:{
 
  playTip:"💡 폰은 크롬에서 열면 잘 보여요. 아이폰은 Safari → 공유 → \"홈 화면에 추가\" 후 그 아이콘으로 열면 전체 화면으로 할 수 있어요. 컴퓨터에서도 할 수 있어요.",
 
- shareTitle:"친구에게 추천하기",shareHint:"친구에게 TFJ World를 보내서 같이 모험해요!",shareOther:"다른 앱",shareCopy:"링크 복사",shareCopied:"추천 메시지를 복사했어요. 카톡이나 문자에 붙여 넣어 보내세요!",shareFail:"복사하지 못했어요. tfjworld.github.io 주소를 직접 알려 주세요.",shareMsg:"🌍 TFJ World에서 같이 모험하자! 복음을 전하고 순장이 되어 세계로 파송되는 게임이야. 내 닉네임은 {0}! 👉 {1}\n📱 폰은 크롬에서 열거나, 아이폰은 Safari에서 \"홈 화면에 추가\"하면 전체 화면으로 할 수 있어. 컴퓨터로도 돼!",
+ shareTitle:"친구에게 추천하기",shareKakao:"카카오톡",shareKakaoCopied:"초대 문구를 복사했어요. 카카오톡 대화방에 붙여넣어 주세요!",shareHint:"친구에게 TFJ World를 보내서 같이 모험해요! 이 링크로 시작하면 추천인에 내 이름이 자동으로 들어가고, 친구가 새생활 순모임 1과를 마치면 둘 다 ★500!",shareOther:"다른 앱",shareCopy:"링크 복사",shareCopied:"추천 메시지를 복사했어요. 카톡이나 문자에 붙여 넣어 보내세요!",shareFail:"복사하지 못했어요. tfjworld.github.io 주소를 직접 알려 주세요.",shareMsg:"🌍 TFJ World에서 같이 모험하자! 복음을 전하고 순장이 되어 세계로 파송되는 게임이야. 내 닉네임은 {0}! 👉 {1}\n📱 폰은 크롬에서 열거나, 아이폰은 Safari에서 \"홈 화면에 추가\"하면 전체 화면으로 할 수 있어. 컴퓨터로도 돼!",
 
  pfOffline:"접속 안 함",pfMail:"쪽지 보내기",pfMailHint:"지금은 접속 중이 아니에요. 쪽지를 보내 두면 다음에 들어올 때 받아요.",back:"뒤로",rankTapHint:"이름을 누르면 정보를 볼 수 있어요",
 
@@ -291,7 +291,7 @@ ui:{
 
  playTip:"💡 On a phone, Chrome works best. On iPhone, use Safari → Share → \"Add to Home Screen\" and open it from that icon for full screen. You can also play on a computer.",
 
- shareTitle:"Invite a friend",shareHint:"Send TFJ World to a friend and adventure together!",shareOther:"Other apps",shareCopy:"Copy link",shareCopied:"Invite message copied. Paste it into any chat!",shareFail:"Couldn't copy. Tell them the address: tfjworld.github.io",shareMsg:"🌍 Join me in TFJ World! A game where you share the gospel, become a disciple-maker and get sent out to the world. My nickname is {0}! 👉 {1}\n📱 On a phone, open it in Chrome — or on iPhone use Safari → \"Add to Home Screen\" for full screen. Works on computers too!",
+ shareTitle:"Invite a friend",shareKakao:"KakaoTalk",shareKakaoCopied:"Invite copied — paste it into a KakaoTalk chat!",shareHint:"Send TFJ World to a friend and adventure together! Your name fills in as their inviter, and when they finish New Life lesson 1 you both get ★500!",shareOther:"Other apps",shareCopy:"Copy link",shareCopied:"Invite message copied. Paste it into any chat!",shareFail:"Couldn't copy. Tell them the address: tfjworld.github.io",shareMsg:"🌍 Join me in TFJ World! A game where you share the gospel, become a disciple-maker and get sent out to the world. My nickname is {0}! 👉 {1}\n📱 On a phone, open it in Chrome — or on iPhone use Safari → \"Add to Home Screen\" for full screen. Works on computers too!",
 
  pfOffline:"offline",pfMail:"Send a note",pfMailHint:"They're offline now. Leave a note and they'll get it next time they sign in.",back:"Back",rankTapHint:"Tap a name to see their info",
 

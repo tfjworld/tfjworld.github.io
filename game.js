@@ -444,7 +444,7 @@ function swatches(id,list,idx,isText,ids){const el=$(id);el.innerHTML='';
 function buildMake(){swatches('swS',SKIN,0);swatches('swH',BASIC_HAIR.map(i=>C().hairs[i]),1,1,BASIC_HAIR);swatches('swHC',HAIRC,2);swatches('swE',EYES,5);swatches('swOT',C().otypes,4,1);swatches('swO',OUT,3);swatches('swBT',[shopText('바지','Pants'),shopText('치마','Skirt')],6,1);swatches('swBC',BOTTOM_COL,7);$('bottomLbl').textContent=shopText('하의','Bottom');drawPV()}
 let saved=load();
 function normalizeLook(lk){return [SKIN.length,HAIR_COUNT,HAIRC.length,OUT.length,2,EYES.length,2,BOTTOM_COL.length].map((n,i)=>clampIdx(lk[i],n))}
-function prepStart(sv){saved=sv;{const g=$('refGrp');if(g)g.hidden=!!sv||!(window.NET&&NET.enabled)}if(sv){look=normalizeLook(sv.look||look);$('nm').value=sv.name||'';$('bCont').hidden=false}else{$('bCont').hidden=true}buildMake()}
+function prepStart(sv){saved=sv;{const g=$('refGrp');if(g)g.hidden=!!sv||!(window.NET&&NET.enabled);const ri=$('refNm');if(ri&&!ri.value)ri.value=refFromLink()}if(sv){look=normalizeLook(sv.look||look);$('nm').value=sv.name||'';$('bCont').hidden=false}else{$('bCont').hidden=true}buildMake()}
 prepStart(saved);
 applyLang();
 setTimeout(()=>{if(!(window.NET&&NET.enabled)&&!adminBuild&&canAuto(saved)&&mode==='make'&&$('ovMake').classList.contains('on')){$('nm').value=saved.name;continueSaved()}},0);
@@ -466,7 +466,7 @@ async function startNew(){
     if(window.NET&&NET.enabled&&NET.signedIn){mkBusy=true;mkMsg('authLoading');try{refBy=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){mkBusy=false;mkMsg('authNetwork');return}mkBusy=false;
       if(!refBy||refBy===NET.user.uid){mkMsg(refBy?'refSelf':'refNone',rn);$('refNm').focus();return}mkMsg('')}}
   name=n;if(!BASIC_HAIR.includes(look[1]))look[1]=0;
-  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});
+  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});if(refBy)refLinkDone();
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap('isle');save();dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial);
 }
 async function continueSaved(){
@@ -485,9 +485,14 @@ $('nm').addEventListener('keydown',e=>e.stopPropagation());
 
 // ================= 친구에게 추천 =================
 const GAME_URL='https://tfjworld.github.io/';
-function shareText(){return t('shareMsg',name||'',GAME_URL)}
+// 공유 링크에 내 닉네임을 붙여요: ?ref=닉네임 → 친구 화면의 추천인 칸이 미리 채워져요
+function shareLink(){return GAME_URL+(/^[A-Za-z0-9_]{2,12}$/.test(name||'')?'?ref='+encodeURIComponent(name):'')}
+function shareText(){return t('shareMsg',name||'',shareLink())}
+try{const r0=new URLSearchParams(location.search).get('ref');if(r0&&/^[A-Za-z0-9_]{2,12}$/.test(r0))localStorage.setItem('ssm-ref',r0)}catch(e){}
+function refFromLink(){try{return localStorage.getItem('ssm-ref')||''}catch(e){return ''}}
+function refLinkDone(){try{localStorage.removeItem('ssm-ref')}catch(e){}}
 function shareWhatsApp(){const u='https://wa.me/?text='+encodeURIComponent(shareText());const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
-async function shareOther(){try{if(navigator.share){await navigator.share({title:'TFJ World',text:t('shareMsg',name||'','').trim(),url:GAME_URL});return 'ok'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+async function shareOther(){try{if(navigator.share){await navigator.share({title:'TFJ World',text:t('shareMsg',name||'','').trim(),url:shareLink()});return 'ok'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
   return copyLink()}
 async function copyLink(){try{await navigator.clipboard.writeText(shareText());return 'copied'}catch(e){
   try{const ta=document.createElement('textarea');ta.value=shareText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return 'copied'}catch(e2){return 'fail'}}}
@@ -534,8 +539,8 @@ async function settings(){
       <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))} ${esc(P.nf>0?t('nickCostNote',NICK_COST,Math.floor(P.stars)):t('nickFreeNote'))}</p>
         <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}${P.nf>0?` (★${NICK_COST})`:''}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
-      <div class="setSec"><b>${esc(t('shareTitle'))}</b><p class="ref">${esc(t('shareHint'))}</p><div class="row shareRow"><button class="btn sm wa" id="stWa">💬 WhatsApp</button><button class="btn sm" id="stShare">📤 ${esc(t('shareOther'))}</button><button class="btn sm" id="stCopy">🔗 ${esc(t('shareCopy'))}</button></div></div>
-      ${signed?`<div class="setSec"><b>👥 ${esc(t('refLbl'))}</b>${P.refBy?`<p class="ref">✓ ${esc(P.refN||'')}</p>`:`<p class="ref">${esc(t('refSetHint'))}</p><div class="row setRow"><input id="stRef" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t('refPh'))}"><button class="btn sm main" id="stRefGo">${esc(t('ok'))}</button></div>`}<p class="lgMsg${refOk?' ok':''}">${esc(refMsg)}</p></div>`:''}
+      <div class="setSec"><b>${esc(t('shareTitle'))}</b><p class="ref">${esc(t('shareHint'))}</p><div class="row shareRow"><button class="btn sm wa" id="stWa">💬 WhatsApp</button><button class="btn sm kk" id="stShare">💛 ${esc(t('shareKakao'))}</button><button class="btn sm" id="stCopy">🔗 ${esc(t('shareCopy'))}</button></div></div>
+      ${signed?`<div class="setSec"><b>👥 ${esc(t('refLbl'))}</b>${P.refBy?`<p class="ref">✓ ${esc(P.refN||'')}</p>`:`<p class="ref">${esc(t('refSetHint'))}</p><div class="row setRow"><input id="stRef" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t('refPh'))}" value="${esc(refFromLink().toLowerCase()===String(name).toLowerCase()?'':refFromLink())}"><button class="btn sm main" id="stRefGo">${esc(t('ok'))}</button></div>`}<p class="lgMsg${refOk?' ok':''}">${esc(refMsg)}</p></div>`:''}
       <div class="setSec"><b>${esc(t('setChar'))}</b><p class="ref">🎨 ${esc(t('lookWhere'))}</p><div class="row"><button class="btn sm" id="stReset">↺ ${esc(t('setRestart'))}</button></div>
         ${confirmReset?`<p class="lgMsg">${esc(t('restartAsk'))}</p><div class="row"><button class="btn sm" id="stResetNo">${esc(t('cancel'))}</button><button class="btn sm main" id="stResetYes">${esc(t('restartYes'))}</button></div>`:''}</div>
       ${window.NET&&NET.enabled&&!signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(t('guestNow'))}</p><div class="row"><button class="btn sm main" id="stSignIn">${esc(t('guestSignIn'))}</button></div></div>`:''}
@@ -567,7 +572,7 @@ $('stReset').onclick=()=>res('askReset');
       let u='';try{u=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){refMsg=t('authNetwork');refOk=false;continue}
       if(!u||u===NET.user.uid){refMsg=t(u?'refSelf':'refNone',rn);refOk=false;continue}
       try{const box=await NET.getRefBox();if(box[u]){refMsg=t('refMutual',rn);refOk=false;continue}}catch(e){}
-      P.refBy=u;P.refN=rn;P.refSent=0;save();
+      P.refBy=u;P.refN=rn;P.refSent=0;save();refLinkDone();
       if(P.my>=1){await refSend();refMsg=P.refSent?t('refGot',rn):t('authNetwork');refOk=!!P.refSent}else{refMsg=t('refLater');refOk=true}
       continue}
     if(r==='askReset'){confirmReset=true;msg='';continue}
@@ -579,7 +584,7 @@ $('stReset').onclick=()=>res('askReset');
     if(r==='reset'){setTimeout(openRestart,0);return}
     if(r==='signin'){try{localStorage.removeItem('ssm-guest')}catch(e){}save();location.reload();return}
     if(r==='shared'){msg='';ok=false;continue}
-    if(r==='share'||r==='copy'){const k=r==='share'?await shareOther():await copyLink();msg=k==='copied'?t('shareCopied'):k==='fail'?t('shareFail'):'';ok=k!=='fail';continue}
+    if(r==='share'||r==='copy'){const k=r==='share'?await shareOther():await copyLink();msg=k==='copied'?t(r==='share'?'shareKakaoCopied':'shareCopied'):k==='fail'?t('shareFail'):'';ok=k!=='fail';continue}
     if(r==='nick'){const n=$('stNick').value.trim();
       if(n===name){msg='';continue}
       const paid=!admin&&P.nf>0;if(paid&&P.stars<NICK_COST){msg=t('nickPoor',NICK_COST,Math.floor(P.stars));ok=false;continue}
