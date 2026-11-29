@@ -186,13 +186,16 @@ for(const [id,c] of Object.entries(FIELD_CFG)){const m=MAPS[id];if(!m)continue;c
   m.portals=m.portals.filter(p=>p.to!=='sky');m.portals.push({x:gf.sky.x,y:gf.sky.y,to:'sky'})}
 const FIELD_LINKS=[['field','field2'],['uct_f','su_f','ufs_f','up_f','wits_f'],['icn_f','inu','inha'],['dgu_f','ynu','daeshin'],['sel_f','kau','kw','snu','cau'],['bsn_f','pnu']];
 (function linkFields(){const h=str=>{let v=7;for(const ch of str)v=(v*31+ch.charCodeAt(0))>>>0;return v};
-  for(const grp of FIELD_LINKS){const ring=grp.length>2;
+  const TRAIN_LINKS=new Set(['uct_f','su_f','ufs_f','up_f','wits_f']);
+  for(const grp of FIELD_LINKS){const ring=grp.length>2,train=grp.every(id=>TRAIN_LINKS.has(id));
     grp.forEach((id,i)=>{const m=MAPS[id];if(!m)return;const nb=[];
       if(ring||i<grp.length-1)nb.push(grp[(i+1)%grp.length]);if(ring||i>0)nb.push(grp[(i-1+grp.length)%grp.length]);
       const sky=m.portals.find(p=>p.to==='sky');const used=new Set();
       [...new Set(nb)].forEach((to,k)=>{const seed=h(id+':'+to);let po;
         const plats=m.plats.filter(p=>p.w>=90&&Math.abs((p.x+p.w/2)-(sky?sky.x:-999))>260&&!used.has(p));
         const style=(seed+k)%3;
+        if(train){const xs=[.24,.42,.6].map(f=>Math.round(m.w*f)+(seed%80)-40).concat([m.w-360]);
+          const free=xs.filter(x=>x<=m.w-250&&!m.portals.some(q=>Math.abs(q.x-x)<330));po={x:free.length?free[(seed+k)%free.length]:m.w-360,to,ride:'train',station:1};m.portals.push(po);return}
         if(style===0&&plats.length){const p=plats[seed%plats.length];used.add(p);po={x:Math.round(p.x+p.w/2),y:p.y,to}}
         else if(style===1){po={x:m.w-120-k*260,to}}
         else{po={x:Math.round(m.w*(.38+.22*k)+(seed%120)-60),to}}
@@ -869,7 +872,7 @@ async function sfl(npc,key){
 // ================= 양육 순모임 (새 생활의 시작 6강) =================
 // Phase 4: pastoral gameplay, separate from the source lessons.
 const dL=(ko,en)=>lang==='ko'?ko:en;
-function discipleCare(c){return Math.max(0,Math.min(100,100-Math.floor(Math.max(0,(P.careClock||0)-(c.careAt??(P.careClock||0)))/3600)*15));}
+function discipleCare(c){return Math.max(0,Math.min(100,100-Math.floor(Math.max(0,(P.careClock||0)-(c.careAt??(P.careClock||0)))/36000)*15));}
 function touchCare(c){c.careAt=P.careClock||0;save();}
 function discipleStyle(c){return Array.from(c.k).reduce((a,x)=>a+x.charCodeAt(0),0)%6;}
 async function careMeeting(npc,c,preview=false){const nm=npcN(npc.id);await step({who:nm,npc:npcLine(nm,dL('요즘 조금 지쳐서 쉬고 싶어요.','I have been tired lately and need a little rest.')),keep:1,opts:[{t:dL('안부를 묻고 들어주기','Check in and listen'),ok:1},{t:dL('함께 기도하기','Pray together'),ok:1},{t:dL('격려 쪽지 전하기','Share a note of encouragement'),ok:1}]});if(!preview)touchCare(c);await step({who:nm,npc:npcLine(nm,dL('기억해 줘서 고마워요. 다음에 다시 만나요!','Thank you for remembering me. See you next time!')),btn:t('ok'),noStop:1});}
