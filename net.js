@@ -75,6 +75,9 @@
     setOnline(o){if(!this.signedIn)return;if(!this._onRef){this._onRef=db.ref('online/'+user.uid);this._onRef.onDisconnect().remove()}
       this._onRef.set({n:String(o.n||'').slice(0,12),m:String(o.m||''),t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})},
     async getOnline(){await init();if(!user)return{};const s=await db.ref('online').get();return s.val()||{}},
+    // 친구 추천: refBox/{추천인}/{새 친구} = 시각. 새 친구가 한 번만 써요.
+    async sendRef(to){await init();if(!this.signedIn||!to||to===user.uid)return false;await db.ref('refBox/'+to+'/'+user.uid).set(firebase.database.ServerValue.TIMESTAMP);return true},
+    async getRefBox(){await init();if(!this.signedIn)return {};const s=await db.ref('refBox/'+user.uid).get();return s.val()||{}},
     async uidOf(nick){await init();const s=await db.ref('names/'+String(nick).toLowerCase()).get();return s.val()||null},
     async sendDM(to,text,from){await init();if(!this.signedIn)throw Object.assign(new Error('sign'),{code:'need-sign'});
       await db.ref('dm/'+to).push({f:user.uid,n:String(from).slice(0,12),m:String(text).slice(0,80),t:firebase.database.ServerValue.TIMESTAMP})},

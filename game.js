@@ -237,7 +237,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{}}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[]}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -444,7 +444,7 @@ function swatches(id,list,idx,isText,ids){const el=$(id);el.innerHTML='';
 function buildMake(){swatches('swS',SKIN,0);swatches('swH',BASIC_HAIR.map(i=>C().hairs[i]),1,1,BASIC_HAIR);swatches('swHC',HAIRC,2);swatches('swE',EYES,5);swatches('swOT',C().otypes,4,1);swatches('swO',OUT,3);swatches('swBT',[shopText('바지','Pants'),shopText('치마','Skirt')],6,1);swatches('swBC',BOTTOM_COL,7);$('bottomLbl').textContent=shopText('하의','Bottom');drawPV()}
 let saved=load();
 function normalizeLook(lk){return [SKIN.length,HAIR_COUNT,HAIRC.length,OUT.length,2,EYES.length,2,BOTTOM_COL.length].map((n,i)=>clampIdx(lk[i],n))}
-function prepStart(sv){saved=sv;if(sv){look=normalizeLook(sv.look||look);$('nm').value=sv.name||'';$('bCont').hidden=false}else{$('bCont').hidden=true}buildMake()}
+function prepStart(sv){saved=sv;{const g=$('refGrp');if(g)g.hidden=!!sv||!(window.NET&&NET.enabled)}if(sv){look=normalizeLook(sv.look||look);$('nm').value=sv.name||'';$('bCont').hidden=false}else{$('bCont').hidden=true}buildMake()}
 prepStart(saved);
 applyLang();
 setTimeout(()=>{if(!(window.NET&&NET.enabled)&&!adminBuild&&canAuto(saved)&&mode==='make'&&$('ovMake').classList.contains('on')){$('nm').value=saved.name;continueSaved()}},0);
@@ -461,8 +461,12 @@ let mkBusy=false;
 async function startNew(){
   if(mkBusy)return;const n=$('nm').value.trim();mkBusy=true;mkMsg('authLoading');
   const bad=await claimNick(n,saved&&saved.name);mkBusy=false;if(bad){mkMsg(bad,n);$('nm').focus();return}mkMsg('');
+  const rn=($('refNm')&&$('refNm').value||'').trim();let refBy='';
+  if(rn){if(rn.toLowerCase()===n.toLowerCase()){mkMsg('refSelf');$('refNm').focus();return}
+    if(window.NET&&NET.enabled&&NET.signedIn){mkBusy=true;mkMsg('authLoading');try{refBy=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){mkBusy=false;mkMsg('authNetwork');return}mkBusy=false;
+      if(!refBy||refBy===NET.user.uid){mkMsg(refBy?'refSelf':'refNone',rn);$('refNm').focus();return}mkMsg('')}}
   name=n;if(!BASIC_HAIR.includes(look[1]))look[1]=0;
-  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[]});
+  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap('isle');save();dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial);
 }
 async function continueSaved(){
@@ -522,7 +526,7 @@ function openRestart(){mode='make';clearKeys();saved=null;$('nm').value=name;$('
 
 // ================= 설정 (S) =================
 async function settings(){
-  let msg='',ok=false,confirmReset=false,admGate=false,taps=[];
+  let msg='',ok=false,confirmReset=false,admGate=false,taps=[],refMsg='',refOk=false;
   for(;;){
     const signed=window.NET&&NET.enabled&&NET.signedIn;
     $('dlgP').innerHTML=`<h2>⚙ ${esc(t('settings'))}</h2>
@@ -531,6 +535,7 @@ async function settings(){
         <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}${P.nf>0?` (★${NICK_COST})`:''}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
       <div class="setSec"><b>${esc(t('shareTitle'))}</b><p class="ref">${esc(t('shareHint'))}</p><div class="row shareRow"><button class="btn sm wa" id="stWa">💬 WhatsApp</button><button class="btn sm" id="stShare">📤 ${esc(t('shareOther'))}</button><button class="btn sm" id="stCopy">🔗 ${esc(t('shareCopy'))}</button></div></div>
+      ${signed?`<div class="setSec"><b>👥 ${esc(t('refLbl'))}</b>${P.refBy?`<p class="ref">✓ ${esc(P.refN||'')}</p>`:`<p class="ref">${esc(t('refSetHint'))}</p><div class="row setRow"><input id="stRef" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t('refPh'))}"><button class="btn sm main" id="stRefGo">${esc(t('ok'))}</button></div>`}<p class="lgMsg${refOk?' ok':''}">${esc(refMsg)}</p></div>`:''}
       <div class="setSec"><b>${esc(t('setChar'))}</b><p class="ref">🎨 ${esc(t('lookWhere'))}</p><div class="row"><button class="btn sm" id="stReset">↺ ${esc(t('setRestart'))}</button></div>
         ${confirmReset?`<p class="lgMsg">${esc(t('restartAsk'))}</p><div class="row"><button class="btn sm" id="stResetNo">${esc(t('cancel'))}</button><button class="btn sm main" id="stResetYes">${esc(t('restartYes'))}</button></div>`:''}</div>
       ${window.NET&&NET.enabled&&!signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(t('guestNow'))}</p><div class="row"><button class="btn sm main" id="stSignIn">${esc(t('guestSignIn'))}</button></div></div>`:''}
@@ -546,6 +551,7 @@ async function settings(){
       const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
       $('stFs').onclick=()=>{toggleFullscreen();res('re')};
       
+const rg=$('stRefGo');if(rg){rg.onclick=()=>res('ref');$('stRef').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')res('ref')})}
 $('stReset').onclick=()=>res('askReset');
       const rn=$('stResetNo');if(rn)rn.onclick=()=>res('noReset');const ry=$('stResetYes');if(ry)ry.onclick=()=>res('reset');
       const si=$('stSignIn');if(si)si.onclick=()=>res('signin');
@@ -556,6 +562,14 @@ $('stReset').onclick=()=>res('askReset');
       const so=$('stOut');if(so)so.onclick=()=>$('acctOut').click();$('stX').focus()});
     if(!r)return;
     if(r==='bag'){await inventory();continue}
+    if(r==='ref'){const rn=$('stRef').value.trim();if(!rn||P.refBy)continue;
+      if(rn.toLowerCase()===String(name).toLowerCase()){refMsg=t('refSelf');refOk=false;continue}
+      let u='';try{u=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){refMsg=t('authNetwork');refOk=false;continue}
+      if(!u||u===NET.user.uid){refMsg=t(u?'refSelf':'refNone',rn);refOk=false;continue}
+      try{const box=await NET.getRefBox();if(box[u]){refMsg=t('refMutual',rn);refOk=false;continue}}catch(e){}
+      P.refBy=u;P.refN=rn;P.refSent=0;save();
+      if(P.my>=1){await refSend();refMsg=P.refSent?t('refGot',rn):t('authNetwork');refOk=!!P.refSent}else{refMsg=t('refLater');refOk=true}
+      continue}
     if(r==='askReset'){confirmReset=true;msg='';continue}
     if(r==='noReset'){confirmReset=false;continue}
     if(r==='gate'){admGate=true;continue}
@@ -590,6 +604,18 @@ async function whisperCmd(v){const m=v.match(/^\/(r|w)\s+(.*)$/i);if(!m)return;
   const mm=m[2].match(/^(\S+)\s+(.+)$/);if(!mm){say('dmHowTo');return}
   let uid=null;try{uid=window.NET&&NET.enabled?await NET.uidOf(mm[1]):null}catch(e){}
   if(!uid){say('dmNoTarget');return}await whisperTo(uid,mm[1],mm[2])}
+// ---------- 친구 추천: 새 친구가 새생활 순모임 1과를 마치면 둘 다 ★500 (추천인은 5명까지) ----------
+const REF_MAX=5,REF_STAR=500;
+async function refSend(){if(!P.refBy||P.refSent||!(window.NET&&NET.enabled&&NET.signedIn))return;
+  try{await NET.sendRef(P.refBy)}catch(e){return}
+  P.refSent=1;P.stars+=REF_STAR;save();say('refGot',P.refN||'?');dmLog(t('refGot',P.refN||'?'))}
+let refBusy=false;
+async function refCheck(){if(refBusy||!name||!(window.NET&&NET.enabled&&NET.signedIn)||$('ovMake').classList.contains('on'))return;refBusy=true;
+  try{const box=await NET.getRefBox();P.refPaid=Array.isArray(P.refPaid)?P.refPaid:[];let got=0;
+    for(const k of Object.keys(box)){if(P.refPaid.length>=REF_MAX)break;if(P.refPaid.includes(k))continue;P.refPaid.push(k);P.stars+=REF_STAR;got++}
+    if(got){save();say('refPaid');for(let i=0;i<got;i++)dmLog(t('refPaid')+(P.refPaid.length>=REF_MAX?' '+t('refMax'):''))}}
+  catch(e){}finally{refBusy=false}}
+setTimeout(refCheck,8000);setInterval(refCheck,120000);
 function startDM(){if(!(window.NET&&NET.enabled&&NET.signedIn))return;
   NET.listenDM(d=>{lastWhisper={uid:d.f,n:d.n||'?'};dmLog(`💌 ${d.n||'?'}: ${d.m}`);msg=t('dmGot',d.n||'?');msgT=200})}
 // 순간이동: 다른 맵으로만, ★100 (관리자 도구가 켜져 있으면 무료)
@@ -1121,6 +1147,7 @@ async function myFuFlow(){
   await step({who:W,body:`<div class="card"><b>${esc(t('myLeader'))}</b><p>${esc(L.tip)}</p></div>`});
   if(preview)return;
   P.my=k+1;P.ap={k,c:0,done:0};const e=20+k*6;gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  if(k===0)await refSend();
   if(P.my>=6){say('myDoneTitle');const cz=unlockCos('band');await step({title:t('myDoneTitle'),body:`<p>${esc(t('myPray'))}</p><p>${esc(t('myDoneBody'))}</p><p class="ref">📚 ${esc(L.hw)}</p>${apCard()}${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1});return}
   const nx=C().fu[k+1],nl=myReq(k+1);
   await step({title:t('myOneDone',L.t),body:`<p>${esc(t('myPray'))}</p><p class="ref">📚 ${esc(L.hw)}</p>${apCard()}<p class="ref">${esc(dL(`Action Point를 마치면 「${nx.t}」 순모임을 받을 수 있어요.`,`Finish the Action Point to have “${nx.t}”.`))}</p><p class="ref">EXP +${e}</p>`,btn:t('ok'),noStop:1});

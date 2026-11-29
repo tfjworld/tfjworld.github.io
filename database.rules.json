@@ -43,6 +43,15 @@
           ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 80 && newData.child('n').isString() && newData.child('n').val().length <= 12)"
         }
       }
+    },
+    "refBox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$from": {
+          ".write": "auth != null && auth.uid === $from && $from !== $uid && !data.exists() && !root.child('refBox/'+$from+'/'+$uid).exists() && auth.token.firebase.sign_in_provider !== 'anonymous'",
+          ".validate": "newData.isNumber()"
+        }
+      }
     }
   }
 }
