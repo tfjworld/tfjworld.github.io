@@ -237,7 +237,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -802,7 +802,8 @@ async function tutorial(){
 }
 
 // ================= 전도 (사영리 / THE FOUR) =================
-async function evangelize(npc,key){
+async function evangelize(npc,key){const comp=P.decl[key]?null:await pickCompanion();await companionStart(comp);const r=await evangelizeCore(npc,key);await companionEnd(comp);return r}
+async function evangelizeCore(npc,key){
   const pe=PERSONA[npc.id],cp=C().persona[npc.id],again=!!P.decl[key],nm=npcN(npc.id),u=C().ui,ev=C().ev;
   const who=t('evWho',nm);
   await step({who,body:`<p class="ref">${esc(cp.bio)}</p>`,npc:npcLine(nm,again?ev.again:(cp.hi||ev.hello))});
@@ -864,7 +865,7 @@ async function evangelize(npc,key){
 }
 function practiceLine(done){if(P.rank>=2)return '';return `<p class="cos">${esc(done?t('practiceDone'):t('practiceN',Math.min(P.evk.length,EV_NEED),EV_NEED))}</p>`}
 async function newConv(key,kind,nm,base){
-  delete P.decl[key];P.conv.push({k:key,fu:0,t:now(),kind,careAt:P.careClock||0,coach:0});const pd=countShare(key);
+  delete P.decl[key];P.conv.push({k:key,fu:0,t:now(),kind,careAt:P.careClock||0,coach:0,pr:0,wd:0,ev:0});const pd=countShare(key);
   const f=MAPS[P.map].lvl?2:1,e=Math.max(20,base-stats.miss*5)*f;gain(e);P.stars+=30*f;save();
   await step({title:t(kind==='seek'?'newConvTitle':'newPartnerTitle'),body:`<p>${esc(t(kind==='seek'?'newConvBody':'newPartnerBody',nm))}</p><p>${esc(t(P.rank>=4?'fuReady':'fuAfterMD'))}</p><p class="ref">EXP +${e} · ${esc(t('starsN',30*f))}${stats.miss?' · '+esc(t('missN',stats.miss)):' · '+esc(t('perfect'))}</p>${practiceLine(pd)}`,btn:t('goTogether'),noStop:1});
   await promote();
@@ -948,7 +949,7 @@ async function prayerActivity(who){
   await step({who,title:prayer.requests,body:card(prayer.requestsRef,prayer.requestsPrompt),btn:prayer.prayed});
   await step({who,title:prayer.close,body:`<p>${esc(prayer.closePrompt)}</p>`,btn:t('continue')});
 }
-async function coachDisciple(npc,c,preview=false){const nm=npcN(npc.id),n=c.coach||0;const titles=[['훈련을 향한 첫걸음','A first step toward training'],['복음 전하기 연습','Practise sharing the gospel'],['순모임 인도 연습','Practise leading a meeting']];if(n>=3){await step({who:nm,npc:npcLine(nm,dL('이제 저도 순장으로 섬기고 있어요!','I am serving as an MD now!')),btn:t('ok')});return}if(!admin&&c.coachAt!=null&&(P.careClock||0)-c.coachAt<1800){await step({who:nm,body:`<p>${esc(dL('배운 것을 실천하고 다음에 다시 만나요.','Let me practise before our next meeting.'))}</p>`,btn:t('ok')});return}await step({who:nm,title:dL(...titles[n]),body:`<p>${esc(dL('순원이 스스로 배우고 실천하도록 격려해요.','Encourage your disciple to learn and practise independently.'))}</p>`});if(n===0){await step({who:nm,title:dL('순장의 삶으로 초대하기','Invite them to the life of an MD'),body:inviteCard(nm,name,dL(`${nm.split(' ').pop()}, 이제 너도 순장의 삶으로 초대하고 싶어.`,`${nm.replace(/\s*\(.*\)$/,'')}, I want to invite you into the life of an MD.`)),btn:dL('초대장 건네기','Hand over the invitation'),noStop:1});const R=C().ui.mdCallReplies||[];if(R.length)await step({who:nm,npc:npcLine(nm,R[Math.random()*R.length|0]),btn:t('next'),noStop:1});}await step({who:nm,...QQ(n===1?C().fuDp.mid[3]:n===2?C().fuDp.mid[0]:C().fuDp.open)});c.coach=n+1;c.coachAt=P.careClock||0;if(!preview){touchCare(c);gain(25);save();}await step({who:nm,title:dL('코칭 완료','Coaching complete'),body:`<p>${c.coach}/3</p>`,btn:t('ok'),noStop:1});}
+async function coachDisciple(npc,c,preview=false){const nm=npcN(npc.id),n=c.coach||0;if(!preview&&!admin&&n===0&&!togetherDone(c)){await step({who:nm,npc:npcLine(nm,dL('순장으로 자라기 전에 기도·말씀·전도를 저 혼자서도 할 수 있게 함께해 주세요!','Before I grow as an MD, help me pray, recite the Word and share on my own!')),body:tgBadges(c)+`<p class="ref">${esc(dL('기도·말씀은 순모임에서, 전도는 동행 전도와 “혼자 전도하기”로 자라요.','Prayer and Word grow in your meetings; sharing grows through going together and “Share on their own”.'))}</p>`,btn:t('ok'),noStop:1});return}const titles=[['훈련을 향한 첫걸음','A first step toward training'],['복음 전하기 연습','Practise sharing the gospel'],['순모임 인도 연습','Practise leading a meeting']];if(n>=3){await step({who:nm,npc:npcLine(nm,dL('이제 저도 순장으로 섬기고 있어요!','I am serving as an MD now!')),btn:t('ok')});return}if(!admin&&c.coachAt!=null&&(P.careClock||0)-c.coachAt<1800){await step({who:nm,body:`<p>${esc(dL('배운 것을 실천하고 다음에 다시 만나요.','Let me practise before our next meeting.'))}</p>`,btn:t('ok')});return}await step({who:nm,title:dL(...titles[n]),body:`<p>${esc(dL('순원이 스스로 배우고 실천하도록 격려해요.','Encourage your disciple to learn and practise independently.'))}</p>`});if(n===0){await step({who:nm,title:dL('순장의 삶으로 초대하기','Invite them to the life of an MD'),body:inviteCard(nm,name,dL(`${nm.split(' ').pop()}, 이제 너도 순장의 삶으로 초대하고 싶어.`,`${nm.replace(/\s*\(.*\)$/,'')}, I want to invite you into the life of an MD.`)),btn:dL('초대장 건네기','Hand over the invitation'),noStop:1});const R=C().ui.mdCallReplies||[];if(R.length)await step({who:nm,npc:npcLine(nm,R[Math.random()*R.length|0]),btn:t('next'),noStop:1});}await step({who:nm,...QQ(n===1?C().fuDp.mid[3]:n===2?C().fuDp.mid[0]:C().fuDp.open)});c.coach=n+1;c.coachAt=P.careClock||0;if(!preview){touchCare(c);gain(25);save();}await step({who:nm,title:dL('코칭 완료','Coaching complete'),body:`<p>${c.coach}/3</p>`,btn:t('ok'),noStop:1});}
 async function fourGenerationsFlow(who,preview=false){
   const disciple=P.conv.find(c=>c.fu>=6&&c.coach>=3);
   const title=dL('영적 4세대','Four spiritual generations');
@@ -972,6 +973,61 @@ async function fourGenerationsFlow(who,preview=false){
 }
 async function leadershipFlow(who,preview=false){const ready=P.conv.filter(c=>(c.coach||0)>=3);if(!preview&&(P.rank===5||!ready.length)){await step({who,title:dL('리더십 순장의 길','Path to leadership MD'),body:`<p>${esc(dL('기초 순모임을 마친 순원과 세 번의 코칭을 진행하세요.','Coach a disciple who has completed all six meetings through three sessions.'))}</p><p>${ready.length}/1</p>`,btn:t('ok')});return}await step({who,title:dL('리더십 순장으로 헌신','Commit as a leadership MD'),body:`<p>${esc(ready[0]?npcName(ready[0].k):dL('코칭한 순장','Coached MD'))} · ${esc(dL('순장으로 성장','Grown as an MD'))}</p><p>${esc(dL('새로운 순장들을 격려하고 코칭하며 제자화의 다음 세대를 섬겨요.','Serve the next generation by encouraging and coaching new MDs.'))}</p>`,btn:dL('헌신합니다','I commit')});if(!preview){P.rank=5;gain(100);save();}await step({who,title:dL('리더십 순장(ML)','Leadership MD (ML)'),body:`<p>${esc(dL('순장 코칭의 첫 열매를 맺었어요.','You have seen your first fruit of MD coaching.'))}</p>`,btn:t('ok'),noStop:1});}
 
+
+// ================= 순원과 함께하기: 기도로 기도를, 말씀으로 말씀을, 전도로 전도를 =================
+const PH=()=>[dL('내가 먼저','I go first'),dL('함께','Together'),dL('순원 혼자','On their own')];
+function isLegacy(c){return c.pr===undefined}
+function tg(c,f){return isLegacy(c)?3:(c[f]|0)}
+function togetherDone(c){return tg(c,'pr')>=3&&tg(c,'wd')>=3&&tg(c,'ev')>=3}
+function tgBadges(c){if(isLegacy(c))return '';const b=(ic,l,f)=>`<span class="tgB ${tg(c,f)>=3?'ok':''}">${ic} ${esc(l)} ${tg(c,f)}/3</span>`;
+  return `<div class="tgRow">${b('🙏',dL('기도','Prayer'),'pr')}${b('📖',dL('말씀','Word'),'wd')}${b('🤝',dL('전도','Sharing'),'ev')}</div>`}
+function tgHead(icon,title,ph,nm){return `<p class="who">${icon} ${esc(title)} · ${esc(PH()[ph])}</p><div class="vSteps">${PH().map((n,i)=>`<span class="${i<ph?'on':i===ph?'now':''}">${esc(n)}</span>`).join('')}</div>`}
+function actsLines(nm){const n=nm.split(' ').pop().replace(/\s*\(.*\)$/,'');return lang==='ko'?
+  ['찬양: 하나님, 언제나 신실하신 주님을 찬양합니다.','고백: 이번 주 제 마음대로 했던 것을 고백합니다. 용서해 주세요.',`감사: ${n}와 함께 말씀을 나누게 하셔서 감사합니다.`,`간구: ${n}가 말씀 안에서 날마다 자라게 도와주세요.`]:
+  ['Adoration: Lord, we praise You because You are always faithful.','Confession: I confess the times I went my own way this week. Please forgive me.',`Thanksgiving: Thank You that I can share Your Word with ${n}.`,`Supplication: Please help ${n} grow in Your Word every day.`]}
+async function togetherPrayer(nm,c,ph){const L=actsLines(nm),T=dL('기도로 기도를 가르쳐요','Teaching prayer by praying');
+  if(ph===0){const r=await tilesGame(tgHead('🙏',T,0),`<p class="ref">${esc(dL('내가 먼저 ACTS 순서로 기도해 보여요. 찬양 → 고백 → 감사 → 간구 순서로 눌러요.','Show them how: pray in ACTS order — Adoration → Confession → Thanksgiving → Supplication.'))}</p>`,shuffle(L),L,dL('건너뛰기','Skip'));if(!r.ok)return false;
+    await step({who:nm,npc:npcLine(nm,dL('아, 기도에도 이런 순서가 있구나. 다음엔 저도 같이 해 볼게요!','Oh, so prayer can follow this pattern. Next time I want to try too!')),btn:t('amen'),noStop:1});return true}
+  if(ph===1){await step({who:nm,body:tgHead('🙏',T,1),...QQ({q:dL('한 줄씩 번갈아 기도해요. 내가 먼저 찬양으로 시작해요.','Take turns line by line. You begin with adoration.'),ok:L[0].replace(/^[^:]*:\s*/,''),bad:[dL('하나님, 왜 이번 주에 일이 잘 안 풀렸나요?','God, why did nothing go right this week?'),dL('빨리 끝내고 밥 먹으러 가요.','Let us finish quickly and go eat.')]})});
+    await step({who:nm,npc:npcLine(nm,dL('하나님, 이번 주에 친구에게 짜증 낸 것을 고백해요. 용서해 주세요.','God, I confess I was irritated with my friend this week. Please forgive me.')),btn:t('next'),noStop:1});
+    await step({who:nm,...QQ({q:dL('이번엔 내 차례, 감사 기도예요.','Your turn again — thanksgiving.'),ok:L[2].replace(/^[^:]*:\s*/,''),bad:[dL('감사할 게 별로 없네요.','There is not much to be thankful for.'),dL('저는 기도를 잘 못해서 넘어갈게요.','I am not good at praying, so I will skip.')]})});
+    await step({who:nm,npc:npcLine(nm,dL('제가 마무리할게요. 이번 주에도 말씀대로 살아가게 도와주세요. 예수님의 이름으로 기도합니다. 아멘!','Let me close. Help us live by Your Word this week. In Jesus’ name, amen!')),btn:t('amen'),noStop:1});return true}
+  await step({who:nm,body:tgHead('🙏',T,2),npc:npcLine(nm,dL('오늘은 제가 기도를 인도해 볼게요. 하나님, 언제나 우리를 사랑해 주셔서 찬양합니다. 그리고… 음…','Today I will lead us in prayer. God, we praise You for always loving us. And… um…')),...QQ({q:dL('순원이 기도하다 잠깐 말이 막혔어요.','Your disciple pauses, unsure what to say next.'),ok:dL('조용히 기다리며 마음으로 함께 기도한다','Wait quietly and pray along in your heart'),bad:[dL('내가 대신 기도를 마무리한다','Finish the prayer for them'),dL('다음 순서로 넘어가자고 한다','Suggest moving on')],fb:dL('기도는 기도로 배워요. 순원이 스스로 기도할 기회를 지켜 줘요.','We learn prayer by praying. Protect their chance to pray.')})});
+  await step({who:nm,npc:npcLine(nm,dL('…이번 주에 만날 친구에게도 예수님을 전할 용기를 주세요. 예수님의 이름으로 기도합니다. 아멘!','…Give me courage to share Jesus with the friend I meet this week. In Jesus’ name, amen!')),btn:t('amen'),noStop:1});return true}
+async function togetherWord(nm,c,ph,k){const id=(AP_DEF[k]||{}).v,v=(C().verses||[]).find(x=>x.id===id);if(!v)return false;const T=dL('말씀으로 말씀을 가르쳐요','Teaching the Word with the Word'),ch=vChunks(v.text);
+  if(ph===0){const r=await tilesGame(tgHead('📖',T,0),`<p class="ref">${esc(dL(`이번 과 말씀 ${v.ref}을(를) 내가 먼저 암송해 보여요. 조각을 순서대로 눌러요.`,`Recite this lesson’s verse, ${v.ref}, for them first. Tap the pieces in order.`))}</p>`,shuffle(ch),ch,dL('건너뛰기','Skip'));if(!r.ok)return false;
+    await step({who:nm,npc:npcLine(nm,dL('와, 다 외우셨어요? 저도 외워 보고 싶어요!','Wow, you know it by heart? I want to memorise it too!')),btn:t('next'),noStop:1});return true}
+  if(ph===1){const h=Math.ceil(ch.length/2),first=ch.slice(0,h).join(' '),rest=ch.slice(h);
+    const r=await tilesGame(tgHead('📖',T,1)+`<div class="npc"><b>${esc(nm)}</b> · ${esc(first)}…</div>`,`<p class="ref">${esc(dL(`순원이 ${v.ref} 앞부분을 외웠어요. 뒷부분을 함께 이어 가요.`,`Your disciple recited the start of ${v.ref}. Finish it together.`))}</p>`,shuffle(rest),rest,dL('건너뛰기','Skip'));if(!r.ok)return false;
+    await step({who:nm,npc:npcLine(nm,dL('같이 하니까 금방 외워져요!','Doing it together makes it stick!')),btn:t('next'),noStop:1});return true}
+  const w=vWords(v.text),cands=w.map((x,i)=>[x,i]).filter(([x,i])=>i>0&&x.replace(/[.,;:!?—“”"]/g,'').length>=(lang==='ko'?2:4));const [right,ix]=cands[Math.random()*cands.length|0]||[w[1],1];
+  const pool=[];for(const o of C().verses)if(o.id!==v.id)for(const x of vWords(o.text))if(x.length>=2&&x!==right)pool.push(x);const wrong=pool[Math.random()*pool.length|0];
+  const said=w.map((x,i)=>i===ix?wrong:x).join(' ');
+  await step({who:nm,body:tgHead('📖',T,2),npc:npcLine(nm,said),...QQ({q:dL(`순원이 ${v.ref}을(를) 혼자 암송했는데 한 곳이 달라요. 어떻게 도와줄까요?`,`Your disciple recited ${v.ref} alone, but one word is off. How do you help?`),ok:dL(`잘했다고 칭찬하고 “${wrong}” 대신 “${right}”라고 부드럽게 알려 준다`,`Praise them, then gently say it is “${right}”, not “${wrong}”`),bad:[dL('틀렸으니 처음부터 다시 하라고 한다','Tell them it is wrong and to start over'),dL('틀린 건 그냥 넘어간다','Let the mistake pass')]})});
+  await step({who:nm,npc:npcLine(nm,dL('고마워요! 이제 저도 이 말씀을 다른 친구에게 전해 줄 수 있겠어요.','Thanks! Now I can pass this verse on to a friend too.')),btn:t('next'),noStop:1});return true}
+async function togetherStep(nm,c,k){if(isLegacy(c))return;const ph=k<2?0:k<4?1:2;
+  if(tg(c,'wd')<=ph&&await togetherWord(nm,c,ph,k))c.wd=Math.max(c.wd|0,ph+1);
+  if(tg(c,'pr')<=ph&&await togetherPrayer(nm,c,ph))c.pr=Math.max(c.pr|0,ph+1);save()}
+// 동행 전도: 내가 먼저(보여 주기) → 함께(순원이 읽고 내가 돕기)
+async function pickCompanion(){const list=P.conv.filter(c=>!isLegacy(c)&&c.fu>=2&&(c.ev|0)<2);if(!list.length)return null;
+  const r=await step({title:dL('🤝 동행 전도','🤝 Share together'),body:`<p class="ref">${esc(dL('전도로 전도를 가르쳐요. 함께 갈 순원을 데려갈까요?','We teach evangelism by evangelising. Bring a disciple along?'))}</p>`,keep:1,noStop:1,opts:[...list.map(c=>({t:`${npcName(c.k)} · ${PH()[c.ev|0]}`,ok:1,v:c.k})),{t:dL('이번엔 혼자 갈게요','I will go alone this time'),ok:1,v:''}]});
+  return r&&r.v?P.conv.find(c=>c.k===r.v):null}
+async function companionStart(comp){if(!comp)return;const cn=npcName(comp.k);
+  if((comp.ev|0)===0)await step({who:cn,npc:npcLine(cn,dL('옆에서 잘 보고 배울게요!','I will watch closely and learn!')),btn:t('next'),noStop:1});
+  else await step({who:cn,npc:npcLine(cn,dL('이번엔 제가 4영리를 읽어 볼게요. 떨려요…','This time I will read the Four Spiritual Laws. I am nervous…')),...QQ({q:dL('순원이 4영리를 읽어요. 나는 어떻게 할까요?','Your disciple reads the booklet. What do you do?'),ok:dL('기도하며 지켜보고, 막히는 부분만 살짝 돕는다','Pray, watch, and help only where they get stuck'),bad:[dL('답답하면 내가 대신 읽는다','Take over if it is slow'),dL('끝나고 틀린 부분을 하나하나 지적한다','Point out every mistake afterwards')]})})}
+async function companionEnd(comp){if(!comp)return;const cn=npcName(comp.k),was=comp.ev|0;comp.ev=Math.min(2,was+1);gain(15);save();
+  await step({who:cn,npc:npcLine(cn,was===0?dL('4영리를 그대로 읽어 주는 게 정말 중요하네요. 다음엔 제가 읽어 볼게요!','Reading the booklet just as it is really matters. Next time I will read!'):dL('떨렸는데 함께하니까 할 수 있었어요. 이제 혼자서도 해 볼게요!','I was nervous, but together I could do it. Now I want to try on my own!')),body:tgBadges(comp),btn:t('amen'),noStop:1})}
+// 순원 혼자 전도 → 영적 3세대
+async function discipleShares(c){const cn=npcName(c.k),m=MAPS[P.map];
+  const target=(m.npcs||[]).find(n=>PERSONA[n.id]&&PERSONA[n.id].kind==='seek'&&!convOf(P.map+':'+n.id)&&!P.decl[P.map+':'+n.id]&&!P.conv.some(x=>(x.g3||[]).includes(P.map+':'+n.id)));
+  if(!target){await step({who:cn,npc:npcLine(cn,dL('여기엔 아직 복음을 듣지 못한 친구가 없어요. 캠퍼스로 가서 함께 찾아봐요!','Everyone here has heard already. Let us look for friends on a campus!')),btn:t('ok'),noStop:1});return}
+  const tn=npcN(target.id),T=dL('전도로 전도를 가르쳐요','Teaching evangelism by evangelising');
+  await step({who:cn,body:tgHead('🤝',T,2),npc:npcLine(cn,dL(`제가 ${tn}에게 4영리를 전해 볼게요. 기도해 주세요!`,`I will share the Four Spiritual Laws with ${tn}. Please pray for me!`)),...QQ({q:dL('순원이 혼자 전하러 가요. 나는?','Your disciple goes to share alone. You…'),ok:dL('순원과 그 친구를 위해 기도하며 기다린다','Pray for them both and wait'),bad:[dL('불안해서 따라가 대신 말한다','Follow and speak for them'),dL('결과만 나중에 물어본다','Just ask about the result later')]})});
+  const yes=Math.random()<.6;
+  await step({who:cn,npc:npcLine(cn,yes?dL(`${tn}가 예수님을 영접했어요! 제가 순모임을 해 주기로 했어요!`,`${tn} received Christ! I am going to follow them up!`):dL(`${tn}는 나중에 더 생각해 보겠대요… 제가 뭘 잘못했을까요?`,`${tn} wants to think about it more… Did I do something wrong?`)),...QQ({q:yes?dL('순원에게 해 줄 말은?','What do you tell your disciple?'):dL('실망한 순원에게 해 줄 말은?','What do you tell your discouraged disciple?'),ok:dL('성령의 능력으로 전하고 결과는 하나님께 맡기는 것이 성공적인 전도야. 정말 잘했어!','Sharing in the Spirit’s power and leaving the results to God is successful witnessing. Well done!'),bad:[dL('다음엔 더 강하게 설득해 보자','Next time, push harder'),dL('영접해야만 성공한 거야','It only counts if they accept')]})});
+  c.ev=3;if(yes){c.g3=[...(c.g3||[]),P.map+':'+target.id];P.g3=(P.g3|0)+1;msg=dL('🌱 영적 3세대가 생겼어요!','🌱 A third spiritual generation!');msgT=240;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40})}
+  gain(40);save();await step({title:dL('🤝 전도로 전도를 가르쳤어요','🤝 You taught evangelism by evangelising'),body:`<p>${esc(dL(`${cn}가 혼자 복음을 전했어요. 이제 순장으로 자랄 준비가 됐어요.`,`${cn} shared the gospel on their own and is ready to grow as an MD.`))}</p>${tgBadges(c)}<p class="ref">EXP +40</p>`,btn:t('thanks'),noStop:1})}
+function g3Of(key){for(const c of P.conv)if((c.g3||[]).includes(key))return c;return null}
 async function followUp(npc,c,preview=false){
   const k=c.fu,nm=npcN(npc.id),L=C().fu[k],D=C().fuDp,who=t('fuWho',nm,k+1,L.t);
   await step({who,npc:npcLine(nm,C().fuLines[k]),body:`<div class="card"><b>${esc(t('fuGoal'))}</b>${list(L.goal)}</div>`});
@@ -983,6 +1039,7 @@ async function followUp(npc,c,preview=false){
   const nb=C().nb[k];await step({who,npc:npcLine(nm,nb.q),q:t('nbQ'),opts:[{t:nb.a,ok:1},...nb.bad.map(b=>({t:b,fb:t('nbFb')}))]});
   await step({who,body:`<div class="card"><b>${esc(t('fuTip'))}</b><p>${esc(L.tip)}</p></div><p class="ref">${esc(t('fuHw',L.hw))}</p>`});
   await lessonActivity(who,k,L);
+  if(!preview)await togetherStep(nm,c,k);
   await step({who,...QQ(D.close)});
   if(preview)return;
   touchCare(c);c.fu++;c.t=now();const e=30*(MAPS[P.map].lvl?2:1);gain(e);save();
@@ -1322,10 +1379,11 @@ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 function vInitials(tx){if(lang==='ko')return [...tx.replace(/[“”"]/g,'')].map(ch=>{const c=ch.charCodeAt(0);return c>=0xac00&&c<=0xd7a3?CHO[Math.floor((c-0xac00)/588)]:ch}).join('');
   return vWords(tx).map(w=>w.replace(/^([^A-Za-z]*[A-Za-z])[A-Za-z'’]*/,'$1')).join(' ')}
 function vHead(v,st){return `<p class="who">📖 ${esc(v.ref)} · ${esc(U().wpStages[st])}</p><div class="vSteps">${U().wpStages.map((n,i)=>`<span class="${i<st?'on':i===st?'now':''}">${i+1}</span>`).join('')}</div>`}
-function vTiles(v,st,hint,tiles,answer){return new Promise(res=>{let got=0,miss=0,bad=-1;const used=new Set();
-  const paint=()=>{$('dlgP').innerHTML=`${vHead(v,st)}${hint}<div class="vAns">${answer.slice(0,got).map(x=>`<span>${esc(x)}</span>`).join('')}${got<answer.length?'<i>…</i>':''}</div>
+function vTiles(v,st,hint,tiles,answer){return tilesGame(vHead(v,st),hint,tiles,answer)}
+function tilesGame(head,hint,tiles,answer,closeLbl){return new Promise(res=>{let got=0,miss=0,bad=-1;const used=new Set();
+  const paint=()=>{$('dlgP').innerHTML=`${head}${hint}<div class="vAns">${answer.slice(0,got).map(x=>`<span>${esc(x)}</span>`).join('')}${got<answer.length?'<i>…</i>':''}</div>
     <div class="vTiles">${tiles.map((x,i)=>`<button class="vt ${used.has(i)?'used':''} ${bad===i?'bad':''}" data-i="${i}" ${used.has(i)?'disabled':''}>${esc(x)}</button>`).join('')}</div>
-    <div class="row"><span class="ref">${miss?esc(t('wpMiss',miss)):''}</span><button class="btn" id="vX">${esc(U().wpBack)}</button></div>`;
+    <div class="row"><span class="ref">${miss?esc(t('wpMiss',miss)):''}</span><button class="btn" id="vX">${esc(closeLbl||U().wpBack)}</button></div>`;
     $('dlgP').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;bad=-1;if(tiles[i]===answer[got]){used.add(i);got++;paint();if(got===answer.length)setTimeout(()=>res({ok:1,miss}),500)}else{miss++;bad=i;paint()}});
     $('vX').onclick=()=>res({ok:0})};paint()})}
 function vRead(v){return new Promise(res=>{$('dlgP').innerHTML=`${vHead(v,0)}<p class="ref">${esc(U().wpReadHint)}</p><div class="card vCard"><p>${esc(v.text)}</p></div><div class="row"><button class="btn" id="vX">${esc(U().wpBack)}</button><button class="btn main" id="vOk">${esc(U().wpReadBtn)}</button></div>`;
@@ -1369,7 +1427,7 @@ async function inventory(){
         const st=discipleCare(c)<=40?dL("쉬는 중","Resting"):c.fu>=6?t('fuComplete'):P.rank<4?t('fuAfterMDShort'):w>0?t('fuNextIn',C().fu[c.fu].t,w):t('fuCanMeet',C().fu[c.fu].t);
         return `<div class="li col"><div class="sp"><b>${esc(npcName(c.k))}</b><span>${esc(t(c.kind==='seek'?'kindSeek':'kindSfl'))} · ${esc(mapName(mid))}</span></div>
         <div class="prog">${C().fu.map((f,i)=>`<span class="${i<c.fu?'on':''}" title="${esc(f.t)}">${i+1}</span>`).join('')}</div>
-        <span class="ref">${esc(t('fuProg',c.fu))} · ${esc(st)} · ♥ ${discipleCare(c)}%${c.fu>=6?` · ${dL("코칭","Coaching")} ${c.coach||0}/3`:""}</span><div class="navActions"><button class="navAction" data-guide="${esc(c.k)}">${navL("⌖ 찾아가기","⌖ Find")}</button>${mid!==P.map?`<button class="navAction navPaid" data-go="${esc(c.k)}">${navL("바로 가기","Go now")} ${admin?navL("무료","Free"):"★100"}</button>`:""}</div></div>`}).join('')}</div>`:`<p>${esc(t('noConv'))}</p>`;
+        <span class="ref">${esc(t('fuProg',c.fu))} · ${esc(st)} · ♥ ${discipleCare(c)}%${c.fu>=6?` · ${dL("코칭","Coaching")} ${c.coach||0}/3`:""}</span>${tgBadges(c)}<div class="navActions">${!isLegacy(c)&&c.fu>=4&&(c.ev|0)===2?`<button class="navAction" data-solo="${esc(c.k)}">${navL('🤝 혼자 전도하기','🤝 Share on their own')}</button>`:''}<button class="navAction" data-guide="${esc(c.k)}">${navL("⌖ 찾아가기","⌖ Find")}</button>${mid!==P.map?`<button class="navAction navPaid" data-go="${esc(c.k)}">${navL("바로 가기","Go now")} ${admin?navL("무료","Free"):"★100"}</button>`:""}</div></div>`}).join('')}</div>`:`<p>${esc(t('noConv'))}</p>`;
       const pr=Object.keys(P.decl);if(pr.length)body+=`<p class="who" style="margin-top:10px">${esc(t('prayListTitle'))}</p><div class="list">${pr.map(k=>`<div class="li">${esc(npcName(k))}<span>${esc(t('visitAgain'))}</span></div>`).join('')}</div>`;
     }else if(tab==='word'){body=verseTab();
     }else if(tab==='wear'){
@@ -1383,13 +1441,13 @@ async function inventory(){
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
-      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
+      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
     }
     $('dlgP').innerHTML=`<div class="sp"><h2>${esc(t('bag'))}</h2><div class="langs">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div><div class="row tabs">${tabs.map(([k,l])=>`<button class="btn ${k===tab?'main':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${body}<div class="row"><button class="btn main" id="iX">${esc(t('close'))}</button></div>`;
     const wp=$('wPv');if(wp){const x=wp.getContext('2d');x.save();x.scale(2,2);drawChar(x,30,66,look,1,0,{wear:P.wear});x.restore()}
     $('dlgP').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.dataset.w;P.wear=P.wear.includes(id)?P.wear.filter(x=>x!==id):[...P.wear,id];save();pushPresence(true);b.dispatchEvent(new CustomEvent('re',{bubbles:true}))});
-    const r=await new Promise(res=>{$('dlgP').addEventListener('re',()=>res(tab),{once:true});$('iX').onclick=()=>res(null);$('dlgP').querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{navSet(b.dataset.guide);res(null)});$('dlgP').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>res(['go',b.dataset.go]));$('dlgP').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>res(b.dataset.tab));$('dlgP').querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>res(['vs',b.dataset.vs]));$('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res(tab)});$('iX').focus()});
-    if(!r)return;if(Array.isArray(r)&&r[0]==='vs'){const v=C().verses.find(x=>x.id===r[1]);if(v)await verseGame(v);tab='word';continue}if(Array.isArray(r)&&r[0]==='go'){const key=r[1],mid=key.split(':')[0];const answer=await step({title:navL('바로 가기','Travel now'),body:`<p>${esc(mapName(mid))} · ${admin?navL('무료','Free'):'★100'}</p>`,keep:1,noStop:1,opts:[{t:navL('이동','Travel'),v:1,ok:1},{t:t('cancel'),v:0,ok:1}]});if(answer.v){const err=tpTo(mid);if(err){msg=err;msgT=180;}else{navSet(key);return;}}continue;}tab=r;
+    const r=await new Promise(res=>{$('dlgP').addEventListener('re',()=>res(tab),{once:true});$('iX').onclick=()=>res(null);$('dlgP').querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{navSet(b.dataset.guide);res(null)});$('dlgP').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>res(['go',b.dataset.go]));$('dlgP').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>res(b.dataset.tab));$('dlgP').querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>res(['vs',b.dataset.vs]));$('dlgP').querySelectorAll('[data-solo]').forEach(b=>b.onclick=()=>res(['solo',b.dataset.solo]));$('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res(tab)});$('iX').focus()});
+    if(!r)return;if(Array.isArray(r)&&r[0]==='solo'){const c=P.conv.find(x=>x.k===r[1]);if(c)await discipleShares(c);tab='conv';continue}if(Array.isArray(r)&&r[0]==='vs'){const v=C().verses.find(x=>x.id===r[1]);if(v)await verseGame(v);tab='word';continue}if(Array.isArray(r)&&r[0]==='go'){const key=r[1],mid=key.split(':')[0];const answer=await step({title:navL('바로 가기','Travel now'),body:`<p>${esc(mapName(mid))} · ${admin?navL('무료','Free'):'★100'}</p>`,keep:1,noStop:1,opts:[{t:navL('이동','Travel'),v:1,ok:1},{t:t('cancel'),v:0,ok:1}]});if(answer.v){const err=tpTo(mid);if(err){msg=err;msgT=180;}else{navSet(key);return;}}continue;}tab=r;
   }
 }
 
@@ -1410,6 +1468,7 @@ function talk(npc){
   if(npc.role==='salon'||npc.role==='tailor')return flow(styleShop,npc.role);
   if(npc.role==='agent')return flow(travelAgent);
   const key=P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
+  const g3=PERSONA[npc.id]&&g3Of(key);if(g3){dlgFaceNext={look:npc.look,name:nm};return flow(async()=>{await step({who:nm,npc:npcLine(nm,dL(`${npcName(g3.k)} 덕분에 예수님을 만났어요! 요즘 ${npcName(g3.k).split(' ').pop()}랑 순모임을 하고 있어요.`,`I met Jesus through ${npcName(g3.k)}! We meet for follow-up every week now.`)),btn:t('amen'),noStop:1})})}
   dlgFaceNext={look:npc.look,name:nm,book:npc.role==='nltc'||npc.role==='guide'||npc.role==='mentor'};
   if(npc.role==='mentor'){
     if(admin)return flow(async()=>{
