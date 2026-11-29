@@ -526,7 +526,7 @@ async function settings(){
   for(;;){
     const signed=window.NET&&NET.enabled&&NET.signedIn;
     $('dlgP').innerHTML=`<h2>⚙ ${esc(t('settings'))}</h2>
-      <div class="setSec"><b>${esc(t('setBag'))}</b><p class="ref">${esc(t('setBagHint'))}</p><div class="row"><button class="btn sm main" id="stBag">🎒 ${esc(t('setBagOpen'))}</button></div></div>
+      
       <div class="setSec"><b>${esc(t('setNick'))}</b><p class="ref">${esc(t('nickRuleShort'))} ${esc(P.nf>0?t('nickCostNote',NICK_COST,Math.floor(P.stars)):t('nickFreeNote'))}</p>
         <div class="row setRow"><input id="stNick" type="text" maxlength="12" autocomplete="off" value="${esc(name)}"><button class="btn main" id="stNickGo">${esc(t('setNickBtn'))}${P.nf>0?` (★${NICK_COST})`:''}</button></div>
         <p class="lgMsg${ok?' ok':''}" id="stMsg">${esc(msg)}</p></div>
@@ -545,7 +545,7 @@ async function settings(){
       $('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res('re')});
       const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
       $('stFs').onclick=()=>{toggleFullscreen();res('re')};
-      $('stBag').onclick=()=>res('bag');
+      
 $('stReset').onclick=()=>res('askReset');
       const rn=$('stResetNo');if(rn)rn.onclick=()=>res('noReset');const ry=$('stResetYes');if(ry)ry.onclick=()=>res('reset');
       const si=$('stSignIn');if(si)si.onclick=()=>res('signin');
@@ -818,6 +818,7 @@ async function evangelize(npc,key){
     await step({who,npc:npcLine(nm,ev.heardReply)});
   }
   if(!again)await step({who,...QQ(tool==='four'?ev.howFour:ev.howLaws)});
+  if(tool==='laws'&&!again)await step({who,...QQ({q:dL('책자를 펴고 가장 먼저 할 말은?','You open the booklet. What do you say first?'),ok:`“${C().laws[0].head}.”`,bad:[dL('“사람은 누구나 죄인이에요. 그래서 회개해야 해요.”','“Everyone is a sinner, so you need to repent.”'),dL('“혹시 교회 다니세요?”','“Do you go to church?”')],fb:dL('4영리는 긍정적인 말로 시작해요. 제1원리를 그대로 읽어요.','The Four Spiritual Laws begin with good news. Read Law 1 just as it is written.')})});
   for(let i=0;i<4;i++){
     await step({who,body:`<p>${esc(t('readTogether'))}</p>${tool==='four'?fourCard(i):lawCard(i)}`});
     if(pe.interrupt&&pe.interrupt.at===i&&!again)await step({who,npc:npcLine(nm,C().apol[pe.interrupt.a].q),...QQ(ev.interrupt)});
