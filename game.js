@@ -202,6 +202,9 @@ const FIELD_LINKS=[['field','field2'],['uct_f','su_f','ufs_f','up_f','wits_f'],[
         if(!po.y&&m.portals.some(q=>!q.y&&Math.abs(q.x-po.x)<160))po.x=Math.min(m.w-120,po.x+220);
         if(MAPS[to].town==='sunjang')po.gate='sunjang';
         m.portals.push(po)})})}})();
+MAPS.garden={w:2300,bg:'garden',safe:1,spawn:220,plats:[L(1180,350,200)],ropes:[],
+  npcs:[{id:'jesus',x:760,role:'jesus',look:[2,4,1,6,0,0,1,6]}],portals:[{x:90,to:'sunjang'}]};
+MAPS.sunjang.portals.push({x:1360,y:330,to:'garden'});
 MAPS.sky={w:1500,bg:'sky',safe:1,spawn:300,plats:[L(520,370,200),L(900,300,220)],ropes:[],npcs:[],portals:[{x:140,to:'town'}]};
 // Regional field connections, ground-level and reciprocal.
 
@@ -237,7 +240,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[]}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],furn:P.furn&&typeof P.furn==='object'?P.furn:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -247,10 +250,10 @@ const rankRow=()=>({n:String(name||'').slice(0,10),lv:P.lv|0,exp:Math.floor(P.ex
 const nltcReq=i=>1+Math.floor(i/2);
 const myReq=i=>1+Math.floor(i/2);
 const FU_WAIT=45000,DECL_WAIT=60000,EV_NEED=3;
-const NLTC_N=()=>C().nltc.length,canShare=()=>admin||P.rank>=2||P.nltc>=NLTC_N();
+const NLTC_N=()=>C().nltc.length,SHARE_FROM=5,canShare=()=>admin||P.rank>=2||(P.rank>=1&&P.nltc>=Math.min(SHARE_FROM,NLTC_N()));
 // 거절 확률: 처음 전할 때는 사람마다 다르고, 다시 찾아가도 거절할 수 있어요
 const DECLINE={yes:.35,no:.55,no2:.85},DECLINE_AGAIN=.4,DECLINE_SFL=.35,DECLINE_SFL_AGAIN=.25;
-function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);apTick('share');if(P.rank<2&&P.evk.length===EV_NEED){say('practiceDoneMsg');return true}}return false}
+function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);apTick('share');if(P.rank<2&&P.evk.length>=EV_NEED&&P.nltc>=NLTC_N()&&!P._pdSaid){P._pdSaid=1;say('practiceDoneMsg');return true}}return false}
 
 // ================= 입력 =================
 const km={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray'};
@@ -631,7 +634,7 @@ function tpTo(m){if(!canReach(m))return t('tpLocked',mapName(m));if(m===P.map)re
 // 순간이동: 지금 내 단계로 갈 수 있는 곳만
 function canReach(m){if(!MAPS[m])return false;if(admin)return true;if(m==='sky')return false;if(/^isle/.test(m))return true;
   if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
-  if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2')return true;return !gateCheck('world')}
+  if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2'||m==='garden')return true;return !gateCheck('world')}
 // 랭킹에서 누른 사람 정보: 캐릭터 · 직분 · 기록 · 접속 위치 + 이동 · 쪽지
 async function rankProfile(r,onl){if(!r)return null;
   const R={...r,lv:+r.lv||0,cv:+r.cv||0,fu:+r.fu||0,st:+r.st||0,r:Math.max(0,Math.min(C().ranks.length-1,Math.trunc(+r.r)||0))};
@@ -790,7 +793,7 @@ function step(o){return new Promise((res,rej)=>{
    ${opts?`<div class="opts">${opts.map((x,i)=>`<button class="btn" data-o="${i}">${esc(x.t)}</button>`).join('')}</div>`:''}
    <div class="fb" id="sfb"></div><div class="row">${o.noStop?'':`<button class="btn" id="sX">${esc(o.stopLabel||t('stop'))}</button>`}${opts?'':`<button class="btn main" id="sN">${esc(o.btn||t('next'))}</button>`}</div>`;
   $('dlgP').innerHTML=dlgFace?`<div class="npcwin"><div class="por"><canvas width="96" height="112"></canvas><span>${esc(dlgFace.name)}</span></div><div class="npcbody">${inner}</div></div>`:inner;
-  if(dlgFace){const pc=$('dlgP').querySelector('.por canvas').getContext('2d');pc.save();pc.scale(1.9,1.9);drawChar(pc,25.3,57,dlgFace.look,1,0,{book:!!dlgFace.book});pc.restore()}
+  if(dlgFace){const pc=$('dlgP').querySelector('.por canvas').getContext('2d');pc.save();pc.scale(1.9,1.9);drawChar(pc,25.3,57,dlgFace.look,1,0,{book:!!dlgFace.book});if(dlgFace.jesus)jesusSash(pc,25.3,57,1);pc.restore()}
   const x=$('sX');if(x)x.onclick=()=>rej('stop');
   const n=$('sN');if(n){n.onclick=()=>res(true);n.focus()}
   $('dlgP').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const c=opts[+b.dataset.o];
@@ -1538,6 +1541,7 @@ function talk(npc){
   if(PERSONA[npc.id])apTick('talk');
   if(npc.role==='salon'||npc.role==='tailor')return flow(styleShop,npc.role);
   if(npc.role==='agent')return flow(travelAgent);
+  if(npc.role==='jesus'){dlgFaceNext={look:npc.look,name:npcN('jesus'),jesus:1};return flow(jesusFlow)}
   const key=P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
   const g3=PERSONA[npc.id]&&g3Of(key);if(g3){dlgFaceNext={look:npc.look,name:nm};return flow(async()=>{await step({who:nm,npc:npcLine(nm,dL(`${npcName(g3.k)} 덕분에 예수님을 만났어요! 요즘 ${npcName(g3.k).split(' ').pop()}랑 순모임을 하고 있어요.`,`I met Jesus through ${npcName(g3.k)}! We meet for follow-up every week now.`)),btn:t('amen'),noStop:1})})}
   dlgFaceNext={look:npc.look,name:nm,book:npc.role==='nltc'||npc.role==='guide'||npc.role==='mentor'};
@@ -1589,6 +1593,7 @@ function talk(npc){
   return flow(pe.kind==='sfl'?sfl:evangelize,npc,key);
 }
 function npcMark(n){
+  if(n.role==='jesus')return !penseeToday()?'♥':'';
   if(n.role==='agent')return '✈';if(n.role==='salon')return '✂';if(n.role==='tailor')return '♧';
   if(n.role==='mentor')return P.rank<1?'?':P.my<6&&P.lv>=myReq(P.my)?'♥':'';
   if(n.role==='guide')return P.rank<1?'?':'';
@@ -1645,6 +1650,128 @@ function enterMap(id,fromId){
   if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:id});save();pushPresence(true);
   if(id==='sunjang')maybeInvite();
 }
+
+// ================= 쉼의 동산 (Lv.5) =================
+// 예수님 목공방: 같이 가구를 만들고(나중에 내 집에 놓아요), 하루 한 번 쉬면 HP·MP 회복 + 평안(10분 EXP +10%)
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function peaceOn(){return !!(P.peaceT&&Date.now()<P.peaceT)}
+function peaceLeft(){return Math.max(0,Math.ceil(((P.peaceT||0)-Date.now())/60000))}
+function jesusSash(c,cx,by,f){c.save();c.lineCap='round';c.strokeStyle='#594238';c.lineWidth=5.2;c.beginPath();c.moveTo(cx-f*8,by-25);c.quadraticCurveTo(cx,by-18,cx+f*9,by-11);c.stroke();
+  c.strokeStyle='#b5523f';c.lineWidth=3.4;c.stroke();c.restore()}
+function restToday(){if(P.restDay===todayKey())return false;P.restDay=todayKey();P.hp=P.mhp;P.mp=P.mmp;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});save();return true}
+// 나의 팡세: 하루 한 번 생각을 적으면 🕊 평안(10분 EXP +10%). 최근 30개까지 저장.
+const PENSEE_Q=[
+ {q:['오늘 기분을 날씨로 하면?','Today’s mood as weather?'],a:[['☀️ 맑음','☀️ Sunny'],['⛅ 구름 조금','⛅ A few clouds'],['🌧 비','🌧 Rainy'],['⛈ 천둥번개','⛈ Stormy']],r:[["네 얼굴이 환하니 나도 기쁘구나. 오늘의 햇살을 마음껏 누리렴.", "Your bright face makes me glad. Enjoy today’s sunshine."], ["구름이 조금 껴도 괜찮아. 그 뒤에도 해는 늘 그 자리에 있단다.", "A few clouds are okay. The sun is still there behind them."], ["비 오는 날엔 내 곁에 잠깐 기대어 쉬렴. 내가 우산이 되어 줄게.", "On rainy days, lean on me for a while. I’ll be your umbrella."], ["폭풍 속에서도 나는 네 배에 함께 있어. “잠잠하라, 고요하라.” 내가 말해 줄게.", "Even in the storm I’m in your boat. I’ll say it for you: “Quiet! Be still!”"]]},
+ {q:['오늘 감사한 것 딱 하나!','One thing you’re thankful for today!'],a:[['🍚 맛있는 밥','🍚 Good food'],['👫 친구','👫 Friends'],['😴 꿀잠','😴 Good sleep'],['✨ 그냥 오늘','✨ Just today']],r:[["맛있게 먹었구나! 나도 제자들과 함께 밥 먹는 시간을 참 좋아했어.", "You ate well! I loved sharing meals with my disciples too."], ["네 곁에 좋은 친구들이 있어서 나도 기뻐. 그 친구들도 너 때문에 고마워할 거야.", "I’m glad you have good friends. They’re thankful for you too."], ["잘 잤다니 다행이다. 사랑하는 자에게 잠을 주시는 아버지를 기억하렴.", "I’m glad you slept well. The Father grants sleep to those he loves."], ["오늘이라는 선물을 알아봐 주었구나. 그 마음이 참 예쁘다.", "You noticed that today itself is a gift. What a lovely heart."]]},
+ {q:['지금 예수님께 맡기고 싶은 건?','What would you hand to Jesus right now?'],a:[['📚 과제·시험','📚 Assignments & exams'],['💸 돈 걱정','💸 Money worries'],['💬 관계','💬 Relationships'],['🙂 딱히 없어요','🙂 Nothing really']],r:[["열심히 준비하는 네 모습 다 보고 있어. 결과보다 네가 훨씬 더 소중하단다.", "I see how hard you’re working. You matter far more than any result."], ["공중의 새도 먹이시는 아버지께서 너를 잊지 않으셔. 같이 기도하자.", "The Father who feeds the birds won’t forget you. Let’s pray together."], ["마음이 많이 복잡했겠구나. 그 사람도 너도 내가 사랑해. 천천히 같이 풀어 가자.", "That must feel complicated. I love them and I love you. Let’s untangle it slowly, together."], ["그렇다면 오늘은 그냥 나랑 편하게 쉬자. 그것도 좋은 기도야.", "Then let’s just rest together today. That’s a good prayer too."]]},
+ {off:1,q:['오늘 나를 웃게 한 건?','What made you laugh today?'],a:[['😂 친구 드립','😂 A friend’s joke'],['🐶 동물','🐶 An animal'],['🎵 노래','🎵 A song'],['🎮 이 게임','🎮 This game']]},
+ {q:['복음 전하고 싶은 친구에게 한마디!','A word for a friend you want to share Jesus with!'],a:[['🙏 기도할게','🙏 I’ll pray for you'],['☕ 커피 한잔 하자','☕ Let’s grab coffee'],['💌 넌 소중해','💌 You matter'],['😊 같이 놀자','😊 Let’s hang out']],r:[["그 친구 이름, 나도 알고 있어. 네 기도가 그 친구에게 닿게 할게.", "I know your friend’s name too. I’ll let your prayers reach them."], ["좋은 생각이야! 따뜻한 커피 한 잔이 마음의 문을 열기도 하지.", "Great idea! A warm cup of coffee can open a heart’s door."], ["맞아, 그 친구는 정말 소중해. 그 말을 꼭 직접 전해 주렴.", "Yes, your friend truly matters. Do tell them yourself."], ["함께 웃는 시간 속에도 내 사랑은 흘러가. 즐겁게 놀다 오렴.", "My love flows through your laughter together too. Go have fun."]]},
+ {q:['오늘 내 배터리는?','Your battery today?'],a:[['🔋 100%','🔋 100%'],['🔋 50%','🔋 50%'],['🪫 10%','🪫 10%'],['⚡ 충전 중','⚡ Charging']],r:[["와, 힘이 넘치는구나! 그 힘으로 오늘 누군가를 웃게 해 주렴.", "Wow, you’re full of energy! Use it to make someone smile today."], ["반쯤 남았구나. 무리하지 말고, 중간중간 나에게 와서 쉬렴.", "Half left. Don’t push too hard — come rest with me along the way."], ["많이 지쳤구나. 오늘은 잘하려고 애쓰지 않아도 돼. 내가 너를 쉬게 할게.", "You’re worn out. You don’t have to try so hard today. I will give you rest."], ["지금 이 시간이 바로 충전이야. 천천히 머물다 가렴.", "This time right now is your recharge. Stay as long as you like."]]},
+ {q:['이번 주 기대되는 건?','What are you looking forward to this week?'],a:[['🎉 주말','🎉 The weekend'],['🍰 맛있는 것','🍰 Something tasty'],['🙌 CCC 모임','🙌 CCC meeting'],['😌 쉬는 시간','😌 Some rest']],r:[["주말을 기다리는 설렘, 나도 좋아. 푹 쉬고 즐겁게 보내렴.", "I love that weekend excitement too. Rest well and enjoy it."], ["맛있게 먹고 행복해지렴. 그 기쁨도 아버지가 주신 선물이야.", "Eat well and be happy. That joy is a gift from the Father too."], ["함께 모여 예배할 시간을 기다리다니, 내 마음이 참 기쁘다. 나도 거기 있을게.", "You’re looking forward to gathering to worship — that makes my heart glad. I’ll be there too."], ["쉼을 기다리는 건 부끄러운 게 아니야. 쉼도 내가 너에게 주는 선물이란다.", "There’s nothing wrong with longing for rest. Rest is my gift to you."]]},
+ {q:['하나님께 지금 한마디!','One word to God right now!'],a:[['🙏 감사해요','🙏 Thank you'],['🤲 도와주세요','🤲 Help me'],['❤️ 사랑해요','❤️ I love you'],['😅 솔직히 힘들어요','😅 Honestly, it’s hard']],r:[["네 감사가 아버지께 향기처럼 올라갔어. 나도 너에게 고마워.", "Your thanks rose to the Father like a sweet fragrance. I’m thankful for you too."], ["언제든 그렇게 불러 주렴. 나는 네가 부르기 전부터 곁에 있었어.", "Call me like that anytime. I was beside you even before you called."], ["나도 너를 사랑해. 네가 생각하는 것보다 훨씬 더.", "I love you too — far more than you know."], ["솔직하게 말해 줘서 고마워. 힘든 마음 그대로 와도 괜찮아. 내가 붙들어 줄게.", "Thank you for being honest. You can come just as you are. I’ll hold you."]]}];
+const pQ=i=>PENSEE_Q[(i|0)%PENSEE_Q.length];
+function penseeToday(){return (P.pens||[]).find(x=>x.d===todayKey())}
+// 지난 기록이 번호로 남아 있어서, 뺀 질문은 지우지 않고 off로 둬요
+function penseeQ(){const d=new Date(),on=PENSEE_Q.map((x,i)=>x.off?-1:i).filter(i=>i>=0);return on[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%on.length]}
+function penseeWrite(){const who=npcN('jesus'),q=penseeQ(),Q=pQ(q),cur=penseeToday();P.pens=Array.isArray(P.pens)?P.pens:[];
+  const past=P.pens.filter(x=>x.d!==todayKey()).slice(-5).reverse();
+  return new Promise(res=>{let pick=cur&&cur.a!=null?cur.a:-1;
+    const paint=()=>{const note=cur&&cur.t?cur.t:'';
+    $('dlgP').innerHTML=`<h2>📝 ${esc(dL('나의 팡세','My Pensées'))}</h2><p class="ref">${esc(dL('오늘의 한 줄! 하나만 골라도 돼요.','Today’s one-liner — just pick one.'))}</p>
+      <div class="npc"><b>${esc(who)}</b> · ${esc(dL(Q.q[0],Q.q[1]))}</div>
+      <div class="pnA">${Q.a.map((a,i)=>`<button class="btn ${pick===i?'main':''}" data-a="${i}">${esc(dL(a[0],a[1]))}</button>`).join('')}</div>
+      <details class="pnMore" ${note?'open':''}><summary>${esc(dL('✏️ 한 줄 더 쓰기 (선택)','✏️ Add a line (optional)'))}</summary><input id="pnT" maxlength="80" value="${esc(note)}" placeholder="${esc(dL('자유롭게','Anything you like'))}"></details>
+      <p class="ref" id="pnM">${esc(cur?dL('오늘 쓴 팡세예요. 바꿀 수 있어요.','You wrote this today. You can change it.'):dL('🕊 오늘 처음 쓰면 평안: 10분 동안 EXP +10%','🕊 First entry today: Peace, EXP +10% for 10 min'))}</p>
+      ${past.length?`<details class="pnPast"><summary>${esc(dL('지난 팡세','Past entries'))}</summary><div class="list">${past.map(x=>{const X=pQ(x.q);return `<div class="li">${esc(x.d.slice(5))} · ${esc(x.a!=null?dL(X.a[x.a][0],X.a[x.a][1]):'')}${x.t?` <span>${esc(x.t)}</span>`:''}</div>`}).join('')}</div></details>`:''}
+      <div class="row"><button class="btn" id="pnX">${esc(t('close'))}</button><button class="btn main" id="pnOk" ${pick<0?'disabled':''}>${esc(dL('저장','Save'))}</button></div>`;
+    const ti=$('pnT');ti.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('pnOk').click()});
+    $('dlgP').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const keep=$('pnT').value;pick=+b.dataset.a;if(cur)cur.t=keep;else tmp=keep;paint();if(tmp)$('pnT').value=tmp});
+    $('pnX').onclick=()=>res(null);
+    $('pnOk').onclick=()=>{if(pick<0)return;const v=$('pnT').value.trim().slice(0,80),first=!cur;
+      if(cur){cur.a=pick;cur.t=v}else{P.pens.push({d:todayKey(),q,a:pick,t:v});if(P.pens.length>30)P.pens=P.pens.slice(-30)}
+      if(first){P.peaceT=Date.now()+600000;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40})}save();res({first,pick})}};
+    let tmp='';paint()})}
+const FURN=[
+ {id:'stool',ic:'🪑',ko:'나무 의자',en:'Wooden stool',sp:55,zone:26,ref:['시 127:1','Psalm 127:1'],v:['여호와께서 집을 세우지 아니하시면 세우는 자의 수고가 헛되며','Unless the LORD builds the house, the builders labor in vain.']},
+ {id:'table',ic:'🪵',ko:'작은 탁자',en:'Small table',sp:65,zone:24,ref:['시 23:5','Psalm 23:5'],v:['주께서 내 원수의 목전에서 내게 상을 차려 주시고 기름을 내 머리에 부으셨으니 내 잔이 넘치나이다','You prepare a table before me in the presence of my enemies. You anoint my head with oil; my cup overflows.']},
+ {id:'shelf',ic:'📚',ko:'책장',en:'Bookshelf',sp:75,zone:22,ref:['시 119:105','Psalm 119:105'],v:['주의 말씀은 내 발에 등이요 내 길에 빛이니이다','Your word is a lamp for my feet, a light on my path.']},
+ {id:'bed',ic:'🛏',ko:'침대',en:'Bed',sp:85,zone:20,ref:['시 4:8','Psalm 4:8'],v:['내가 평안히 눕고 자기도 하리니 나를 안전히 살게 하시는 이는 오직 여호와이시니이다','In peace I will lie down and sleep, for you alone, LORD, make me dwell in safety.']},
+ {id:'dining',ic:'🍞',ko:'식탁',en:'Dining table',sp:95,zone:19,ref:['계 3:20','Revelation 3:20'],v:['볼지어다 내가 문 밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그와 더불어 먹고 그는 나와 더불어 먹으리라','Here I am! I stand at the door and knock. If anyone hears my voice and opens the door, I will come in and eat with that person, and they with me.']},
+ {id:'frame',ic:'🖼',ko:'말씀 액자',en:'Verse frame',sp:105,zone:18,ref:['마 7:24','Matthew 7:24'],v:['그러므로 누구든지 나의 이 말을 듣고 행하는 자는 그 집을 반석 위에 지은 지혜로운 사람 같으리니','Everyone who hears these words of mine and puts them into practice is like a wise man who built his house on the rock.']}];
+const fN=f=>dL(f.ko,f.en),fRef=f=>dL(f.ref[0],f.ref[1]),fV=f=>dL(f.v[0],f.v[1]);
+const JESUS_TALK=[
+ {o:['요즘 좀 지쳤어요','I’m tired these days'],ref:['마 11:28','Matthew 11:28'],v:['수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라','Come to me, all you who are weary and burdened, and I will give you rest.']},
+ {o:['걱정이 있어요','I’m worried about something'],ref:['벧전 5:7','1 Peter 5:7'],v:['너희 염려를 다 주께 맡기라 이는 그가 너희를 돌보심이라','Cast all your anxiety on him because he cares for you.']},
+ {o:['좀 외로워요','I feel a bit lonely'],ref:['마 28:20','Matthew 28:20'],v:['볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라','And surely I am with you always, to the very end of the age.']},
+ {o:['감사한 게 많아요','I have a lot to be thankful for'],ref:['살전 5:16-18','1 Thessalonians 5:16–18'],v:['항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라','Rejoice always, pray continually, give thanks in all circumstances.']},
+ {o:['그냥 쉬고 싶어요','I just want to rest'],ref:['막 6:31','Mark 6:31'],v:['너희는 따로 한적한 곳에 가서 잠깐 쉬어라','Come with me by yourselves to a quiet place and get some rest.']}];
+function verseCard(ref,v){return `<div class="card vCard"><p>“${esc(v)}”</p><p class="ref">— ${esc(ref)}</p></div>`}
+// 타이밍 게임: 막대가 초록 칸에 올 때 누르기. 6번 넘게 빗나가면 예수님이 손을 잡아 마무리해 주세요.
+function timingGame(o){return new Promise(res=>{let pos=0,dir=1,hits=0,miss=0,raf=0,last=performance.now(),done=false,helped=false;
+  $('dlgP').innerHTML=`<h2>${o.icon} ${esc(o.title)}</h2><p class="ref">${esc(o.hint)}</p><div class="tBar"><i class="tZone" style="left:${50-o.zone/2}%;width:${o.zone}%"></i><b class="tMark" id="tMk"></b></div><div class="tCount" id="tCt"></div><p class="ref tSay" id="tSay"></p><div class="row"><button class="btn main" id="tHit">${o.icon} ${esc(o.btn)}</button></div>`;
+  const mk=$('tMk'),ct=$('tCt'),sy=$('tSay');
+  const draw=()=>{ct.textContent='●'.repeat(hits)+'○'.repeat(o.need-hits)};draw();
+  const tick=n=>{const dt=Math.min(50,n-last);last=n;pos+=dir*o.speed*dt/1000;if(pos>100){pos=100;dir=-1}if(pos<0){pos=0;dir=1}mk.style.left=pos+'%';if(!done)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+  const finish=()=>{done=true;cancelAnimationFrame(raf);window.removeEventListener('keydown',kd,true);setTimeout(()=>res({hits,miss,helped}),helped?1100:380)};
+  const hit=()=>{if(done)return;if(Math.abs(pos-50)<=o.zone/2+1.5){hits++;mk.classList.remove('bad');mk.classList.add('ok');sy.textContent=o.good}else{miss++;mk.classList.remove('ok');mk.classList.add('bad');sy.textContent=dL('괜찮아, 천천히 다시 해 보자.','It’s okay — slowly, try again.')}
+    setTimeout(()=>mk.classList.remove('ok','bad'),220);if(miss>=6&&hits<o.need){helped=true;hits=o.need;sy.textContent=dL('예수님이 손을 같이 잡아 주셨어요. “함께 하면 돼.”','Jesus puts his hand over yours. “We’ll do it together.”')}
+    draw();if(hits>=o.need)finish()};
+  const kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopPropagation();hit()}};window.addEventListener('keydown',kd,true);
+  $('tHit').onclick=hit;$('tHit').focus()})}
+function sandGame(f){return new Promise(res=>{let n=0;const need=10;
+  $('dlgP').innerHTML=`<h2>✨ ${esc(dL('사포질','Sanding'))}</h2><p class="ref">${esc(dL('결을 따라 부드럽게 문질러요. 버튼을 여러 번 눌러요.','Rub gently along the grain. Tap the button again and again.'))}</p><div class="tBar sand"><i class="tFill" id="sF"></i></div><div class="tCount">${f.ic}</div><div class="row"><button class="btn main" id="sHit">✨ ${esc(dL('문지르기','Sand'))}</button></div>`;
+  const go=()=>{n++;$('sF').style.width=Math.min(100,n/need*100)+'%';if(n>=need){window.removeEventListener('keydown',kd,true);$('sHit').disabled=true;setTimeout(()=>res(1),350)}};
+  const kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(n<need)go()}};window.addEventListener('keydown',kd,true);
+  $('sHit').onclick=()=>{if(n<need)go()};$('sHit').focus()})}
+async function craftOne(f,i){const who=npcN('jesus');P.furn=P.furn||{};
+  await step({who,npc:npcLine(who,dL(`「${f.ko}」? 좋아. 나무를 같이 골라 보자. 서두르지 않아도 돼.`,`A ${f.en.toLowerCase()}? Good. Let’s pick the wood together. No need to hurry.`)),btn:dL('시작하기','Start'),noStop:1});
+  const a=await timingGame({icon:'🪚',title:dL('톱질','Sawing'),hint:dL('막대가 초록 칸에 왔을 때 누르세요 (스페이스·버튼).','Press when the marker is in the green zone (Space or the button).'),btn:dL('쓱싹!','Saw!'),need:3,speed:f.sp,zone:f.zone,good:dL('반듯하게 잘렸어요!','A clean cut!')});
+  const b=await timingGame({icon:'🔨',title:dL('못 박기','Nailing'),hint:dL('초록 칸에서 꽝! 못 세 개를 박아요.','Bang it in the green zone — three nails.'),btn:dL('꽝!','Bang!'),need:3,speed:f.sp+20,zone:Math.max(14,f.zone-4),good:dL('딱 맞게 들어갔어요!','Right in!')});
+  await sandGame(f);
+  const miss=a.miss+b.miss,q=a.helped||b.helped?1:miss<=1?3:miss<=4?2:1,first=!P.furn[f.id];
+  P.furn[f.id]=Math.max(P.furn[f.id]||0,q);const e=first?30+i*10:10,st=first?20:0;gain(e);P.stars+=st;save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
+  await step({who,title:`${f.ic} ${fN(f)} ${'★'.repeat(q)}${'☆'.repeat(3-q)}`,npc:npcLine(who,q===3?dL('정말 잘 만들었구나.','You made it beautifully.'):dL('네 손으로 만든 거라 더 귀해.','It’s precious because your hands made it.')),
+    body:`${verseCard(fRef(f),fV(f))}<p class="ref">${esc(dL('집이 생기면 이 가구를 놓을 수 있어요.','You can place this in your house once you have one.'))}</p><p class="ref">EXP +${e}${st?` · ★${st}`:''}</p>`,btn:t('thanks'),noStop:1})}
+async function workshop(){const who=npcN('jesus');P.furn=P.furn||{};
+  for(;;){const nextI=FURN.findIndex(f=>!P.furn[f.id]);
+    const rows=FURN.map((f,i)=>{const q=P.furn[f.id]||0,open=q||i===nextI;return `<div class="li">${open?f.ic:'🔒'} ${esc(open?fN(f):dL('다음 가구','Next piece'))}<span>${q?'★'.repeat(q)+'☆'.repeat(3-q):i===nextI?esc(dL('만들 차례','Up next')):''}</span></div>`}).join('');
+    const opts=FURN.map((f,i)=>({f,i})).filter(({f,i})=>P.furn[f.id]||i===nextI).map(({f,i})=>({t:`${f.ic} ${fN(f)}${P.furn[f.id]?' '+dL('(다시)','(again)'):''}`,v:i,ok:1}));
+    const r=await step({who,title:dL('🪚 목공방','🪚 Workshop'),npc:npcLine(who,nextI<0?dL('다 만들었구나. 언제든 다시 와서 같이 만들자.','You’ve made them all. Come back and build with me anytime.'):dL('무엇을 만들어 볼까?','What shall we make?')),body:`<div class="list">${rows}</div>`,keep:1,noStop:1,opts:opts.concat([{t:dL('그만하기','Done'),v:-1,ok:1}])});
+    if(!r||r.v<0)return;await craftOne(FURN[r.v],r.v)}}
+async function jesusFlow(){const who=npcN('jesus');const rested=restToday();
+  const hi=rested?dL('어서 와. 오늘도 수고 많았지? 여기서는 잠깐 쉬어도 돼.','Welcome. You’ve worked hard today, haven’t you? Here you can rest a while.'):dL('또 왔구나. 반가워.','You came again. I’m glad.');
+  const bodyF=()=>`${rested?`<p class="ref">💚 ${esc(dL('HP·MP가 가득 찼어요.','HP and MP are full.'))}</p>`:''}<p class="ref">${peaceOn()?`🕊 ${esc(dL(`평안 ${peaceLeft()}분 남음`,`Peace: ${peaceLeft()} min left`))}`:penseeToday()?esc(dL('📝 오늘의 팡세를 썼어요.','📝 You wrote today’s pensée.')):esc(dL('📝 오늘의 팡세를 쓰면 🕊 평안(10분 EXP +10%)을 받아요.','📝 Write today’s pensée to receive 🕊 Peace (EXP +10% for 10 min).'))}</p>`;
+  for(;;){const r=await step({who,npc:npcLine(who,hi),body:bodyF(),keep:1,noStop:1,opts:[{t:dL('📝 나의 팡세 쓰기','📝 Write my pensée'),v:'p',ok:1},{t:dL('🪚 같이 가구 만들기','🪚 Build furniture together'),v:'w',ok:1},{t:dL('💬 이야기 나누기','💬 Talk with Jesus'),v:'t',ok:1},{t:t('close'),v:'x',ok:1}]});
+    if(!r||r.v==='x')return;
+    if(r.v==='p'){const w=await penseeWrite();if(w){const Q=pQ(penseeQ()),rr=Q.r&&Q.r[w.pick];await step({who,npc:npcLine(who,rr?dL(rr[0],rr[1]):dL('고마워, 마음을 들려줘서.','Thank you for sharing your heart.')),body:w.first?`<p class="ref">🕊 ${esc(dL('평안: 10분 동안 EXP +10%','Peace: EXP +10% for 10 minutes'))}</p>`:'',btn:dL('💚 고마워요','💚 Thank you'),noStop:1})}continue}
+    if(r.v==='w'){await workshop();continue}
+    const c=await step({who,npc:npcLine(who,dL('요즘 마음은 어때?','How is your heart these days?')),keep:1,noStop:1,opts:JESUS_TALK.map((x,i)=>({t:dL(x.o[0],x.o[1]),v:i,ok:1}))});
+    if(!c)return;const x=JESUS_TALK[c.v];
+    await step({who,npc:npcLine(who,dL('그랬구나. 이 말을 기억하렴.','I see. Remember these words.')),body:verseCard(dL(x.ref[0],x.ref[1]),dL(x.v[0],x.v[1])),btn:dL('아멘','Amen'),noStop:1})}}
+function gardenBG(m){g.save();const z=g.createLinearGradient(0,0,0,H);z.addColorStop(0,'#bfe3ee');z.addColorStop(.6,'#eef5e4');z.addColorStop(1,'#fff3dc');g.fillStyle=z;g.fillRect(0,0,W,H);
+  const at=(x,p)=>x-camX*p,base=GROUND-4;cozyEllipse(g,860-camX*.04,92,40,40,'#fff4cb');
+  for(let i=0;i<6;i++)cloud(((i*420-camX*.12-tk*.1)%2520+2520)%2520-150,60+i%3*36,.85);
+  for(let i=0;i<6;i++)sceneMount(at(i*520+60,.12),330,300,100+i%3*40,'#b9d2ad');
+  for(let i=0;i<9;i++){const x=at(i*330+40,.3);cozyEllipse(g,x,base-30,230,70,i%2?'#a9cc8f':'#b6d69a')}
+  // 올리브 나무
+  for(const [x,s] of [[300,.8],[520,.65],[1080,.75],[1500,.7],[2150,.8]]){const a=at(x,1);if(a>-200&&a<W+200)sceneTree(a,base,s,'#8ea77a','#c5d6a4')}
+  // 연못 (베드로 자리)
+  {const a=at(1650,1);if(a>-300&&a<W+300){cozyEllipse(g,a,base-8,190,26,'#6fa9c2');cozyEllipse(g,a,base-10,178,20,'#9fd0e0');
+    for(let k=0;k<3;k++){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.ellipse(a-90+k*80,base-11,10+((tk/3+k*20)%22),2.6,0,0,7);g.stroke()}
+    for(const [dx,r] of [[-120,9],[60,7],[130,8]]){cozyEllipse(g,a+dx,base-12,r,r*.45,'#7fb06e')}
+    for(let k=0;k<6;k++){const x=a-185+k*6;g.strokeStyle='#6d8f55';g.lineWidth=2;g.beginPath();g.moveTo(x,base-6);g.quadraticCurveTo(x-3,base-26,x+1,base-38-k%3*5);g.stroke()}
+    sceneBox(a+120,base-24,96,9,'#c49a6c','#9a7350',3);g.fillStyle='#8a6143';g.fillRect(a+130,base-15,6,15);g.fillRect(a+200,base-15,6,15)}}
+  // 언덕 위 양 (다윗 자리)
+  {const a=at(2080,1);if(a>-300&&a<W+300){cozyEllipse(g,a,base+6,230,70,'#a3c987');for(let i=0;i<4;i++){const x=a-120+i*70+Math.sin(tk*.012+i)*5,y=base-34-(i%2)*14;cozyEllipse(g,x,y,15,10,'#ffffff');cozyEllipse(g,x+13,y-3,6,5,'#5d5049')}
+    g.strokeStyle='#8a6143';g.lineWidth=4;for(let k=0;k<5;k++){g.beginPath();g.moveTo(a-210+k*30,base);g.lineTo(a-210+k*30,base-26);g.stroke()}g.beginPath();g.moveTo(a-214,base-20);g.lineTo(a-86,base-20);g.stroke()}}
+  // 목공방 (예수님 자리)
+  {const a=at(640,1);if(a>-400&&a<W+300){sceneBox(a-20,base-130,260,130,'#e8c99b','#c9a173',6);sceneShape([[a-40,base-128],[a+110,base-196],[a+260,base-128]],'#a9744f');
+    g.fillStyle='#7a5235';g.fillRect(a+90,base-84,48,84);sceneWindow(a+16,base-100,40,36);sceneWindow(a+176,base-100,40,36);
+    tag(dL('🪚 목공방','🪚 Workshop'),a+114,base-176,'#fff','rgba(122,82,53,.86)');
+    sceneBox(a+270,base-36,110,10,'#c49a6c','#9a7350',3);g.fillStyle='#8a6143';g.fillRect(a+280,base-26,8,26);g.fillRect(a+362,base-26,8,26);
+    for(let k=0;k<4;k++)sceneBox(a-120+k*8,base-14-k*9,90,9,'#d9b285','#b38a5f',3)}}
+  for(let x=Math.floor(camX/90)*90;x<camX+W+90;x+=90)bloom(x-camX+((x*7)%40),base-4,3,['#f6c1cf','#fff3a8','#c9b6ef'][(x/90|0)%3]);
+  g.restore()}
 function skyArrive(from){P.hp=P.mhp;P.mp=P.mmp;P.sky=P.sky||{};
   if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st)}
   else say('skyRest');save()}
@@ -1668,7 +1795,7 @@ function dmg(o,d){if(amHost()){myHits.add(o.uid);hurt(o,d,true);return}
   const cr=Math.random()<.2;if(cr)d=Math.round(d*1.6);o.hit=12;myHits.add(o.uid);
   fx.push({x:o.x+o.w/2,y:o.y-8,txt:d,crit:cr,life:50});hitSeq++;hitQ.push([hitSeq,o.uid,d,cr?1:0]);if(hitQ.length>12)hitQ.shift();pushPresence(true)}
 function needExp(lv){return Math.round(60*Math.pow(lv,1.5))}
-function gain(e){if(admin)return;P.exp+=e;
+function gain(e){if(admin)return;if(peaceOn())e=Math.round(e*1.1);P.exp+=e;
   while(P.exp>=P.next){P.exp-=P.next;P.lv++;if(P.lv===SKILL_LV)skillLearnPending=true;P.next=needExp(P.lv);P.mhp+=20;P.mmp+=10;P.hp=P.mhp;P.mp=P.mmp;
     msg='LEVEL UP!  Lv.'+P.lv;msgT=120;fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:60});
     for(const a of ARMOR)if(a.lv===P.lv&&!P.armor.includes(a.id)){P.armor.push(a.id);fx.push({x:P.x+15,y:P.y-30,txt:t('got',C().armor[a.id]),life:90,info:1})}}
@@ -1986,6 +2113,7 @@ function campusBG(m,c){if(m.bg==='inha'){inhaLakeBG();return;}campusLandmarkBG(m
 function bg(){
   const m=MAPS[P.map],b=m.bg;
   if(b==='sky'){skyBG();return}
+  if(b==='garden'){gardenBG(m);return}
   if(CAMPUS[b]){campusBG(m,CAMPUS[b]);return}
   if(b==='bsn'){busanBG(m);return}
   if(b==='isle'){islandStory(m);return}
@@ -2100,7 +2228,7 @@ function label(txt,x,y,col,sz=14){g.font=sz+'px Jua, sans-serif';g.textAlign='ce
 function tag(txt,x,y,col,bgc){g.font='12px Jua, sans-serif';g.textAlign='center';const w=g.measureText(txt).width+10;g.fillStyle=bgc||'rgba(94,76,66,.76)';rr(g,x-w/2,y,w,17,4);g.fill();g.fillStyle=col||'#fff';g.fillText(txt,x,y+13)}
 function ground(m){
   const top=GROUND-4,city=m.bg==='city',x0=Math.max(0,Math.floor(camX/24)*24-24),x1=Math.min(m.w,camX+W+48);
-  const dirt=city?['#b3afc2','#958fa8']:m.bg==='wild'?['#d8b48d','#b58f6b']:m.bg==='isle'?['#f5dfb0','#e0bf8a']:m.bg==='sky'?['#ffffff','#e3edf7']:['#c9a485','#a9836a'];
+  const dirt=city?['#b3afc2','#958fa8']:m.bg==='wild'?['#d8b48d','#b58f6b']:m.bg==='isle'?['#f5dfb0','#e0bf8a']:m.bg==='sky'?['#ffffff','#e3edf7']:m.bg==='garden'?['#c9b48c','#a8906b']:['#c9a485','#a9836a'];
   const gr=g.createLinearGradient(0,top,0,H);gr.addColorStop(0,dirt[0]);gr.addColorStop(1,dirt[1]);g.fillStyle=gr;g.fillRect(x0,top,x1-x0,H-top);
   g.fillStyle='rgba(0,0,0,.14)';for(let x=x0;x<x1;x+=46){g.beginPath();g.ellipse(x+((x*7)%23),top+30+((x*3)%30),7,4,0,0,7);g.fill()}
   if(city){g.fillStyle='#d6d2e2';g.fillRect(x0,top-6,x1-x0,12);g.strokeStyle='#8a84a0';g.lineWidth=2;g.beginPath();g.moveTo(x0,top-6);g.lineTo(x1,top-6);g.stroke();for(let x=x0;x<x1;x+=48){g.beginPath();g.moveTo(x,top-6);g.lineTo(x,top+6);g.stroke()}return}
@@ -2143,7 +2271,7 @@ function rope(r){
   g.strokeStyle='#8a6a3a';g.lineWidth=2;for(let y=r.top;y<r.bot;y+=10){g.beginPath();g.moveTo(r.x-3,y);g.lineTo(r.x+3,y+5);g.stroke()}}
 function portalFx(po,lk,wp){
   const x=po.x,y=(po.y||GROUND)-46,rx=wp?28:22,ry=wp?52:44;
-  const col=lk?'155,155,165':wp?'186,167,245':po.to==='sky'?'210,237,255':'119,205,249';
+  const col=lk?'155,155,165':wp?'186,167,245':po.to==='sky'?'210,237,255':po.to==='garden'?'150,214,140':'119,205,249';
   g.save();g.translate(x,y);
   if(!lk){const halo=g.createRadialGradient(0,0,3,0,0,ry);halo.addColorStop(0,`rgba(${col},.19)`);halo.addColorStop(1,`rgba(${col},0)`);g.fillStyle=halo;g.fillRect(-ry,-ry,ry*2,ry*2)}
   for(let i=0;i<3;i++){g.strokeStyle=`rgba(${col},${lk?.30:.20+i*.20})`;g.lineWidth=7-i*2;g.beginPath();g.ellipse(0,0,rx-i*4,ry-i*6,0,0,Math.PI*2);g.stroke()}
@@ -2335,9 +2463,9 @@ function world(){
   for(const r of m.ropes)rope(r);
   for(const p of m.plats)platform(p.x,p.y,p.w);
   for(const po of m.portals){if(po.boat)boat(po.x+105);if(po.station)station(po.x+110);const lk=!!gateCheck(po.gate),wp=po.to==='world';portalFx(po,lk,wp);
-    const tm=MAPS[po.to],py=po.y||GROUND,lb=wp?t('worldPortal'):po.to==='sky'?'☁ '+mapName('sky'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
-    label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':po.to==='sky'?'#bfe6ff':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
-  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='salon'||n.role==='tailor')drawShopFront(n.x,n.role);drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor'});
+    const tm=MAPS[po.to],py=po.y||GROUND,lb=wp?t('worldPortal'):po.to==='sky'?'☁ '+mapName('sky'):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
+    label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':po.to==='sky'?'#bfe6ff':po.to==='garden'?'#c9f0b8':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
+  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='salon'||n.role==='tailor')drawShopFront(n.x,n.role);drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor'});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
     tag(npcN(n.id),n.x,GROUND+3,'#ffe27a');
     const mk=npcMark(n);if(mk){const yy=GROUND-74+Math.sin(tk*.1)*3;g.fillStyle=mk==='♥'?'#ff6a8a':'#ffe0a0';g.strokeStyle=OLC;g.lineWidth=2;g.beginPath();g.arc(n.x,yy-8,11,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='16px Jua, sans-serif';g.textAlign='center';g.fillText(mk,n.x,yy-2)}
     if(near(n.x,40))label(t('upTalk'),n.x,GROUND-100,'#ffe066',13)}
