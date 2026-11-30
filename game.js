@@ -42,7 +42,10 @@ const MT={
  anger:{col:'#e0662f',shape:'flame',w:34,h:44,hp:40,atk:12,exp:15,spd:1.1,fr:7},
  hypo:{col:'#8a8a9a',shape:'mask',w:36,h:46,hp:50,atk:13,exp:18,spd:.6,fr:5},
  tempt:{col:'#b0467e',shape:'wisp',w:34,h:38,hp:44,atk:12,exp:16,spd:1,fr:8},
- pride:{col:'#3d2b55',shape:'boss',w:92,h:92,hp:600,atk:22,exp:150,spd:.5,fr:-1}
+ pride:{col:'#3d2b55',shape:'boss',w:92,h:92,hp:600,atk:22,exp:150,spd:.5,fr:-1},
+ doubt:{col:'#629991',shape:'blob',w:30,h:24,hp:22,atk:6,exp:9,spd:.6,fr:2},
+ haste:{col:'#bc794f',shape:'spike',w:34,h:28,hp:38,atk:11,exp:17,spd:.75,fr:3},
+ burden:{col:'#6c7494',shape:'mask',w:48,h:52,hp:85,atk:19,exp:28,spd:.48,fr:4}
 };
 const TYPES=Object.keys(MT);
 // 페르소나: kind seek(복음)/sfl(성령충만). interrupt.a = 변증 질문 번호
@@ -165,25 +168,25 @@ function genField(kind,w){
   return{plats:pl,ropes:ro,sky};
 }
 const FIELD_CFG={
- isle_f:{k:'meadow',w:2200,lvl:0,n:8,mobs:['lie','envy']},
- field:{k:'stairs',w:2700,lvl:1,n:11,mobs:['lie','hate','envy','anger'],boss:1},
- field2:{k:'tower',w:2700,lvl:3,n:13,mobs:['hypo','tempt','anger','hate'],boss:1},
- uct_f:{k:'islands',w:2600,lvl:4,n:12,mobs:['envy','hate','tempt','lie']},
+ isle_f:{k:'meadow',w:2200,lvl:0,n:8,mobs:['lie','envy','doubt']},
+ field:{k:'stairs',w:2700,lvl:1,n:11,mobs:['lie','hate','envy','doubt'],boss:1},
+ field2:{k:'tower',w:2700,lvl:3,n:13,mobs:['hypo','tempt','anger','haste'],boss:1},
+ uct_f:{k:'islands',w:2600,lvl:4,n:12,mobs:['envy','haste','tempt','lie']},
  icn_f:{k:'twin',w:2600,lvl:4,n:12,mobs:['lie','hypo','envy','anger']},
  su_f:{k:'stairs',w:2500,lvl:5,n:12,mobs:['tempt','envy','lie']},
  ufs_f:{k:'meadow',w:2600,lvl:4,n:14,mobs:['hate','anger','envy']},
  up_f:{k:'tower',w:2500,lvl:6,n:13,mobs:['hypo','lie','tempt']},
- wits_f:{k:'islands',w:2700,lvl:7,n:14,mobs:['anger','hate','hypo','tempt'],boss:1},
+ wits_f:{k:'islands',w:2700,lvl:7,n:14,mobs:['burden','haste','hypo','tempt'],boss:1},
  dgu_f:{k:'twin',w:2500,lvl:5,n:12,mobs:['envy','lie','hypo']},
- sel_f:{k:'tower',w:2700,lvl:7,n:15,mobs:['tempt','hypo','anger','lie'],boss:1},
+ sel_f:{k:'tower',w:2700,lvl:7,n:15,mobs:['tempt','burden','anger','haste'],boss:1},
  bsn_f:{k:'islands',w:2600,lvl:6,n:13,mobs:['envy','anger','tempt']},
  inu:{k:'meadow',w:2500,lvl:5,n:12,mobs:['lie','envy','hate']},
  inha:{k:'islands',w:2600,lvl:6,n:13,mobs:['hypo','tempt','envy']},
  ynu:{k:'stairs',w:2600,lvl:6,n:13,mobs:['hate','envy','anger']},
  daeshin:{k:'meadow',w:2400,lvl:5,n:11,mobs:['lie','hypo']},
- kau:{k:'tower',w:2600,lvl:8,n:14,mobs:['anger','tempt','hypo'],boss:1},
+ kau:{k:'tower',w:2600,lvl:8,n:14,mobs:['burden','tempt','haste'],boss:1},
  kw:{k:'twin',w:2600,lvl:7,n:14,mobs:['envy','hate','lie','anger']},
- snu:{k:'stairs',w:2800,lvl:9,n:16,mobs:['hypo','anger','tempt','hate'],boss:1},
+ snu:{k:'stairs',w:2800,lvl:9,n:16,mobs:['burden','haste','tempt','hate'],boss:1},
  cau:{k:'islands',w:2600,lvl:7,n:14,mobs:['tempt','lie','envy']},
  pnu:{k:'twin',w:2600,lvl:7,n:14,mobs:['anger','hate','tempt']}
 };
@@ -259,7 +262,7 @@ const ADMIN_CODE='ccc-admin';
 let adminBuild=location.pathname.endsWith('/admin.html')||(()=>{try{return sessionStorage.getItem('ssm-admin')==='1'}catch(e){return false}})(); let admin=false;
 const adminText=(ko,en)=>lang==='ko'?ko:en;
 const P={x:120,y:GROUND-48,vx:0,vy:0,w:30,h:48,face:1,onG:false,rope:null,hp:100,mhp:100,mp:50,mmp:50,lv:1,exp:0,next:60,atkT:0,atkCD:0,spin:0,inv:0,prayCD:0,
- stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]};
+ stars:0,rank:0,fruits:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]};
 let mobs=[],fx=[],drops=[];
 let camX=0,tk=0,msg='',msgT=0,mode='make',chatMsg='',chatT=0,bossT=0;
 let myPeer=null,wasHost=true,hitSeq=0,hitQ=[],lastMbRaw=null,lastMbSent=0,chatId=0;
@@ -267,7 +270,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,path:P.path&&typeof P.path==='object'?P.path:null,minAt:P.minAt||0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},furnN:P.furnN&&typeof P.furnN==='object'?P.furnN:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,arrowSet:P.arrowSet,arrowAmmo:P.arrowAmmo,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,path:P.path&&typeof P.path==='object'?P.path:null,minAt:P.minAt||0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},furnN:P.furnN&&typeof P.furnN==='object'?P.furnN:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -283,7 +286,7 @@ const DECLINE={yes:.35,no:.55,no2:.85},DECLINE_AGAIN=.4,DECLINE_SFL=.35,DECLINE_
 function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);apTick('share');if(P.rank<2&&P.evk.length>=EV_NEED&&P.nltc>=NLTC_N()&&!P._pdSaid){P._pdSaid=1;say('practiceDoneMsg');return true}}return false}
 
 // ================= 입력 =================
-const km={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray'};
+const km={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray',KeyV:'arrow'};
 addEventListener('keydown',e=>{
   if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
   if(e.code==='KeyM'&&mode==='play'){flow(fullMap);e.preventDefault();return}
@@ -497,7 +500,10 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   c.strokeStyle=shade(hc,-12);c.lineWidth=1.3;c.beginPath();c.moveTo(ex-8,hy-2.6);c.quadraticCurveTo(ex-5.8,hy-4,ex-3.6,hy-3.2);c.moveTo(ex+3.6,hy-3.2);c.quadraticCurveTo(ex+5.8,hy-4,ex+8,hy-2.6);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW;
   for(const dx of[-5.5,5.5]){c.beginPath();c.ellipse(ex+dx,hy+3,3.5,4.8,0,0,7);const iris=c.createLinearGradient(0,hy-2,0,hy+8);iris.addColorStop(0,ec===0?"#443239":shade(EYES[ec],-45));iris.addColorStop(.65,EYES[ec]);iris.addColorStop(1,ec===0?"#be8870":shade(EYES[ec],48));c.fillStyle=iris;c.fill();c.beginPath();c.arc(ex+dx+1,hy+1.5,1.25,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(ex+dx-.8,hy+5,.6,0,7);c.fill()}
   c.fillStyle='rgba(231,126,136,.43)';c.beginPath();c.ellipse(ex-9.5,hy+8,2.8,1.6,0,0,7);c.ellipse(ex+9.5,hy+8,2.8,1.6,0,0,7);c.fill();
-  c.beginPath();c.lineWidth=1.6;c.arc(ex,hy+8.5,2,.15*Math.PI,.85*Math.PI);c.stroke();c.lineWidth=OLW;
+  c.beginPath();c.lineWidth=1.6;
+  if(o.celebrate){c.arc(ex,hy+8,3.4,0,Math.PI);c.closePath();c.fillStyle='#744439';c.fill();}
+  else c.arc(ex,hy+8.5,2,.15*Math.PI,.85*Math.PI);
+  c.stroke();c.lineWidth=OLW;
   if(bib&&bib.beard){const bc=bib.beard,L2=o.bib==='paul'?8:5; // 수염 (입은 보이게)
     c.beginPath();c.moveTo(cx-R+.8,hy-1);c.quadraticCurveTo(cx-R+1,hy+R+L2,cx,hy+R+L2);c.quadraticCurveTo(cx+R-1,hy+R+L2,cx+R-.8,hy-1);c.lineTo(cx+R-3.5,hy-.5);
     c.quadraticCurveTo(cx+R-4,hy+10,ex+4.5,hy+12);c.quadraticCurveTo(ex,hy+13.5,ex-4.5,hy+12);c.quadraticCurveTo(cx-R+4,hy+10,cx-R+3.5,hy-.5);c.closePath();fs(bc);
@@ -561,13 +567,13 @@ async function startNew(){
     if(window.NET&&NET.enabled&&NET.signedIn){mkBusy=true;mkMsg('authLoading');try{refBy=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){mkBusy=false;mkMsg('authNetwork');return}mkBusy=false;
       if(!refBy||refBy===NET.user.uid){mkMsg(refBy?'refSelf':'refNone',rn);$('refNm').focus();return}mkMsg('')}}
   name=n;if(!BASIC_HAIR.includes(look[1]))look[1]=0;
-  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});if(refBy)refLinkDone();
+  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});if(refBy)refLinkDone();
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap('isle');save();dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial);
 }
 async function continueSaved(){
   if(mkBusy)return;const n=$('nm').value.trim();mkBusy=true;mkMsg('authLoading');
   const bad=await claimNick(n,saved.name);mkBusy=false;if(bad){mkMsg(NICK_RE.test(saved.name||'')||bad!=='nickRule'?bad:'nickNeedEn',n);$('nm').focus();return}mkMsg('');
-  name=n;look=normalizeLook(saved.look||look);Object.assign(P,{cos:[],wear:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[]},saved.P);P.next=needExp(P.lv);if(P.exp>=P.next)P.exp=P.next-1;for(const c of P.conv||[])if(c.careAt==null)c.careAt=P.careClock||0;if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
+  name=n;look=normalizeLook(saved.look||look);Object.assign(P,{cos:[],wear:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[]},saved.P);restoreArrows(saved.P);P.next=needExp(P.lv);if(P.exp>=P.next)P.exp=P.next-1;for(const c of P.conv||[])if(c.careAt==null)c.careAt=P.careClock||0;if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap(MAPS[P.map]?P.map:'town');
   if(P.rank<1){dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial)}else{mode='play';cv.focus()}save();
 }
@@ -1202,7 +1208,7 @@ async function followUp(npc,c,preview=false){
   const home=atHome()&&P.guest===c.k,meal=home&&P.furn&&P.furn.dining;
   if(home)await step({who,title:dL('🍞 함께 식사','🍞 A shared meal'),npc:npcLine(nm,meal?dL('식탁에서 같이 먹으니까 진짜 가족 같아요!','Eating together at your table feels like family!'):dL('집에 초대해 줘서 고마워요!','Thanks for inviting me over!')),body:`<div class="card vCard"><p>“${esc(dL('날마다 마음을 같이하여 성전에 모이기를 힘쓰고 집에서 떡을 떼며 기쁨과 순전한 마음으로 음식을 먹고','Every day they continued to meet together in the temple courts. They broke bread in their homes and ate together with glad and sincere hearts.'))}”</p><p class="ref">— ${esc(dL('행 2:46','Acts 2:46'))}</p></div>`,noStop:1});
   touchCare(c);c.fu++;c.t=now();const e=Math.round(30*(MAPS[P.map].lvl?2:1)*(meal?1.5:1)*(job('care')?1.3:1));gain(e);save();
-  if(c.fu>=6){say('fuDoneMsg',fuDone());const cz=unlockCos('badge');await step({title:t('fuDoneTitle'),body:`<p>${esc(t('fuDoneBody',nm))}</p>${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1})}
+  if(c.fu>=6){say('fuDoneMsg',fuDone());const cz=unlockCos('badge');await milestoneStep('led',{title:t('fuDoneTitle'),body:`<p>${esc(t('fuDoneBody',nm))}</p>${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1},npc)}
   else await step({title:t('fuOneDone',L.t),body:`<p>${esc(t('fuNext',C().fu[k+1].t))}</p><p class="ref">EXP +${e}</p>`,btn:t('nextMeet'),noStop:1});
 }
 
@@ -1254,7 +1260,7 @@ async function myFuFlow(){
   if(preview)return;
   P.my=k+1;P.ap={k,c:0,done:0};const e=20+k*6;gain(e);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   if(k===0)await refSend();
-  if(P.my>=6){say('myDoneTitle');const cz=unlockCos('band');await step({title:t('myDoneTitle'),body:`<p>${esc(t('myPray'))}</p><p>${esc(t('myDoneBody'))}</p><p class="ref">📚 ${esc(L.hw)}</p>${apCard()}${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1});return}
+  if(P.my>=6){say('myDoneTitle');const cz=unlockCos('band');await milestoneStep('followup',{title:t('myDoneTitle'),body:`<p>${esc(t('myPray'))}</p><p>${esc(t('myDoneBody'))}</p><p class="ref">📚 ${esc(L.hw)}</p>${apCard()}${cz}<p class="ref">EXP +${e}</p>`,btn:t('thanks'),noStop:1});return}
   const nx=C().fu[k+1],nl=myReq(k+1);
   await step({title:t('myOneDone',L.t),body:`<p>${esc(t('myPray'))}</p><p class="ref">📚 ${esc(L.hw)}</p>${apCard()}<p class="ref">${esc(dL(`Action Point를 마치면 「${nx.t}」 순모임을 받을 수 있어요.`,`Finish the Action Point to have “${nx.t}”.`))}</p><p class="ref">EXP +${e}</p>`,btn:t('ok'),noStop:1});
 }
@@ -1287,7 +1293,7 @@ async function nltcFlow(){
   const done=P.nltc>=NLTC_N()||await course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v,nltcReq);
   if(done&&P.nltc>=NLTC_N()&&P.rank<2&&P.evk.length<EV_NEED){await step({title:t('practiceTitle'),body:`<p>${esc(t('practiceBody'))}</p><p class="cos">${esc(t('practiceN',P.evk.length,EV_NEED))}</p>`,btn:t('goShare'),noStop:1});return}
   if(done&&P.nltc>=NLTC_N()&&P.rank<2){P.rank=2;save();say('nltcDoneMsg');const cz=unlockCos('vest');
-    await step({title:t('nltcDoneTitle'),body:`<p>${esc(t('nltcDoneBody1'))}</p><p>${esc(t('nltcDoneBody2'))}</p>${cz}`,btn:t('goShare'),noStop:1})}
+    await milestoneStep('nltc',{title:t('nltcDoneTitle'),body:`<p>${esc(t('nltcDoneBody1'))}</p><p>${esc(t('nltcDoneBody2'))}</p>${cz}`,btn:t('goShare'),noStop:1})}
 }
 
 // ================= MD 훈련 초대 장면 =================
@@ -1313,7 +1319,7 @@ async function mdtFlow(){
   if(!P.mdInvite&&P.mdt===0){if(!await mdInviteScene())return}else if(!P.mdInvite){P.mdInvite=true;save()}
   if(await apGate(npcN('mdt')))return;
   const done=await course(C().mdt,dL('CCC 예비순장훈련','MDT'),()=>P.mdt,v=>P.mdt=v);
-  if(done&&P.mdt>=C().mdt.length){say('mdtDoneMsg');await step({title:t('mdtDoneTitle'),body:`<p>${esc(t('mdtDoneBody'))}</p>`,btn:t('ok'),noStop:1})}
+  if(done&&P.mdt>=C().mdt.length){say('mdtDoneMsg');await milestoneStep('mdt',{title:t('mdtDoneTitle'),body:`<p>${esc(t('mdtDoneBody'))}</p>`,btn:t('ok'),noStop:1})}
 }
 async function staffFlow(){
   const who=npcN('staff');
@@ -1370,7 +1376,7 @@ async function promote(){
   if(P.rank!==3||!P.conv.length)return;
   P.rank=4;gain(100);save();say('mdMsg');fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});
   const cz=unlockCos('cape');
-  await step({title:t('mdTitle'),body:`<p>${esc(t('mdBody',name))}</p>${cz}<p class="cos">🔑 ${esc(dL('대표간사에게 집 열쇠를 받았어요! 순장마을 오른쪽 "🏠 내 집" 포털로 들어가 보세요.','The staff leader gave you a house key! Enter through the "🏠 My home" portal on the right side of MD Village.'))}</p><p class="ref">EXP +100 · ${esc(t('mdBagTip'))}</p>`,btn:t('amen'),noStop:1});
+  await milestoneStep('md',{title:t('mdTitle'),body:`<p>${esc(t('mdBody',name))}</p>${cz}<p class="cos">🔑 ${esc(dL('대표간사에게 집 열쇠를 받았어요! 순장마을 오른쪽 "🏠 내 집" 포털로 들어가 보세요.','The staff leader gave you a house key! Enter through the "🏠 My home" portal on the right side of MD Village.'))}</p><p class="ref">EXP +100 · ${esc(t('mdBagTip'))}</p>`,btn:t('amen'),noStop:1});
 }
 async function guideFlow(){
   const who=npcN('guide');
@@ -1610,7 +1616,7 @@ async function inventory(){
       body=`<div class="list"><div class="li">${esc(t('nameL'))}<span>${esc(name)}</span></div><div class="li">${esc(t('rankL'))}<span>${esc(rankLabel())}</span></div><div class="li">${esc(t('levelL'))}<span>Lv.${P.lv} · EXP ${P.exp}/${P.next}</span></div>
        <div class="li">${esc(t('atkDef'))}<span>${10+P.lv*3+stat('atk')+swordBonus()} · ${stat('def')+Math.floor(P.lv/2)}</span></div><div class="li">${esc(t('starsL'))}<span>${P.stars}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('armorTitle'))}</p><div class="list">${ARMOR.map(a=>`<div class="li"><div class="itemName">${itemIcon(a.id)}${esc(A[a.id])}</div><span class="${P.armor.includes(a.id)?'ok':''}">${esc(P.armor.includes(a.id)?t('equipped'):a.lv?'Lv.'+a.lv:t('bossDrop'))}</span></div>`).join('')}<div class="li"><div class="itemName">${itemIcon('sword')}${esc(A.sword)}</div><span class="ok">${esc(t('equipped'))}</span></div></div>
-       <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
+       <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><p class="ref">${esc(dL(`화살 ${P.arrowAmmo}발 · 열매 종류 ${P.arrowSet.length}/9 · V로 쏘기`,`Arrows: ${P.arrowAmmo} · Fruit types: ${P.arrowSet.length}/9 · V to shoot`))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
       body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${row(dL('파송한 순원','Disciples sent'),t('peopleN',P.conv.filter(c=>c.sent).length),P.conv.some(c=>c.sent))}${row(dL('푸르고 푸른 그리스도의 계절 캠퍼스','Green, green Season-of-Christ campuses'),String(Object.keys(P.bloom||{}).length),Object.keys(P.bloom||{}).length>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
@@ -1750,7 +1756,7 @@ function enterMap(id,fromId){
   if(id==='myhome')id=myHome();
   setTimeout(()=>bgmPlay(songFor(id)),0);
   if(id==='sky'&&fromId&&MAPS[fromId])MAPS.sky.portals[0].to=fromId;
-  P.map=id;const m=MAPS[id];mobs=[];drops=[];fx=[];
+  P.map=id;const m=MAPS[id];mobs=[];drops=[];fx=[];arrows=[];
   const back=fromId&&m.portals.find(p=>p.to===fromId||(/^home_/.test(fromId)&&p.to==='myhome'));
   P.x=back?back.x-15:m.spawn;P.y=(back&&back.y||GROUND)-P.h;P.vx=P.vy=0;P.rope=null;camX=Math.max(0,Math.min(m.w-W,P.x-W/2));
   wasHost=true;
@@ -2032,6 +2038,14 @@ function homeBG(m){const h=m.home||{},base=GROUND-4,at=x=>x-camX,wc=HOME_WALL[h.
   {const N=20,st=Math.min(N,h.st|0);for(let k=0;k<N;k++){const a=at(160+k*62);if(a<-40||a>W+40)continue;cozyEllipse(g,a,base-15,26,7,k<st?'#e4ddcf':'#a9a296');if(k<st){cozyEllipse(g,a-6,base-18,9,2.5,'rgba(255,255,255,.7)')}}
    tag(dL(`🪨 반석 위의 집 · 말씀 ${h.st|0}`,`🪨 House on the rock · ${h.st|0} verses`),at(250),base-118,'#fff','rgba(110,96,80,.8)')}
   tag(dL(`🏠 ${h.n||''}의 집`,`🏠 ${h.n||''}’s home`),at(250),base-142,'#fff','rgba(122,82,53,.88)');
+  if(h.own){
+    const photo=homeMilestone();
+    if(photo){
+      const px=at(250),py=base-296;
+      sceneBox(px-58,py-62,116,124,'#cda77f','#947354',9);
+      g.drawImage(photo,px-51,py-55,102,110);
+    }
+  }
   // 말씀 액자
   const vs=(h.frames||[]).map(id=>(C().verses||[]).find(v=>v.id===id)).filter(Boolean);vs.slice(0,5).forEach((v,i)=>hFrame(at(365+i*195),base-312,v));
   if(h.own&&!(h.fc?h.fc.frame:h.furn&&h.furn.frame)&&!vs.length){tag(dL('🖼 목공방에서 말씀 액자를 만들면 암송 구절을 걸 수 있어요','🖼 Make a verse frame at the workshop to hang memorised verses'),at(700),base-160,'#5b3e2a','rgba(255,250,240,.9)')}
@@ -2055,13 +2069,14 @@ async function homeMenu(){const m=MAPS[P.map],h=m.home||{};
       <div class="setSec"><b>🖼 ${esc(dL(`말씀 액자 (${H.frames.length}/${nFr}개 걸림)`,`Verse frames (${H.frames.length}/${nFr} hung)`))}</b>${!hasFrame?`<p class="ref">${esc(dL('목공방에서 「말씀 액자」를 만들면 걸 수 있어요. 액자 하나에 말씀 하나!','Make a “Verse frame” at the workshop first — one frame per verse!'))}</p>`:mastered.length?`<div class="row" style="flex-wrap:wrap;gap:6px">${mastered.map(v=>`<button class="btn sm ${H.frames.includes(v.id)?'main':''}" data-v="${v.id}">${esc(v.ref)}</button>`).join('')}</div>`:`<p class="ref">${esc(dL('가방 → 말씀에서 구절을 다 외우면 걸 수 있어요.','Fully memorise a verse (Bag → Word) to hang it.'))}</p>`}</div>
       <div class="setSec"><b>🍞 ${esc(dL('순원 초대하기','Invite a disciple'))}</b>${P.rank<4?'':(()=>{const L=P.conv.filter(c=>!c.sent&&convNpc(c.k));return L.length?`<p class="ref">${esc(dL('집에서 순모임을 하면 함께 식사하며 더 가까워져요. (식탁이 있으면 EXP +50%)','Meeting at home brings you closer over a meal. (EXP +50% with a dining table)'))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${L.map(c=>`<button class="btn sm ${P.guest===c.k?'main':''}" data-g="${esc(c.k)}">${esc(npcName(c.k))} · ${esc(c.fu>=6?dL('코칭','coaching'):dL(`${c.fu+1}과`,`L${c.fu+1}`))}${discipleCare(c)<=40?' 💤':''}</button>`).join('')}</div>`:`<p class="ref">${esc(dL('아직 순원이 없어요.','No disciples yet.'))}</p>`})()}</div>
       <p class="ref">🪨 ${esc(dL(`외운 말씀 ${versesMastered()}개가 집의 기초가 되었어요. “반석 위에 지은 지혜로운 사람” (마 7:24)`,`${versesMastered()} memorised verses are your foundation. “A wise man who built his house on the rock” (Matt 7:24)`))}</p>
-      <div class="row"><button class="btn main" id="hmX">${esc(t('close'))}</button></div>`;
+      <div class="row"><button class="btn" id="hmAlbum">${esc(dL('🖼 기념사진 액자','🖼 Photo frame'))}</button><button class="btn main" id="hmX">${esc(t('close'))}</button></div>`;
     const up=()=>{myHome();paint()};
     $('dlgP').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f;H.on[k]=H.on[k]===0?1:0;up()});
     $('dlgP').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{H.wall=+b.dataset.w;up()});
     $('dlgP').querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{H.floor=+b.dataset.fl;up()});
     $('dlgP').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;if(H.frames.includes(k))H.frames=H.frames.filter(x=>x!==k);else if(H.frames.length<nFr)H.frames.push(k);else{msg=dL('액자가 더 필요해요. 목공방에서 더 만들어 오세요.','You need another frame — make one at the workshop.');msgT=160}up()});
     $('dlgP').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;P.guest=P.guest===k?'':k;myHome();paint();if(P.guest){msg=dL(`🍞 ${npcName(k)} 님이 놀러 왔어요!`,`🍞 ${npcName(k)} came over!`);msgT=180}});
+    $('hmAlbum').onclick=async()=>{await photoAlbum();paint()};
     $('hmX').onclick=()=>res()};paint()});
   save();publishHome(true)}
 
@@ -2175,7 +2190,7 @@ async function sendoff(who){
   if(!r||!r.v)return;
   P.path=Object.assign({ch:0,at:todayKey()},pth);P.stars+=300;save();fx.push({pillar:1,x:P.x+15,y:P.y+P.h,life:80});msg=dL('🕊 평생순장으로 파송되었어요!','🕊 Commissioned as a lifelong MD!');msgT=260;
   await step({who,title:`🕊 ${dL('평생순장','Lifelong MD')} · ${pathTitle()}`,npc:npcLine(who,dL('가는 곳마다 하나님 나라가 임하길 축복해요. 집에 사역 책상을 놓아 두었어요.','May God’s kingdom come wherever you go. I’ve put a ministry desk in your home.')),body:`<p class="ref">✨ ${esc(dL(JOBS[pth.r].ab[0],JOBS[pth.r].ab[1]))}</p><p class="ref">🏠 ${esc(dL('집의 💼 사역 책상에서 일터·사역 이야기가 10분마다 찾아와요.','Ministry stories arrive at the 💼 desk in your home every 10 minutes.'))}</p><p class="ref">★300</p>`,btn:t('next'),noStop:1});
-  await step({who,title:dL('📜 파송장을 받았어요','📜 Your commissioning certificate'),body:certCard()+`<p class="ref">${esc(dL('대표간사에게 가면 언제든 다시 볼 수 있어요.','You can view it again anytime with the director.'))}</p>`,btn:t('thanks'),noStop:1})}
+  await milestoneStep('send',{who,title:dL('📜 파송장을 받았어요','📜 Your commissioning certificate'),body:certCard()+`<p class="ref">${esc(dL('대표간사에게 가면 언제든 다시 볼 수 있어요.','You can view it again anytime with the director.'))}</p>`,btn:t('thanks'),noStop:1})}
 async function lifeMenu(who){
   for(;;){const opts=[];
     if(!P.path)opts.push(P.lv>=LIFE_LV?{t:dL('🕊 평생순장 파송식','🕊 Lifelong MD commissioning'),v:'s',ok:1}:{t:dL(`🕊 평생순장 파송식 (Lv.${LIFE_LV})`,`🕊 Lifelong MD commissioning (Lv.${LIFE_LV})`),fb:dL(`Lv.${LIFE_LV}가 되면 평생순장으로 파송받을 수 있어요. 지금은 영적 4세대를 세워 가요.`,`At Lv.${LIFE_LV} you can be commissioned as a lifelong MD. For now, keep building four generations.`)});
@@ -2365,11 +2380,48 @@ function standY(o){let b=GROUND;for(const p of MAPS[P.map].plats)if(o.x+o.w>p.x&
 function hurt(m,d,mine=true,crit){const cr=crit!==undefined?crit:Math.random()<.2;if(cr&&crit===undefined)d=Math.round(d*1.6);m.hp-=d;m.hit=12;if(!m.boss&&mine)m.x+=P.face*6;
   fx.push({x:m.x+m.w/2,y:m.y-8,txt:d,crit:cr,life:50,other:!mine});
   if(m.hp<=0&&!m.dead){m.dead=40;if(mine||myHits.has(m.uid))reward(m)}}
+let arrows=[];
+function restoreArrows(savedPlayer){
+  const valid=list=>Array.isArray(list)?[...new Set(list.filter(value=>Number.isInteger(value)&&value>=0&&value<9))]:[];
+  const firstSet=valid(savedPlayer.fruits);
+  P.arrowSet=Array.isArray(savedPlayer.arrowSet)?valid(savedPlayer.arrowSet):firstSet.length<9?firstSet:[];
+  P.arrowAmmo=Number.isSafeInteger(savedPlayer.arrowAmmo)?Math.max(0,savedPlayer.arrowAmmo):firstSet.length===9?100:0;
+}
+function collectFruit(id){
+  if(!P.fruits.includes(id)){
+    P.fruits.push(id);
+    if(P.fruits.length===9){say('allFruits');P.mhp+=50;P.mmp+=30;}
+  }
+  if(P.arrowSet.includes(id))return;
+  P.arrowSet.push(id);
+  if(P.arrowSet.length===9){
+    P.arrowSet=[];
+    P.arrowAmmo+=100;
+    msg=dL('성령의 열매 9종! 화살 +100','All nine fruits! Arrows +100');msgT=160;
+  }
+  save();
+}
+function updateArrows(m,atk){
+  if(keys.arrowP&&!m.safe&&!P.rope&&P.arrowAmmo>0&&P.atkCD<=0){
+    P.arrowAmmo--;P.atkCD=18;
+    arrows.push({x:P.x+P.w/2+P.face*13,y:P.y+P.h*.53,dir:P.face,life:25,damage:atk});
+    save();
+  }
+  for(const arrow of arrows){
+    const next=arrow.x+arrow.dir*20;
+    const hit=mobs.filter(o=>!o.dead&&o.y<=arrow.y&&arrow.y<=o.y+o.h&&
+      o.x<=Math.max(next,arrow.x)&&o.x+o.w>=Math.min(next,arrow.x))
+      .sort((a,b)=>arrow.dir*(a.x-b.x))[0];
+    if(hit){dmg(hit,arrow.damage);arrow.life=0;}
+    else{arrow.x=next;arrow.life--;}
+  }
+  arrows=arrows.filter(arrow=>arrow.life>0&&arrow.x>=0&&arrow.x<=m.w);
+}
 function reward(m){if(credited.has(m.uid))return;credited.add(m.uid);apTick('kill');
   const s=MT[m.type],e=Math.round((s.exp+(Math.floor(P.lv/2)+(MAPS[P.map].lvl||0)+(m.boss?2:0))*3)*(job('office')?1.15:1));gain(e);
   for(let i=0;i<1+(Math.random()*3|0);i++)drops.push({k:'star',x:m.x+m.w/2,y:m.y,vx:(Math.random()-.5)*4,vy:-6,life:600});
-  let fr=s.fr;if(fr===-1){const left=[0,1,2,3,4,5,6,7,8].filter(f=>!P.fruits.includes(f));fr=left.length?left[Math.random()*left.length|0]:null}
-  if(fr!=null&&!P.fruits.includes(fr)&&(m.boss||Math.random()<.18))drops.push({k:'fruit',fr,x:m.x+m.w/2,y:m.y,vx:0,vy:-7,life:900});
+  let fr=s.fr;if(fr===-1){const all=[0,1,2,3,4,5,6,7,8],left=all.filter(f=>!P.arrowSet.includes(f)),pool=left.length?left:all;fr=pool[Math.random()*pool.length|0]}
+  if(fr!=null&&(!P.arrowSet.includes(fr)||!P.fruits.includes(fr))&&(m.boss||Math.random()<.18))drops.push({k:'fruit',fr,x:m.x+m.w/2,y:m.y,vx:0,vy:-7,life:900});
   if(m.boss){say('bossDown');if(!P.armor.includes('helmet')){P.armor.push('helmet');P.mhp+=40;P.hp=P.mhp;fx.push({x:P.x+15,y:P.y-30,txt:t('got',C().armor.helmet),life:90,info:1})}}}
 function dmg(o,d){if(amHost()){myHits.add(o.uid);hurt(o,d,true);return}
   const cr=Math.random()<.2;if(cr)d=Math.round(d*1.6);o.hit=12;myHits.add(o.uid);
@@ -2417,7 +2469,8 @@ function update(){
   }else if(keys.atkP||keys.skillP)fx.push({x:P.x+15,y:P.y-70,txt:t('peaceful'),life:40,info:1});
   if(keys.prayP&&P.prayCD<=0){const pc=job('pastor')?10:15;if(P.mp>=pc){P.mp-=pc;P.prayCD=job('pastor')?150:240;apTick('pray');const h=Math.round(P.mhp*(job('care')?.6:.4));P.hp=Math.min(P.mhp,P.hp+h);fx.push({x:P.x+15,y:P.y-12,txt:'+'+h,heal:1,life:60});fx.push({ring:1,pray:1,x:P.x+15,y:P.y+24,life:40})}
     else fx.push({x:P.x+15,y:P.y-12,txt:t('noMP'),life:40,info:1})}
-  keys.upP=keys.skillP=keys.prayP=keys.atkP=false;
+  updateArrows(m,atkB);
+  keys.upP=keys.skillP=keys.prayP=keys.atkP=keys.arrowP=false;
   if(apOn()&&apD().kind==='explore'&&FIELD_CFG[P.map]&&P.x>MAPS[P.map].w-260)apTick('explore');
   if(skillLearnPending&&mode==='play'){skillLearnPending=false;flow(skillLearn)}
   if(tk%30===0)syncSkillLock();
@@ -2433,7 +2486,11 @@ function update(){
     else if(o.dead){if(--o.dead===0){if(o.boss){mobs.splice(mobs.indexOf(o),1);bossT=3600;break}Object.assign(o,{hp:o.mhp,hit:0,uid:newUid()});placeMob(o)}continue}
     if(host&&o.hit>0){o.hit--;continue}
     if(host&&--o.think<=0){o.think=60+Math.random()*120;o.dir=Math.random()<.3?0:(Math.random()<.5?-1:1);if(o.boss)o.dir=P.x<o.x?-1:1}
-    if(host){o.x+=o.dir*o.spd;const x0=o.plat?o.plat.x:(o.boss?m.w-900:0),x1=o.plat?o.plat.x+o.plat.w:m.w-60;if(o.x<x0){o.x=x0;o.dir=1}if(o.x+o.w>x1){o.x=x1-o.w;o.dir=-1}}
+    if(host){
+      const gap=P.x+P.w/2-(o.x+o.w/2);
+      const dashing=o.type==='haste'&&Math.abs(gap)>28&&Math.abs(gap)<140&&Math.abs(P.y+P.h-o.y-o.h)<35;
+      if(dashing)o.dir=Math.sign(gap);
+      o.x+=o.dir*o.spd*(dashing?2.1:1);const x0=o.plat?o.plat.x:(o.boss?m.w-900:0),x1=o.plat?o.plat.x+o.plat.w:m.w-60;if(o.x<x0){o.x=x0;o.dir=1}if(o.x+o.w>x1){o.x=x1-o.w;o.dir=-1}}
     if(o.dead)continue;
     if(P.inv<=0&&P.spin<=0&&P.x<o.x+o.w-6&&P.x+P.w>o.x+6&&P.y<o.y+o.h&&P.y+P.h>o.y+6){
       const d=Math.max(1,o.atk-def-Math.floor(P.lv/2));if(!admin)P.hp-=d;P.inv=60;P.vy=-5;P.vx=P.x<o.x?-5:5;P.rope=null;
@@ -2443,8 +2500,10 @@ function update(){
   for(const d of drops){d.vy+=.4;d.x+=d.vx;d.y+=d.vy;d.vx*=.96;const fy=standY({x:d.x-6,y:d.y-12,w:12,h:12});if(d.y>fy){d.y=fy;d.vy=0;d.vx=0}d.life--;
     if(Math.abs(d.x-(P.x+15))<26&&Math.abs(d.y-(P.y+P.h))<40){d.life=0;
       if(d.k==='star')P.stars+=Math.round((5+(Math.random()*10|0))*(job('biz')?1.5:1));
-      else if(!P.fruits.includes(d.fr)){P.fruits.push(d.fr);fx.push({x:P.x+15,y:P.y-30,txt:t('gotFruit',C().fruits[d.fr]),life:90,info:1});
-        if(P.fruits.length===9){say('allFruits');P.mhp+=50;P.mmp+=30}save()}}}
+      else if(d.k==='fruit'&&(!P.arrowSet.includes(d.fr)||!P.fruits.includes(d.fr))){
+        fx.push({x:P.x+15,y:P.y-30,txt:t('gotFruit',C().fruits[d.fr]),life:90,info:1});
+        collectFruit(d.fr);
+      }}}
   drops=drops.filter(d=>d.life>0);
   if(msgT>0)msgT--;if(chatT>0)chatT--;
   camX+=((P.x-W/2+15)-camX)*.12;camX=Math.max(0,Math.min(m.w-W,camX));
@@ -3173,6 +3232,10 @@ function world(){
   for(const p of others)if(p.m===P.map){p.dx+=(p.x-p.dx)*.25;p.dy+=(p.y-p.dy)*.25;
     drawChar(g,p.dx+15,p.dy+48,p.look,p.f,0,{sword:!m.safe,book:!!m.safe,wear:p.w});tag(p.n,p.dx+15,p.dy+51,'#fff');tag(C().ranks[p.r],p.dx+15,p.dy+70,'#bfe3ff','rgba(30,60,120,.7)');if(p.c)bubble(p.c,p.dx+15,p.dy-12)}
   navMarker();drawP();if(chatMsg&&chatT>0)bubble(chatMsg,P.x+15,P.y-12);
+  for(const arrow of arrows){
+    g.strokeStyle='#72533f';g.lineWidth=2.4;g.beginPath();g.moveTo(arrow.x-arrow.dir*14,arrow.y);g.lineTo(arrow.x,arrow.y);g.stroke();
+    sceneShape([[arrow.x+arrow.dir*3,arrow.y],[arrow.x-arrow.dir*4,arrow.y-3],[arrow.x-arrow.dir*4,arrow.y+3]],'#f1c878');
+  }
   for(const f of fx){f.life--;
     if(f.pillar){const a=f.life/60;const gg=g.createLinearGradient(0,0,0,f.y);gg.addColorStop(0,`rgba(255,240,150,0)`);gg.addColorStop(1,`rgba(255,220,90,${a*.7})`);g.fillStyle=gg;g.fillRect(f.x-26,f.y-260,52,260);
       for(let i=0;i<8;i++){g.fillStyle=`rgba(255,255,200,${a})`;g.beginPath();g.arc(f.x-20+((i*13+tk)%40),f.y-((60-f.life)*4+i*24)%240,2.5,0,7);g.fill()}continue}
@@ -3350,28 +3413,236 @@ function loop(timestamp=performance.now()){
 document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;trip.home=pendingTrip.home;trip.ticket=pendingTrip.ticket;pendingTrip=null}
   if(mode==='trip'){navRefresh();drawTrip();requestAnimationFrame(loop);return}
   if(mode==='play')update();bg();world();hud();navRefresh();
-  if(IS_MOBILE){const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(n=>near(n.x,40))||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
+  if(IS_MOBILE){
+    const arrow=$('tArrow');
+    arrow.hidden=mode!=='play'||MAPS[P.map].safe||P.arrowAmmo<=0;
+    if(!arrow.hidden){arrow.textContent='➶ '+P.arrowAmmo;arrow.setAttribute('aria-label',dL(`화살 ${P.arrowAmmo}발 쏘기`,`Shoot arrow · ${P.arrowAmmo} left`));}
+    const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(n=>near(n.x,40))||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
   requestAnimationFrame(loop)}
 // ================= 📷 사진 찍기 =================
 let shotFlash=0;
-function takePhoto(){const src=$('c');let url='';
-  try{const o=document.createElement('canvas');o.width=src.width;o.height=src.height;const c=o.getContext('2d');c.drawImage(src,0,0);
-    const d=new Date(),ds=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,txt=`TFJ World · ${mapName(P.map)} · ${ds}`;
-    c.font='15px Jua, sans-serif';const tw=c.measureText(txt).width;c.fillStyle='rgba(40,30,25,.45)';rr(c,o.width-tw-28,o.height-104,tw+18,24,10);c.fill();
-    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(txt,o.width-tw-19,o.height-92);url=o.toDataURL('image/png')}catch(e){}
-  if(!url){msg=dL('사진을 찍지 못했어요.','Could not take a photo.');msgT=160;return}
-  shotFlash=1;const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#fff;opacity:.85;pointer-events:none;transition:opacity .5s;z-index:30';src.parentElement.appendChild(fl);requestAnimationFrame(()=>{fl.style.opacity='0'});setTimeout(()=>fl.remove(),600);
-  const d=new Date(),fn=`TFJ_World_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.png`;
-  setTimeout(()=>flow(photoDlg,url,fn),350)}
-async function photoDlg(url,fn){
+async function takePhoto(){
+  const src=$('c'),owner=myUid(),photo={id:photoId(),kind:'screenshot',date:todayKey(),place:mapName(P.map)};
+  try{
+    const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+    canvas.width=720;canvas.height=500;
+    c.fillStyle='#fff7e7';c.fillRect(0,0,720,500);
+    c.drawImage(src,30,30,660,371);
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#526b5e';c.font='21px Jua, sans-serif';
+    c.fillText(`${photo.place} · ${photoDisplayDate(photo)}`,360,451,620);
+    const url=canvas.toDataURL('image/png');
+    try{
+      const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.86));
+      if(!image)throw Error('Image could not be encoded');
+      await albumStore('readwrite',store=>store.put({...photo,image,owner}));
+    }catch(e){photo.albumError=true;}
+    shotFlash=1;
+    flow(photoDlg,url,photoFilename(photo),photo);
+  }catch(e){
+    msg=dL('사진을 찍지 못했어요.','Could not take a photo.');msgT=160;
+  }
+}
+const MILESTONE_LABELS={
+  followup:['새 생활의 시작 수료','Follow-up complete'],
+  led:['순원과 순모임 6과 완료','Six follow-up sessions together'],
+  nltc:['LTC 수료','NLTC complete'],
+  mdt:['예비순장훈련 수료','MDT complete'],
+  md:['순장 임명','MD appointment'],
+  send:['평생순장 파송','Lifelong MD commissioning']
+};
+async function milestoneStep(kind,dialog,npc){
+  const owner=myUid(),photo={id:photoId(),takenAt:Date.now(),kind,date:todayKey(),theme:Math.floor(Math.random()*3),locale:lang,
+    people:[{look:look.slice(),name,wear:P.wear.slice()}]};
+  if(npc)photo.people.push({look:npc.look.slice(),name:npcN(npc.id)});
+  const choice=await step({...dialog,keep:1,opts:[
+    {t:dL('📷 기념사진 찍기','📷 Take a commemorative photo'),v:'photo',ok:1},
+    {t:dialog.btn,ok:1}
+  ]});
+  if(choice.v!=='photo')return;
+  try{
+    const canvas=drawMilestonePhoto(photo);
+    try{await albumStore('readwrite',store=>store.put({...photo,owner}));}
+    catch(e){photo.albumError=true;}
+    await photoDlg(canvas.toDataURL('image/png'),photoFilename(photo),photo);
+  }catch(e){
+    console.error(e);
+    await step({title:dL('사진을 만들지 못했어요','Could not create the photo'),btn:t('close'),noStop:1});
+  }
+}
+function drawMilestonePhoto(photo){
+  const o=document.createElement('canvas');o.width=720;o.height=780;
+  const c=o.getContext('2d'),width=o.width, left=30, top=30, pictureW=660,pictureH=595;
+  c.fillStyle='#fff7e7';c.fillRect(0,0,width,o.height);
+  const themes=[
+    ['#9fcbc7','#ffe7bf','#8eac93','#c8d5a8'],
+    ['#b7bde5','#f9c7ab','#9d95b3','#bcb6c4'],
+    ['#a5cfe4','#f4efcc','#7aabae','#b3cfb2']
+  ];
+  const [sky,light,hill,ground]=themes[photo.theme]||themes[0];
+  c.save();
+  rr(c,left,top,pictureW,pictureH,12);c.clip();
+  const wash=c.createLinearGradient(0,top,0,top+pictureH);
+  wash.addColorStop(0,sky);wash.addColorStop(1,light);c.fillStyle=wash;c.fillRect(left,top,pictureW,pictureH);
+  c.fillStyle='#fff2ce';c.beginPath();c.arc(554,144,63,0,Math.PI*2);c.fill();
+  c.fillStyle=hill;c.beginPath();c.moveTo(left,382);
+  c.quadraticCurveTo(190,196,349,365);c.quadraticCurveTo(531,212,690,361);
+  c.lineTo(690,625);c.lineTo(left,625);c.fill();
+  c.fillStyle=ground;c.beginPath();c.moveTo(left,490);
+  c.quadraticCurveTo(216,400,365,487);c.quadraticCurveTo(548,422,690,470);
+  c.lineTo(690,625);c.lineTo(left,625);c.fill();
+  for(let i=0;i<30;i++){
+    const x=50+i*103%620,y=95+i*83%480;
+    c.fillStyle=['#fff4d2','#f6cab2','#f8df9c'][i%3];
+    c.beginPath();c.ellipse(x,y,3+i%4,2+i%3,i,0,Math.PI*2);c.fill();
+  }
+  photo.people.forEach((person,i)=>{
+    const x=photo.people.length===1?360:255+i*210;
+    c.save();c.translate(x,516);c.scale(4,4);
+    drawChar(c,0,0,person.look,i===0?1:-1,0,{celebrate:true,wear:person.wear});
+    rr(c,-12,-23,24,15,2.5);c.fillStyle='#fff8e7';c.fill();
+    c.strokeStyle='#aa855f';c.lineWidth=1;c.stroke();
+    c.fillStyle='#dabc80';c.fillRect(-8,-20,16,1);c.fillRect(-8,-17,12,1);
+    c.beginPath();c.arc(6,-12,2.3,0,Math.PI*2);c.fillStyle='#b36d59';c.fill();
+    const skin=SKIN[person.look[0]]||SKIN[1];
+    c.fillStyle=skin;c.strokeStyle='#594238';c.lineWidth=.8;
+    for(const side of [-1,1]){
+      c.beginPath();c.ellipse(side*11,-12,2.4,2.8,0,0,Math.PI*2);c.fill();c.stroke();
+    }
+    c.restore();
+  });
+  c.restore();
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#725644';c.font='20px Jua, sans-serif';
+  c.fillText(photo.people.map(p=>p.name).join('  ·  '),width/2,650,630);
+  const label=MILESTONE_LABELS[photo.kind][photo.locale==='ko'?0:1];
+  rr(c,107,677,506,72,12);c.strokeStyle='#658272';c.lineWidth=2.5;c.setLineDash([5,3]);c.stroke();c.setLineDash([]);
+  c.fillStyle='#476451';c.font='26px Jua, sans-serif';c.fillText(label,width/2,702,470);
+  c.font='17px sans-serif';c.fillText(photoDisplayDate(photo),width/2,730,470);
+  return o;
+}
+let albumDatabase, homeMilestoneCache;
+function albumStore(mode,operation){
+  if(!albumDatabase)albumDatabase=new Promise((resolve,reject)=>{
+    const req=window.indexedDB.open('tfj-photo-album',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'}).createIndex('owner','owner');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  }).catch(error=>{albumDatabase=null;throw error;});
+  return albumDatabase.then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction('photos',mode),req=operation(tx.objectStore('photos'));
+    tx.oncomplete=()=>resolve(req.result);
+    tx.onabort=()=>reject(tx.error||req.error);
+  }));
+}
+function photoId(){return window.crypto?.randomUUID?.()||Date.now()+'-'+newUid();}
+function photoDisplayDate(photo){
+  const [year,month,day]=String(photo.date).split('-').map(Number);
+  if(!year||month<1||month>12||day<1||day>31)return photo.date;
+  if((photo.locale||lang)==='ko')return [year,month,day].map(n=>String(n).padStart(2,'0')).join('-');
+  return new Intl.DateTimeFormat('en-ZA',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+    .format(new Date(Date.UTC(year,month-1,day)));
+}
+function photoFilename(photo){
+  const date=String(photo.date).split('-').map(part=>part.padStart(2,'0')).join('');
+  const time=photo.takenAt?new Date(photo.takenAt):null;
+  const clock=time?[time.getHours(),time.getMinutes(),time.getSeconds()].map(n=>String(n).padStart(2,'0')).join(''):'';
+  return `TFJ_${date}${clock?'_'+clock:''}.png`;
+}
+function photoLabel(photo){
+  return photo.kind==='screenshot'?photo.place:MILESTONE_LABELS[photo.kind]?.[lang==='ko'?0:1]||'TFJ World';
+}
+async function albumCanvas(photo){
+  if(photo.kind!=='screenshot')return drawMilestonePhoto(photo);
+  const image=new Image(),url=URL.createObjectURL(photo.image);
+  try{
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
+    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+    canvas.getContext('2d').drawImage(image,0,0);
+    return canvas;
+  }finally{URL.revokeObjectURL(url);}
+}
+function framedPhoto(){
+  try{return JSON.parse(localStorage.getItem('ssm-home-photo:'+myUid())||'null');}catch(e){return null;}
+}
+function homeMilestone(){
+  const key='ssm-home-photo:'+myUid();
+  if(homeMilestoneCache?.key===key)return homeMilestoneCache.canvas;
+  const photo=framedPhoto(),cache={key,canvas:null};
+  homeMilestoneCache=cache;
+  if(photo?.kind==='screenshot'){
+    albumStore('readonly',store=>store.get(photo.id)).then(record=>{
+      if(record?.owner===myUid())return albumCanvas(record).then(canvas=>{cache.canvas=canvas;});
+    }).catch(()=>{});
+  }else if(photo&&MILESTONE_LABELS[photo.kind]){
+    try{cache.canvas=drawMilestonePhoto(photo);}catch(e){}
+  }
+  return cache.canvas;
+}
+async function photoAlbum(){
+  let photos=[];
+  try{photos=await albumStore('readonly',store=>store.index('owner').getAll(myUid()));}catch(e){}
+  const framed=framedPhoto();
+  if(framed&&framed.kind!=='screenshot'&&!photos.some(p=>p.id===framed.id))photos.push(framed);
+  photos.sort((a,b)=>(b.takenAt||0)-(a.takenAt||0));
+  let category='milestone',page=0, notice='';
+  for(;;){
+    const filtered=photos.filter(photo=>(photo.kind==='screenshot')===(category==='screenshot'));
+    const pages=Math.max(1,Math.ceil(filtered.length/6)),visible=filtered.slice(page*6,page*6+6);
+    const panel=$('dlgP');
+    panel.innerHTML=`<h2>${esc(dL('사진첩','Photo album'))}</h2>
+      <div class="row tabs"><button class="btn sm ${category==='milestone'?'main':''}" id="albumMilestone">${esc(dL('기념사진','Milestones'))}</button>
+      <button class="btn sm ${category==='screenshot'?'main':''}" id="albumScreenshot">${esc(dL('스크린샷','Screenshots'))}</button></div>
+      <div class="photoAlbumGrid">${visible.map((photo,i)=>`<button class="btn photoAlbumTile" data-photo="${i}"><canvas width="112" height="112" aria-hidden="true"></canvas><span>${esc(photoLabel(photo))}</span><small>${esc(photoDisplayDate(photo))}${framedPhoto()?.id===photo.id&&(photo.id||photo===framed)?' · '+esc(dL('걸려 있음','On display')):''}</small></button>`).join('')}</div>
+      ${visible.length?'':`<p>${esc(dL('아직 찍은 사진이 없어요.','You haven’t taken any photos here yet.'))}</p>`}
+      ${notice?`<p class="ref" role="status">${esc(notice)}</p>`:''}
+      <div class="row">${pages>1?`<button class="btn sm" id="albumPrev" ${page===0?'disabled':''}>${esc(t('back'))}</button><span>${page+1} / ${pages}</span><button class="btn sm" id="albumNext" ${page+1===pages?'disabled':''}>${esc(t('next'))}</button>`:''}
+      <button class="btn" id="albumClose">${esc(t('back'))}</button></div>`;
+    const selection=await new Promise(resolve=>{
+      const buttons=panel.querySelectorAll('[data-photo]');
+      buttons.forEach((button,i)=>{
+        const thumb=button.querySelector('canvas');
+        albumCanvas(visible[i]).then(image=>{
+          const factor=Math.min(112/image.width,112/image.height);
+          thumb.getContext('2d').drawImage(image,(112-image.width*factor)/2,(112-image.height*factor)/2,image.width*factor,image.height*factor);
+        }).catch(()=>{});
+        button.onclick=()=>resolve(i);
+      });
+      $('albumClose').onclick=()=>resolve('close');
+      $('albumMilestone').onclick=()=>resolve('milestone');
+      $('albumScreenshot').onclick=()=>resolve('screenshot');
+      if($('albumPrev'))$('albumPrev').onclick=()=>resolve('prev');
+      if($('albumNext'))$('albumNext').onclick=()=>resolve('next');
+    });
+    if(selection==='close')return;
+    if(selection==='milestone'||selection==='screenshot'){category=selection;page=0;continue}
+    if(selection==='prev'||selection==='next'){page+=selection==='prev'?-1:1;continue}
+    const photo=visible[selection];
+    try{
+      const canvas=await albumCanvas(photo);
+      await photoDlg(canvas.toDataURL('image/png'),photoFilename(photo),photo);
+    }catch(e){notice=dL('사진을 열지 못했어요.','Could not open this photo.');}
+  }
+}
+async function photoDlg(url,fn,photo=null){
   const canShare=!!(navigator.canShare&&window.File);
+  const warning=photo?.albumError?dL('사진첩에 저장하지 못했어요. 이 화면에서 PNG로 저장할 수 있어요.','The album could not save this photo. You can still download it as a PNG.'):''; 
+  const canHang=photo&&(photo.kind!=='screenshot'||!photo.albumError);
   const body=`<img id="shotImg" src="${url}" alt="" style="display:block;margin:0 auto;max-width:100%;max-height:38vh;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)">
     <p class="ref" style="margin:6px 0;font-size:12px">${esc(dL('휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요.','On a phone you can also press and hold the photo to save it.'))}</p>
-    <div class="row" id="shotRow"><button class="btn main" id="shotSave">💾 ${esc(dL('저장','Save'))}</button>${canShare?`<button class="btn" id="shotShare">📤 ${esc(dL('공유','Share'))}</button>`:''}</div><p class="ref" id="shotMsg"></p>`;
+    <div class="row" id="shotRow"><button class="btn main" id="shotSave">💾 ${esc(dL('저장','Save'))}</button>${canShare||photo?`<button class="btn" id="shotShare">📤 ${esc(dL('공유','Share'))}</button>`:''}${canHang?`<button class="btn" id="shotHang">🖼 ${esc(dL('내 집에 걸기','Hang at home'))}</button>`:''}</div><p class="ref" id="shotMsg">${esc(warning)}</p>`;
   setTimeout(()=>{const sv=$('shotSave'),sh=$('shotShare'),m=$('shotMsg'),cl=$('sN'),row=$('shotRow');
     if(cl&&row){const old=cl.parentElement;cl.classList.remove('main');row.appendChild(cl);if(old&&!old.children.length)old.remove()}  // 닫기 버튼을 저장·공유 옆으로
     if(sv)sv.onclick=()=>{try{const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent=dL('저장했어요! (안 되면 사진을 길게 눌러 주세요)','Saved! (If not, press and hold the photo.)')}catch(e){m.textContent=dL('사진을 길게 눌러 저장해 주세요.','Press and hold the photo to save it.')}};
-    if(sh)sh.onclick=async()=>{try{const b=await (await fetch(url)).blob(),f=new File([b],fn,{type:'image/png'});if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'TFJ World'});else m.textContent=dL('이 기기에서는 공유가 안 돼요. 저장을 눌러 주세요.','Sharing isn’t available here. Try Save.')}catch(e){}}},0);
+    const hang=$('shotHang');
+    if(hang)hang.onclick=()=>{
+      try{
+        const {image,owner,albumError,...data}=photo;
+        localStorage.setItem('ssm-home-photo:'+myUid(),JSON.stringify(photo.kind==='screenshot'?{kind:photo.kind,id:photo.id}:data));
+        homeMilestoneCache=null;
+        m.textContent=dL('내 집의 사진 액자에 걸었어요.','Hung in your home photo frame.');
+      }catch(e){m.textContent=dL('이 기기에 저장할 수 없어요.','Could not save on this device.');}
+    };
+    if(sh)sh.onclick=async()=>{if(!canShare){m.textContent=dL('사진을 저장한 뒤 공유해 주세요.','Save the photo, then share it.');return;}try{const b=await (await fetch(url)).blob(),f=new File([b],fn,{type:'image/png'});if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'TFJ World'});else m.textContent=dL('이 기기에서는 공유가 안 돼요. 저장을 눌러 주세요.','Sharing isn’t available here. Try Save.')}catch(e){}}},0);
   await step({title:'📷 '+dL('찰칵!','Snap!'),body,btn:'✕ '+dL('닫기','Close'),noStop:1})}
 
 // 🎵 오른쪽 위(퀘스트 알리미 왼쪽) 음악 표시 — 재생 중이면 흰 막대가 춤추고, 누르면 켜고 끄기
