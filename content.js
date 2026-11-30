@@ -218,11 +218,11 @@ fu:[
       {q:"“너희가 얻지 못함은 구하지 아니하기 때문이요”(야고보서 4:2) 간구할 때 좋은 방법은?",ok:"구체적으로 적어서 구하고, 응답을 기다리며 기록한다",bad:["막연하게 한 번만 구한다", "응답이 없으면 그만둔다"]}],
   tip:"생각나는 죄를 종이에 쓰고, 그 위에 요한일서 1:9를 겹쳐 쓴 뒤 찢어요. 이미 용서받았음을 확신해요. 기도수첩을 선물하며 기도 응답 간증을 나눠요.",hw:"성장을 위한 제안: 요한복음 13~15장 읽기 · TC 제9권 「기도하는 방법」 읽기 · QT 교재 『풍성한 삶』으로 매일 경건의 시간 갖기 / Action Point: 기도수첩에 기도제목 적기"}
 ],
-myLines:["와 줘서 고마워! 요즘 마음을 가장 많이 차지한 생각이 뭐야?","한 주 동안 요한복음 읽어 보니 어땠어?","요즘 마음 무거운 일은 없었어? 편하게 얘기해 줘.","지난주보다 하나님이 조금 더 가깝게 느껴져?","QT 해 봤어? 어려웠던 점도 다 괜찮아.","벌써 마지막 시간이네. 이번 6주 어땠어?"],fuLines:["약속 시간 맞춰 왔어요! 요한복음도 조금 읽었어요.","이번 주에 친구랑 다퉜는데… 마음이 좀 무거워요.","성령 충만이 뭔지 궁금했어요!","요즘 신앙이 자라는 게 느껴져요.","QT를 해 보려고 하는데 어렵네요.","벌써 마지막 시간이죠? 아쉬워요."],
+myLines:["와 줘서 고마워요! 이번 주 어떻게 지냈어요?","한 주 동안 요한복음 읽어 보니 어땠어?","요즘 마음 무거운 일은 없었어? 편하게 얘기해 줘.","지난주보다 하나님이 조금 더 가깝게 느껴져?","QT 해 봤어요? 어려웠던 점이 있으면 같이 이야기해요.","벌써 마지막 시간이네. 이번 6주 어땠어?"],fuLines:["약속 시간 맞춰 왔어요! 요한복음도 조금 읽었어요.","이번 주에 친구랑 다퉜는데… 마음이 좀 무거워요.","성령 충만이 뭔지 궁금했어요!","요즘 신앙이 자라는 게 느껴져요.","QT를 해 보려고 하는데 어렵네요.","벌써 마지막 시간이죠? 아쉬워요."],
 fuDp:{
- open:{q:"순모임을 여는 첫 질문은?",ok:"“요즘 마음을 가장 많이 차지한 생각 하나만 꼽자면 뭐야?”",bad:["“이번 주 별일 없었어?”","“숙제 해 왔지?”"],fb:"‘예/아니오’로 끝나지 않는 열린 질문으로 시작해요."},
+ open:{q:"순모임을 여는 첫 질문은?",ok:"“이번 주는 어땠어요? 요즘 무슨 생각이 많이 들었어요?”",bad:["“이번 주 별일 없었어?”","“숙제 해 왔지?”"],fb:"‘예/아니오’로 끝나지 않는 열린 질문으로 시작해요."},
  mid:[
-  {npc:"(순원이 질문에 틀린 답을 했어요)",q:"어떻게 반응할까요?",ok:"“그렇게 생각할 수도 있구나!” 하고 수용한 뒤, 질문을 쉽게 바꿔 다시 묻는다",bad:["“틀렸어” 하고 바로 정답을 말한다","못 들은 척 넘어간다"],fb:"틀린 답도 존중해요."},
+  {npc:"(순원이 질문에 틀린 답을 했어요)",q:"어떻게 반응할까요?",ok:"“그렇게 생각했군요” 하고 먼저 들어 준 뒤, 질문을 쉽게 바꿔 다시 묻는다",bad:["“틀렸어” 하고 바로 정답을 말한다","못 들은 척 넘어간다"],fb:"틀린 답도 존중해요."},
   {npc:"(질문 후 조용해졌어요…)",q:"어떻게 할까요?",ok:"서두르지 않고 순원이 생각할 시간을 넉넉히 기다려 준다",bad:["내가 먼저 답을 말한다","다음 질문으로 바로 넘어간다"],fb:"침묵의 시간을 선물하는 것도 사랑이에요."},
   {npc:"(순원이 오늘 많이 지쳐 보여요)",q:"어떻게 할까요?",ok:"진도보다 필요 — 먼저 마음을 들어 주고 함께 기도한다",bad:["준비한 진도를 그대로 나간다","다음에 다시 하자며 끝낸다"],fb:"순원의 필요가 진도보다 중요해요."},
   {npc:"(순원이 순장도 모르는 어려운 질문을 했어요)",q:"어떻게 답할까요?",ok:"“정말 좋은 질문이야! 나도 더 알아보고 다음 모임 때 알려 줄게.”",bad:["대충 아는 척 답한다","“그런 건 몰라도 돼”"],fb:"정직하게 답하면 오히려 신뢰를 줘요."},
@@ -232,8 +232,8 @@ fuDp:{
  close:{q:"순모임을 마칠 때는?",ok:"짧고 즐거운 과제를 안내하고, 다음 만남 시간을 정한 뒤 기도로 마친다",bad:["“시간 날 때 연락해요” 하고 헤어진다","과제를 잔뜩 내 주고 끝낸다"],fb:"다음 약속과 기도로 마무리해요."}
 },
 nb:[
- {q:"착하게 살면 천국 가는 거 아니에요?",a:"천국은 내 성적이 아니라 하나님과의 관계로 들어가요. 끊어진 관계를 예수님이 다리가 되어 이어 주셨어요.",bad:["“착하게 살면 돼요”","“그건 목사님께 물어봐”"]},
- {q:"기도는 어떻게 해야 해요? 무슨 말을 해야 할지 모르겠어요.",a:"기도는 사랑하는 아빠와 나누는 대화예요. 오늘 있었던 일, 솔직한 고민부터 시작해도 괜찮아요.",bad:["“정해진 기도문을 외우면 돼요”","“기도는 나중에 배워요”"]},
+ {q:"착하게 살면 천국 가는 거 아니에요?",a:"착하게 살아서 구원을 얻는 건 아니에요. 예수님이 우리를 하나님과 다시 이어 주셨어요.",bad:["“착하게 살면 돼요”","“그건 목사님께 물어봐”"]},
+ {q:"기도는 어떻게 해야 해요? 무슨 말을 해야 할지 모르겠어요.",a:"기도는 사랑하는 아빠와 나누는 대화예요. 오늘 있었던 일이나 마음에 걸리는 일부터 이야기해도 괜찮아요.",bad:["“정해진 기도문을 외우면 돼요”","“기도는 나중에 배워요”"]},
  {q:"성령 충만하면 특별한 느낌이 와야 하는 거 아니에요?",a:"성령 충만은 느낌이 아니라 믿음과 순종이에요. 하나님의 명령과 약속을 믿을 때 충만을 받아요.",bad:["“네, 뜨거운 느낌이 와야 해요”","“방언을 해야 해요”"]},
  {q:"성경이 너무 두꺼워요. 어디서부터 읽어야 해요?",a:"예수님의 생애가 잘 담긴 요한복음이나 마가복음부터, 하나님의 러브레터처럼 한 구절씩 음미해 보세요.",bad:["“창세기부터 순서대로 다 읽어요”","“설교만 들으면 돼요”"]},
  {q:"왜 꼭 주일마다 교회에 나가야 해요?",a:"숯불도 하나만 떼어 놓으면 금방 식어요. 함께 예배하고 삶을 나눌 때 믿음이 튼튼하게 자라요.",bad:["“안 가면 벌 받아요”","“안 가도 상관없어요”"]},
@@ -505,22 +505,22 @@ fu:[
       {q:"Why are the needs of some Christians not met? (James 4:2b)",ok:"They do not ask God",bad:["God does not care", "They pray too often"]}],
   tip:"ACTS is a helpful guide, not a strict rule. In Confession, write down sins and tear up the paper as a picture that Christ's death has forgiven them. In Thanksgiving, list things that are hard to thank God for and thank Him in faith.",hw:"Growing: write specific requests with the date, watch and wait for God's answer, and record when He answers. Pray continually — thank God for good things and pray at once when a need arises."}
 ],
-myLines:["Thanks for coming! What has been on your mind most this week?","How was reading John this week?","Anything weighing on your heart lately? Tell me honestly.","Does God feel a little closer than last week?","Did you try a quiet time? It's okay if it was hard.","Our last meeting already! How were these six weeks?"],fuLines:["Right on time! I read some of John's Gospel.","I argued with a friend this week… my heart feels heavy.","I've been wondering what being Spirit-filled means!","I can feel my faith growing these days.","I'm trying quiet times, but it's hard.","Is this our last session already? I'll miss it."],
+myLines:["Thanks for coming! How’s your week been?","How was reading John this week?","Anything weighing on your heart lately? Tell me honestly.","Does God feel a little closer than last week?","Did you try a quiet time? It's okay if it was hard.","Our last meeting already! How were these six weeks?"],fuLines:["Hi! I read a bit of John’s Gospel this week.","I had an argument with a friend this week. It’s still bothering me.","I've been wondering what being Spirit-filled means!","I can feel my faith growing these days.","I'm trying quiet times, but it's hard.","Is this our last session already? I'll miss it."],
 fuDp:{
  open:{q:"What would you say to start the conversation?",ok:"“How’s your week been? What’s been on your mind?”",bad:["“Ready to start today’s lesson?”","“Did you finish the reading?”"],fb:"Give them a chance to share how they’re doing before you move on to the lesson."},
  mid:[
-  {npc:"(Your disciple gave a wrong answer)",q:"How will you respond?",ok:"“I can see why you'd think that!” — then ask again in a simpler way",bad:["“Wrong,” and give the answer","Pretend you didn't hear"],fb:"Respect wrong answers too."},
-  {npc:"(It went quiet after your question…)",q:"What will you do?",ok:"Don't rush — give them plenty of time to think",bad:["Answer it yourself","Move straight to the next question"],fb:"The gift of silence is love too."},
-  {npc:"(Your disciple looks exhausted today)",q:"What will you do?",ok:"Needs before the lesson — listen first and pray together",bad:["Push through the planned lesson","Cancel and leave"],fb:"Their need matters more than the lesson plan."},
+  {npc:"(Your disciple gave a wrong answer)",q:"How will you respond?",ok:"“I can see how you got there.” Then try asking the question a simpler way.",bad:["“Wrong,” and give the answer","Pretend you didn't hear"],fb:"Take their answer seriously and help them think it through."},
+  {npc:"(It went quiet after your question…)",q:"What will you do?",ok:"Don't rush — give them plenty of time to think",bad:["Answer it yourself","Move straight to the next question"],fb:"A quiet moment gives them time to think."},
+  {npc:"(Your disciple looks exhausted today)",q:"What will you do?",ok:"Ask how they’re doing, listen, and offer to pray with them.",bad:["Push through the planned lesson","Cancel and leave"],fb:"Their need matters more than the lesson plan."},
   {npc:"(They asked something you don't know)",q:"How will you answer?",ok:"“Great question! I'll look into it and tell you next time.”",bad:["Pretend to know","“You don't need to know that”"],fb:"Honesty builds trust."},
-  {npc:"(One disciple is dominating the conversation)",q:"What will you do?",ok:"Make eye contact with a quieter one: “What do you think, ○○?”",bad:["Stop the talkative one in front of everyone","Leave it"],fb:"Invite everyone in."},
-  {npc:"(Last week they shared a worry)",q:"How will you begin today?",ok:"“Did that assignment you were worried about go OK?” — remember last time",bad:["Don't mention it","“What was it you said last time?”"],fb:"Remembering says, ‘You matter to me.’"}
+  {npc:"(One disciple is dominating the conversation)",q:"What will you do?",ok:"Give someone who hasn’t spoken a chance: “What do you think?”",bad:["Stop the talkative one in front of everyone","Leave it"],fb:"Invite everyone in."},
+  {npc:"(Last week they shared a worry)",q:"How will you begin today?",ok:"“How did that assignment you were worried about go?”",bad:["Don't mention it","“What was it you said last time?”"],fb:"Following up shows you were listening and that you care."}
  ],
- close:{q:"How will you close the meeting?",ok:"Give a short, fun assignment, set the next meeting, and close in prayer",bad:["“Message me when you're free”","Give a pile of homework and leave"],fb:"Close with the next appointment and prayer."}
+ close:{q:"How will you close the meeting?",ok:"Agree on one small thing to try, arrange the next meeting and pray together.",bad:["“Message me when you're free”","Give a pile of homework and leave"],fb:"Close with the next appointment and prayer."}
 },
 nb:[
- {q:"If I'm a good person, won't I go to heaven?",a:"Heaven isn't about my grades but my relationship with God. Jesus became the bridge for the relationship we broke.",bad:["“Yes, just be good”","“Ask the pastor”"]},
- {q:"How do I pray? I don't know what to say.",a:"Prayer is a conversation with a loving Father. Start with today's small things or an honest worry.",bad:["“Memorise a set prayer”","“You'll learn later”"]},
+ {q:"If I'm a good person, won't I go to heaven?",a:"Being good doesn’t earn us a place in heaven. Jesus makes it possible for us to be right with God again.",bad:["“Yes, just be good”","“Ask the pastor”"]},
+ {q:"How do I pray? I don't know what to say.",a:"Prayer is a conversation with a loving Father. You can start by telling Him about your day or something that’s on your mind.",bad:["“Memorise a set prayer”","“You'll learn later”"]},
  {q:"Shouldn't being Spirit-filled come with a special feeling?",a:"Being filled is about faith and obedience, not feelings. We're filled as we trust God's command and promise.",bad:["“Yes, you should feel on fire”","“You need to speak in tongues”"]},
  {q:"The Bible is so thick. Where should I start?",a:"Start with John or Mark, which show Jesus' life clearly, and read slowly like a love letter from God.",bad:["“Read Genesis to Revelation in order”","“Just listen to sermons”"]},
  {q:"Why do I need to go to church every Sunday?",a:"One coal taken out of the fire soon cools. Worshipping and sharing life together keeps our faith strong.",bad:["“You'll be punished if you don't”","“It doesn't matter”"]},

@@ -235,6 +235,23 @@ for(const [field,retreat] of Object.entries(PRAYER_RETREATS)){
   MAPS[id]={...MAPS.sky,retreat,plats:[],portals:[{x:140,to:field}]};
   entrance.to=id;
 }
+const SKY_CLIMB_START='sc1';
+let skyClimbOrigin='sky',skyClimbStarted=false;
+function skyClimbMap(floor){
+  const id='sc'+floor;
+  if(MAPS[id])return id;
+  const variant=(floor-1)%3, rise=variant*4;
+  const plats=[L(134,366,97),L(304+rise,331,70),L(452-rise,293,72),L(604+rise,251,70),L(752,210,102),L(750,99,136)];
+  MAPS[id]={w:1100,bg:'sky',safe:1,climb:floor,spawn:112,n:0,mobs:[],npcs:[],plats,
+    ropes:[{x:173,top:366,bot:GROUND},{x:812,top:99,bot:210}],
+    fruit:{x:766,y:182,type:(floor-1)%9},portals:[{x:46,to:skyClimbOrigin},{x:855,y:99,nextClimb:true,to:id}]};
+  return id;
+}
+skyClimbMap(1);
+for(const id of ['sky',...Object.keys(PRAYER_RETREATS).map(field=>'sky_'+field)]){
+  const retreat=MAPS[id];
+  if(retreat)retreat.portals.push({x:Math.min(1170,retreat.w-135),to:SKY_CLIMB_START});
+}
 const isPrayerRetreat=id=>MAPS[id]?.bg==='sky';
 // Regional field connections, ground-level and reciprocal.
 
@@ -244,7 +261,7 @@ for(const m of Object.values(MAPS)){for(const r of m.ropes)r.bot=r.bot||GROUND;m
 const WORLD=[{id:'af',x:520,y:270,cs:[{id:'za',camps:[{id:'uct',map:'uct'},{id:'su',map:'su'},{id:'ufs',map:'ufs'},{id:'up',map:'up'},{id:'wits',map:'wits'}]},{id:'ke',camps:[]}]},
  {id:'as',x:720,y:160,cs:[{id:'kr',camps:[{id:'icn',map:'icn'},{id:'sel',map:'sel'},{id:'dgu',map:'dgu'},{id:'bsn',map:'bsn'}]},{id:'jp',camps:[]}]},
  {id:'eu',x:500,y:120,cs:[]},{id:'na',x:200,y:130,cs:[]},{id:'sa',x:290,y:300,cs:[]},{id:'oc',x:820,y:320,cs:[]}];
-const mapName=id=>MAPS[id]?.dungeon?dL('광야 파티 던전','Wilderness party dungeon'):MAPS[id]?.retreat?dL(MAPS[id].retreat.ko,MAPS[id].retreat.en):/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?shopText('미용사','Stylist'):id.startsWith('tailor_')?shopText('의상실','Tailor'):C().npc[id]||id;
+const mapName=id=>MAPS[id]?.climb?dL(`하늘정원 ${MAPS[id].climb}층`,`Sky Garden · Floor ${MAPS[id].climb}`):MAPS[id]?.dungeon?dL('광야 파티 던전','Wilderness party dungeon'):MAPS[id]?.retreat?dL(MAPS[id].retreat.ko,MAPS[id].retreat.en):/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?shopText('미용사','Stylist'):id.startsWith('tailor_')?shopText('의상실','Tailor'):C().npc[id]||id;
 const worldListLabel=(countryId,campId,w)=>{
   if(countryId==='za') return w[campId]||mapName(campId);
   if(countryId==='kr') return (w[campId]||mapName(campId)).split(' · ')[0];
@@ -262,7 +279,7 @@ const ADMIN_CODE='ccc-admin';
 let adminBuild=location.pathname.endsWith('/admin.html')||(()=>{try{return sessionStorage.getItem('ssm-admin')==='1'}catch(e){return false}})(); let admin=false;
 const adminText=(ko,en)=>lang==='ko'?ko:en;
 const P={x:120,y:GROUND-48,vx:0,vy:0,w:30,h:48,face:1,onG:false,rope:null,hp:100,mhp:100,mp:50,mmp:50,lv:1,exp:0,next:60,atkT:0,atkCD:0,spin:0,inv:0,prayCD:0,
- stars:0,rank:0,fruits:[],partyRewards:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]};
+ stars:0,rank:0,fruits:[],skyClimbBest:0,skyClimbFruitFloor:0,partyRewards:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]};
 let mobs=[],fx=[],drops=[];
 let camX=0,tk=0,msg='',msgT=0,mode='make',chatMsg='',chatT=0,bossT=0;
 let myPeer=null,wasHost=true,hitSeq=0,hitQ=[],lastMbRaw=null,lastMbSent=0,chatId=0;
@@ -270,7 +287,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,arrowSet:P.arrowSet,arrowAmmo:P.arrowAmmo,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,partyRewards:P.partyRewards||[],map:P.map.startsWith('pd-')?'field2':/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,path:P.path&&typeof P.path==='object'?P.path:null,minAt:P.minAt||0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},furnN:P.furnN&&typeof P.furnN==='object'?P.furnN:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,arrowSet:P.arrowSet,arrowAmmo:P.arrowAmmo,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,skyClimbBest:P.skyClimbBest||0,skyClimbFruitFloor:P.skyClimbFruitFloor||0,partyRewards:P.partyRewards||[],map:MAPS[P.map]?.climb?(skyClimbOrigin==='sky'?MAPS.sky.portals[0].to:MAPS[skyClimbOrigin].portals[0].to):P.map.startsWith('pd-')?'field2':/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,path:P.path&&typeof P.path==='object'?P.path:null,minAt:P.minAt||0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},furnN:P.furnN&&typeof P.furnN==='object'?P.furnN:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -567,13 +584,13 @@ async function startNew(){
     if(window.NET&&NET.enabled&&NET.signedIn){mkBusy=true;mkMsg('authLoading');try{refBy=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){mkBusy=false;mkMsg('authNetwork');return}mkBusy=false;
       if(!refBy||refBy===NET.user.uid){mkMsg(refBy?'refSelf':'refNone',rn);$('refNm').focus();return}mkMsg('')}}
   name=n;if(!BASIC_HAIR.includes(look[1]))look[1]=0;
-  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],partyRewards:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});if(refBy)refLinkDone();
+  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],skyClimbBest:0,skyClimbFruitFloor:0,partyRewards:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});if(refBy)refLinkDone();
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap('isle');save();dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial);
 }
 async function continueSaved(){
   if(mkBusy)return;const n=$('nm').value.trim();mkBusy=true;mkMsg('authLoading');
   const bad=await claimNick(n,saved.name);mkBusy=false;if(bad){mkMsg(NICK_RE.test(saved.name||'')||bad!=='nickRule'?bad:'nickNeedEn',n);$('nm').focus();return}mkMsg('');
-  name=n;look=normalizeLook(saved.look||look);Object.assign(P,{cos:[],wear:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[]},saved.P);restoreArrows(saved.P);P.next=needExp(P.lv);if(P.exp>=P.next)P.exp=P.next-1;for(const c of P.conv||[])if(c.careAt==null)c.careAt=P.careClock||0;if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
+  name=n;look=normalizeLook(saved.look||look);Object.assign(P,{cos:[],wear:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],skyClimbBest:0,skyClimbFruitFloor:0},saved.P);restoreArrows(saved.P);P.next=needExp(P.lv);if(P.exp>=P.next)P.exp=P.next-1;for(const c of P.conv||[])if(c.careAt==null)c.careAt=P.careClock||0;if(saved.P.my===undefined)P.my=P.rank>=1?6:0;if(!saved.P.evk)P.evk=P.rank>=2?['_','_','_']:[];if(P.rank<1&&!/^isle/.test(P.map))P.map='isle';
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap(MAPS[P.map]?P.map:'town');
   if(P.rank<1){dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial)}else{mode='play';cv.focus()}save();
 }
@@ -733,7 +750,7 @@ function tpTo(m){if(!canReach(m))return t('tpLocked',mapName(m));if(m===P.map)re
   const free=admin,tc=job('admin')?TP_COST/2:TP_COST;if(!free&&Math.floor(P.stars)<tc)return t('tpPoor',tc,Math.floor(P.stars));
   if(!free)P.stars-=tc;enterMap(m);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});return null}
 // 순간이동: 지금 내 단계로 갈 수 있는 곳만
-function canReach(m){if(!MAPS[m]||MAPS[m].dungeon)return false;if(admin)return true;if(isPrayerRetreat(m))return false;if(m==='sky')return false;if(/^isle/.test(m))return true;
+function canReach(m){if(!MAPS[m]||MAPS[m].dungeon||MAPS[m].climb)return false;if(admin)return true;if(isPrayerRetreat(m))return false;if(m==='sky')return false;if(/^isle/.test(m))return true;
   if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
   if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2'||m==='garden')return true;if(m==='alumni')return !!P.path;return !gateCheck('world')}
 // 랭킹에서 누른 사람 정보: 캐릭터 · 직분 · 기록 · 접속 위치 + 이동 · 쪽지
@@ -1156,7 +1173,7 @@ async function togetherPrayer(nm,c,ph){const L=actsLines(nm),T=dL('기도로 기
     await step({who:nm,npc:npcLine(nm,dL('아, 기도에도 이런 순서가 있구나. 다음엔 저도 같이 해 볼게요!','Oh, so prayer can follow this pattern. Next time I want to try too!')),btn:t('amen'),noStop:1});return true}
   if(ph===1){await step({who:nm,body:tgHead('🙏',T,1),...QQ({q:dL('한 줄씩 번갈아 기도해요. 내가 먼저 찬양으로 시작해요.','Take turns line by line. You begin with adoration.'),ok:L[0].replace(/^[^:]*:\s*/,''),bad:[dL('하나님, 왜 이번 주에 일이 잘 안 풀렸나요?','God, why did nothing go right this week?'),dL('빨리 끝내고 밥 먹으러 가요.','Let us finish quickly and go eat.')]})});
     await step({who:nm,npc:npcLine(nm,dL('하나님, 이번 주에 친구에게 짜증 낸 것을 고백해요. 용서해 주세요.','God, I confess I was irritated with my friend this week. Please forgive me.')),btn:t('next'),noStop:1});
-    await step({who:nm,...QQ({q:dL('이번엔 내 차례, 감사 기도예요.','Your turn again — thanksgiving.'),ok:L[2].replace(/^[^:]*:\s*/,''),bad:[dL('감사할 게 별로 없네요.','There is not much to be thankful for.'),dL('저는 기도를 잘 못해서 넘어갈게요.','I am not good at praying, so I will skip.')]})});
+    await step({who:nm,...QQ({q:dL('이번엔 내 차례, 감사 기도예요.','Your turn again — thanksgiving.'),ok:L[2].replace(/^[^:]*:\s*/,''),bad:[dL('감사할 게 별로 없네요.','There is not much to be thankful for.'),dL('저는 기도를 잘 못해서 넘어갈게요.','I’m not sure what to say, so I’ll pass.')]})});
     await step({who:nm,npc:npcLine(nm,dL('제가 마무리할게요. 이번 주에도 말씀대로 살아가게 도와주세요. 예수님의 이름으로 기도합니다. 아멘!','Let me close. Help us live by Your Word this week. In Jesus’ name, amen!')),btn:t('amen'),noStop:1});return true}
   await step({who:nm,body:tgHead('🙏',T,2),npc:npcLine(nm,dL('오늘은 제가 기도를 인도해 볼게요. 하나님, 언제나 우리를 사랑해 주셔서 찬양합니다. 그리고… 음…','Today I will lead us in prayer. God, we praise You for always loving us. And… um…')),...QQ({q:dL('순원이 기도하다 잠깐 말이 막혔어요.','Your disciple pauses, unsure what to say next.'),ok:dL('조용히 기다리며 마음으로 함께 기도한다','Wait quietly and pray along in your heart'),bad:[dL('내가 대신 기도를 마무리한다','Finish the prayer for them'),dL('다음 순서로 넘어가자고 한다','Suggest moving on')],fb:dL('기도는 기도로 배워요. 순원이 스스로 기도할 기회를 지켜 줘요.','We learn prayer by praying. Protect their chance to pray.')})});
   await step({who:nm,npc:npcLine(nm,dL('…이번 주에 만날 친구에게도 예수님을 전할 용기를 주세요. 예수님의 이름으로 기도합니다. 아멘!','…Give me courage to share Jesus with the friend I meet this week. In Jesus’ name, amen!')),btn:t('amen'),noStop:1});return true}
@@ -1179,8 +1196,8 @@ async function pickCompanion(){const list=P.conv.filter(c=>!isLegacy(c)&&c.fu>=2
   const r=await step({title:dL('🤝 동행 전도','🤝 Share together'),body:`<p class="ref">${esc(dL('전도로 전도를 가르쳐요. 함께 갈 순원을 데려갈까요?','We teach evangelism by evangelising. Bring a disciple along?'))}</p>`,keep:1,noStop:1,opts:[...list.map(c=>({t:`${npcName(c.k)} · ${PH()[c.ev|0]}`,ok:1,v:c.k})),{t:dL('이번엔 혼자 갈게요','I will go alone this time'),ok:1,v:''}]});
   return r&&r.v?P.conv.find(c=>c.k===r.v):null}
 async function companionStart(comp){if(!comp)return;const cn=npcName(comp.k);
-  if((comp.ev|0)===0)await step({who:cn,npc:npcLine(cn,dL('옆에서 잘 보고 배울게요!','I will watch closely and learn!')),btn:t('next'),noStop:1});
-  else await step({who:cn,npc:npcLine(cn,dL('이번엔 제가 4영리를 읽어 볼게요. 떨려요…','This time I will read the Four Spiritual Laws. I am nervous…')),...QQ({q:dL('순원이 4영리를 읽어요. 나는 어떻게 할까요?','Your disciple reads the booklet. What do you do?'),ok:dL('기도하며 지켜보고, 막히는 부분만 살짝 돕는다','Pray, watch, and help only where they get stuck'),bad:[dL('답답하면 내가 대신 읽는다','Take over if it is slow'),dL('끝나고 틀린 부분을 하나하나 지적한다','Point out every mistake afterwards')]})})}
+  if((comp.ev|0)===0)await step({who:cn,npc:npcLine(cn,dL('옆에서 잘 보고 배울게요!','I’ll watch and see how you do it.')),btn:t('next'),noStop:1});
+  else await step({who:cn,npc:npcLine(cn,dL('이번엔 제가 4영리를 읽어 볼게요. 떨려요…','I’ll read the Four Spiritual Laws this time. I’m a bit nervous…')),...QQ({q:dL('순원이 4영리를 읽어요. 나는 어떻게 할까요?','Your disciple reads the booklet. What do you do?'),ok:dL('기도하며 지켜보고, 막히는 부분만 살짝 돕는다','Pray, watch, and help only where they get stuck'),bad:[dL('답답하면 내가 대신 읽는다','Take over if it is slow'),dL('끝나고 틀린 부분을 하나하나 지적한다','Point out every mistake afterwards')]})})}
 async function companionEnd(comp){if(!comp)return;const cn=npcName(comp.k),was=comp.ev|0;comp.ev=Math.min(2,was+1);gain(15);save();
   await step({who:cn,npc:npcLine(cn,was===0?dL('4영리를 그대로 읽어 주는 게 정말 중요하네요. 다음엔 제가 읽어 볼게요!','Reading the booklet just as it is really matters. Next time I will read!'):dL('떨렸는데 함께하니까 할 수 있었어요. 이제 혼자서도 해 볼게요!','I was nervous, but together I could do it. Now I want to try on my own!')),body:tgBadges(comp),btn:t('amen'),noStop:1})}
 // 순원 혼자 전도 → 영적 3세대
@@ -1198,7 +1215,6 @@ async function followUp(npc,c,preview=false){
   const k=c.fu,nm=npcN(npc.id),L=C().fu[k],D=C().fuDp,who=t('fuWho',nm,k+1,L.t);
   await step({who,npc:npcLine(nm,C().fuLines[k]),body:`<div class="card"><b>${esc(t('fuGoal'))}</b>${list(L.goal)}</div>`});
   await discipleCheckIn(nm,c);
-  await step({who,...QQ(D.open)});
   const PQ=pickQs(L);await step({who,...QQ(PQ[0])});
   const dp=D.mid[(k+discipleStyle(c))%D.mid.length];await step({who,npc:npcLine(nm,dp.npc),...QQ(dp)});
   await step({who,...QQ(PQ[1])});
@@ -1866,17 +1882,26 @@ function syncPartyDefeats(){
   }
 }
 function enterMap(id,fromId){
+  const oldFloor=MAPS[P.map]?.climb;
+  if(MAPS[id]?.climb){
+    if(MAPS[fromId]?.bg==='sky'&&!MAPS[fromId].climb)skyClimbOrigin=fromId;
+    MAPS[id].portals[0].to=skyClimbOrigin;
+    skyClimbStarted=false;
+    P.skyClimbBest=Math.max(P.skyClimbBest||0,MAPS[id].climb);
+  }
+  if(oldFloor>1&&P.map!==id)delete MAPS[P.map];
+
   if(activeParty&&id!==activeParty.id){activeParty.stop?.();activeParty=null;}
   if(id==='myhome')id=myHome();
   setTimeout(()=>bgmPlay(songFor(id)),0);
   if(id==='sky'&&fromId&&MAPS[fromId])MAPS.sky.portals[0].to=fromId;
   P.map=id;const m=MAPS[id];mobs=[];drops=[];fx=[];arrows=[];
-  const back=fromId&&m.portals.find(p=>p.to===fromId||(/^home_/.test(fromId)&&p.to==='myhome'));
+  const back=!m.climb&&fromId&&m.portals.find(p=>p.to===fromId||(/^home_/.test(fromId)&&p.to==='myhome'));
   P.x=back?back.x-15:m.spawn;P.y=(back&&back.y||GROUND)-P.h;P.vx=P.vy=0;P.rope=null;camX=Math.max(0,Math.min(m.w-W,P.x-W/2));
   wasHost=true;
   if(!(room&&others.some(p=>p.m===id&&p.peer<myPeer)))for(let i=0;i<m.n;i++){const o=mkMob(m.mobs[i%m.mobs.length],m.lvl);placeMob(o);mobs.push(o)}
   bossT=m.boss?600:0;msg=mapName(id)+' · '+t(m.safe?'town':'field')+(m.safe?'':' '+diffStars(m.lvl||0));msgT=120;
-  if(isPrayerRetreat(id))skyArrive(fromId===m.portals[0].to?fromId:null);
+  if(isPrayerRetreat(id)&&!m.climb&&!oldFloor)skyArrive(fromId===m.portals[0].to?fromId:null);
   if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:m.dungeon?'field2':id});save();pushPresence(true);
   if(id==='sunjang')maybeInvite();
   if(/^home_/.test(id)&&m.home&&m.home.own){publishHome();if(!P.homeSeen){P.homeSeen=1;msg=dL('🏠 내 집에 오신 걸 환영해요! 왼쪽 ✏ 꾸미기에서 꾸며 보세요','🏠 Welcome home! Decorate with ✏ on the left');msgT=240}}
@@ -2553,7 +2578,11 @@ function update(){
     const npc=m.npcs.find(n=>near(n.x,40)&&!isAway(P.map,n.id));if(npc){keys.upP=false;talk(npc);return}
     const po=m.portals.find(atPortal);
     if(po){keys.upP=false;const bad=gateCheck(po.gate);
-      if(bad){msg=bad;msgT=200}else if(po.to==='world')flow(worldMap,P.map);else if(po.ride)startTrip(po.ride,po.to,P.map);else enterMap(po.to,P.map);return}
+      if(bad){msg=bad;msgT=200}else if(po.nextClimb){
+        if(m.climb>(P.skyClimbFruitFloor||0)){
+          msg=dL('이 층의 열매를 먼저 찾아보세요.','Find this floor’s fruit first.');msgT=120;
+        }else if(m.climb<Number.MAX_SAFE_INTEGER)enterMap(skyClimbMap(m.climb+1),P.map);
+      }else if(po.to==='world')flow(worldMap,P.map);else if(po.ride)startTrip(po.ride,po.to,P.map);else enterMap(po.to,P.map);return}
   }
   const spd=((P.onG?4:3.6)+stat('spd'))*(job('arts')?1.1:1);
   if(P.rope){P.vx=0;P.vy=0;if(keys.up)P.y-=3;if(keys.down)P.y+=3;
@@ -2571,6 +2600,17 @@ function update(){
       for(const p of m.plats)if(P.x+P.w>p.x+4&&P.x<p.x+p.w-4&&pb<=p.y+1&&P.y+P.h>=p.y){P.y=p.y-P.h;P.vy=0;P.onG=true}}
   }
   P.x=Math.max(0,Math.min(m.w-P.w,P.x));
+  if(m.climb){
+    if(skyClimbStarted&&P.onG&&P.y+P.h>=GROUND){
+      enterMap(SKY_CLIMB_START,P.map);
+      msg=dL('1층으로 돌아왔어요. 다시 도전해요!','Back on floor 1. Try again!');msgT=180;return;
+    }
+    if(P.onG&&P.y+P.h<=371)skyClimbStarted=true;
+    if(m.climb>(P.skyClimbFruitFloor||0)&&near(m.fruit.x,27)&&Math.abs(P.y+P.h/2-m.fruit.y)<28){
+      P.skyClimbFruitFloor=m.climb;
+      collectFruit(m.fruit.type);save();
+    }
+  }
   for(const k of['atkCD','atkT','spin','inv','prayCD'])if(P[k]>0)P[k]--;
   const atkB=10+P.lv*3+stat('atk')+swordBonus();
   if(!m.safe){
@@ -3332,10 +3372,21 @@ function world(){
   const m=MAPS[P.map];g.save();g.translate(-Math.round(camX),0);
   ground(m);
   if(m.bg==='village'||m.bg==='forest'||m.bg==='isle'||m.bg==='wild'){g.save();for(let i=0;i<9;i++){const x=Math.floor(camX/180)*180+i*140+Math.sin(tk*.018+i*2)*24,y=GROUND-22-(i*37%85)+Math.sin(tk*.023+i)*9;g.fillStyle='rgba(255,250,214,.35)';g.beginPath();g.ellipse(x,y,2.3,1.2,tk*.018+i,0,7);g.fill()}g.restore()}
-  for(const r of m.ropes)rope(r);
+  for(const r of m.ropes){
+    if(!m.climb){rope(r);continue;}
+    g.strokeStyle='#89664d';g.lineWidth=3;g.beginPath();
+    for(const x of [r.x-8,r.x+8]){g.moveTo(x,r.top);g.lineTo(x,r.bot);}
+    for(let y=r.top+7;y<r.bot;y+=11){g.moveTo(r.x-8,y);g.lineTo(r.x+8,y);}
+    g.stroke();
+  }
+  if(m.climb&&m.climb>(P.skyClimbFruitFloor||0)){
+    const {x,y,type}=m.fruit,dy=Math.sin(tk*.06)*3;
+    cozyEllipse(g,x,y+dy,12,11,['#df8980','#ddb667','#a9bb87'][type%3]);
+    cozyEllipse(g,x+5,y-8+dy,5,2,'#719669');
+  }
   for(const p of m.plats)platform(p.x,p.y,p.w);
   for(const po of m.portals){if(po.boat)boat(po.x+105);if(po.station)station(po.x+110);const lk=!!gateCheck(po.gate),wp=po.to==='world';portalFx(po,lk,wp);
-    const tm=MAPS[po.to],py=po.y||GROUND,lb=wp?t('worldPortal'):isPrayerRetreat(po.to)?'☁ '+mapName(po.to):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
+    const tm=MAPS[po.to],py=po.y||GROUND,lb=po.nextClimb?dL('↑ 다음 층','↑ Next floor'):wp?t('worldPortal'):isPrayerRetreat(po.to)?'☁ '+mapName(po.to):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
     label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':isPrayerRetreat(po.to)?'#bfe6ff':po.to==='garden'?'#c9f0b8':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
   for(const n of m.npcs)if((n.role==='salon'||n.role==='tailor')&&!isAway(P.map,n.id))drawShopFront(n.x,n.role);  // 가게 건물 먼저 → 사람은 항상 앞에
   for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='work'){workFront(n.x,n.wk);continue}drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor',bib:BIB[n.role]?n.role:''});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
