@@ -1039,7 +1039,9 @@ async function discipleCheckIn(nm,c){
   const styles=C().followUpPractice.checkIns;
   const style=styles[discipleStyle(c)%styles.length];
   const styleTitle=dL('근황 나누기','Catch up');
-  const response=await step({who:nm,title:styleTitle,npc:npcLine(nm,style.open),keep:1,opts:[
+  const opening=dL('이번 주 어떻게 지냈어요?','How’s your week been?');
+  const dialogue=`<p><b>${esc(dL('나','You'))}</b> · ${esc(opening)}</p><p>${npcLine(nm,style.open)}</p>`;
+  const response=await step({who:nm,title:styleTitle,npc:dialogue,keep:1,opts:[
     {t:style.ask,ok:1,v:'ask'},
     {t:dL('말씀 공부로 넘어가기','Move on to Bible study'),ok:1}
   ]});

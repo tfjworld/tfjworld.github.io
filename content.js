@@ -710,7 +710,7 @@ CONTENT.en.followUpPractice.guided = [
 CONTENT.ko.followUpPractice.checkIns = [
   {open:"말씀을 읽다가 궁금한 게 생겼어요.",ask:"어느 부분에서 질문이 생겼는지 물어보기",reply:"그 구절을 다시 읽고 제가 이해한 걸 이야기해 봐도 될까요?"},
   {open:"요즘 일정이 꽉 차 있어서 말씀 읽을 시간을 내기가 어려워요.",ask:"이번 주에 해 볼 수 있는 작은 일 하나 고르기",reply:"점심 먹고 잠깐 말씀을 읽는 것부터 해 볼게요."},
-  {open:"어떻게 답해야 할지 모르겠어서 말하기가 조금 어려워요.",ask:"정답을 서두르지 않고 본문을 함께 다시 읽기",reply:"천천히 보니까 말해 보고 싶은 부분이 하나 있어요."},
+  {open:"그럭저럭 잘 지냈어요. 말씀을 읽다가 이해가 잘 안 되는 부분이 있었어요.",ask:"어느 부분이 어려웠어요? 같이 읽어 볼까요?",reply:"좋아요. 제가 읽다가 막혔던 부분을 보여 드릴게요."},
   {open:"이번 주에 혼자 말씀을 읽어 봤는데 생각보다 어려웠어요.",ask:"해 본 일과 어려웠던 점을 둘 다 들어 보기",reply:"혼자 할 땐 막막했는데, 다음엔 어디부터 할지 같이 정하면 좋겠어요."},
   {open:"친구 한 명이 마음에 걸려서 이번 주에 계속 생각났어요.",ask:"그 친구를 위해 함께 기도할지 물어보기",reply:"좋아요. 제가 먼저 짧게 기도하고 싶어요."},
   {open:"오늘은 읽은 말씀을 제 말로 설명해 보고 싶어요.",ask:"순원이 먼저 설명하도록 시간을 주기",reply:"말로 풀어 보니까 제가 이해한 부분과 다시 읽을 부분이 보여요."}
@@ -718,7 +718,7 @@ CONTENT.ko.followUpPractice.checkIns = [
 CONTENT.en.followUpPractice.checkIns = [
   {open:"A question came up when I read the passage again.",ask:"Ask which part raised the question",reply:"Could we read that bit again? I’d like to explain how I understood it."},
   {open:"My week was packed. It was hard to make time to read the Bible.",ask:"Help them pick one manageable step",reply:"I could start by reading for a few minutes after lunch."},
-  {open:"I’m a little nervous about speaking up when I’m unsure.",ask:"Read the passage together and give them time to think",reply:"Reading it slowly helped. There’s one part I’d like to talk through."},
+  {open:"It’s been all right. I read the Bible this week, but there was a part I didn’t quite understand.",ask:"Which part was tricky? We can read it together.",reply:"Thanks. Let me show you the bit I got stuck on."},
   {open:"I tried reading the Bible on my own this week. It was harder than I expected.",ask:"Listen to what they tried and what got in the way",reply:"Could we work out the first step together for next time?"},
   {open:"I’ve been thinking a lot about a friend this week.",ask:"Ask if they’d like to pray for their friend together",reply:"Yes. I’d like to say a short prayer first."},
   {open:"Could I try explaining what I read in my own words?",ask:"Give them time to explain first",reply:"Saying it aloud showed me what I understand and what I need to read again."}
