@@ -3582,7 +3582,7 @@ async function photoAlbum(){
     const filtered=photos.filter(photo=>(photo.kind==='screenshot')===(category==='screenshot'));
     const pages=Math.max(1,Math.ceil(filtered.length/6)),visible=filtered.slice(page*6,page*6+6);
     const panel=$('dlgP');
-    panel.innerHTML=`<h2>${esc(dL('사진첩','Photo album'))}</h2>
+    panel.innerHTML=`<h2>${esc(dL('TFJ 앨범','TFJ Album'))}</h2>
       <div class="row tabs"><button class="btn sm ${category==='milestone'?'main':''}" id="albumMilestone">${esc(dL('기념사진','Milestones'))}</button>
       <button class="btn sm ${category==='screenshot'?'main':''}" id="albumScreenshot">${esc(dL('스크린샷','Screenshots'))}</button></div>
       <div class="photoAlbumGrid">${visible.map((photo,i)=>`<button class="btn photoAlbumTile" data-photo="${i}"><canvas width="112" height="112" aria-hidden="true"></canvas><span>${esc(photoLabel(photo))}</span><small>${esc(photoDisplayDate(photo))}${framedPhoto()?.id===photo.id&&(photo.id||photo===framed)?' · '+esc(dL('걸려 있음','On display')):''}</small></button>`).join('')}</div>
@@ -3618,8 +3618,7 @@ async function photoAlbum(){
 }
 function photoActionIcon(action,label){
   const paths={
-    album:'<rect x="3" y="4" width="15" height="16" rx="2"/><path d="m5 15 4-4 3 3m7-5v6m-3-3h6"/>',
-    share:'<path d="M12 15V3m-4 4 4-4 4 4M7 11H5v9h14v-9h-2"/>',
+    album:'<rect x="2.5" y="4" width="11.5" height="16" rx="2"/><path d="m5 15 3-4 3.5 4M19.5 9v6m-3-3h6"/>',
     download:'<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
     close:'<path d="m6 6 12 12M18 6 6 18"/>',
     hang:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m5 17 5-5 4 4 3-3 2 2m-9-10 2-2 2 2"/>'
@@ -3627,18 +3626,9 @@ function photoActionIcon(action,label){
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[action]}</svg><span>${esc(label)}</span>`;
 }
 async function photoDlg(url,fn,photo=null,capture=null){
-  let shareData;
-  if(navigator.share&&navigator.canShare&&window.File){
-    try{
-      const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
-      const data={files:[new File([bytes],fn,{type:'image/png'})]};
-      if(navigator.canShare(data))shareData=data;
-    }catch(e){}
-  }
-  const deviceLabel=shareData?dL('공유·기기 저장','Share / device'):dL('기기에 저장','Save to device');
   const body=`<img src="${url}" alt="" style="display:block;margin:0 auto;max-width:100%;max-height:38vh;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)">
-    <div class="row photoActions" id="shotRow"><button class="btn main photoAction" id="shotDevice">${photoActionIcon(shareData?'share':'download',deviceLabel)}</button>
-    ${capture?`<button class="btn photoAction" id="shotAlbum">${photoActionIcon('album',dL('게임 사진첩','Game album'))}</button>`:photo?`<button class="btn photoAction" id="shotHang">${photoActionIcon('hang',dL('내 집에 걸기','Hang at home'))}</button>`:''}</div>
+    <div class="row photoActions" id="shotRow"><button class="btn main photoAction" id="shotDevice">${photoActionIcon('download',dL('기기에 저장','Save to device'))}</button>
+    ${capture?`<button class="btn photoAction" id="shotAlbum">${photoActionIcon('album',dL('TFJ 앨범','TFJ Album'))}</button>`:photo?`<button class="btn photoAction" id="shotHang">${photoActionIcon('hang',dL('내 집에 걸기','Hang at home'))}</button>`:''}</div>
     <p class="ref" id="shotMsg" role="status"></p>`;
   const done=step({title:'📷 '+dL('찰칵!','Snap!'),body,btn:t('close'),noStop:1});
   const device=$('shotDevice'),album=$('shotAlbum'),hang=$('shotHang'),notice=$('shotMsg');
@@ -3650,15 +3640,7 @@ async function photoDlg(url,fn,photo=null,capture=null){
     try{link.click();notice.textContent=dL('다운로드를 시작했어요.','Download started.');}
     finally{link.remove();}
   };
-  device.onclick=async()=>{
-    if(!shareData){download();return;}
-    try{await navigator.share(shareData);}
-    catch(e){
-      if(e.name==='AbortError')return;
-      shareData=null;device.innerHTML=photoActionIcon('download',dL('기기에 저장','Save to device'));
-      notice.textContent=dL('공유 메뉴를 열지 못했어요. 기기에 저장을 눌러 주세요.','Could not open sharing. Tap Save to device to download.');
-    }
-  };
+  device.onclick=download;
   if(album)album.onclick=async()=>{
     album.disabled=true;
     try{
@@ -3668,9 +3650,9 @@ async function photoDlg(url,fn,photo=null,capture=null){
         if(!record.image)throw Error('Image could not be encoded');
       }
       await albumStore('readwrite',store=>store.put(record));
-      album.innerHTML=photoActionIcon('album',dL('사진첩에 저장됨','Saved in game album'));
+      album.innerHTML=photoActionIcon('album',dL('TFJ 앨범에 저장됨','Saved to TFJ Album'));
     }catch(e){
-      notice.textContent=dL('사진첩에 저장하지 못했어요.','Could not save to the game album.');
+      notice.textContent=dL('TFJ 앨범에 저장하지 못했어요.','Could not save to TFJ Album.');
       album.disabled=false;
     }
   };
