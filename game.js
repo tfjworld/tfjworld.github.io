@@ -358,7 +358,7 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   if(hs===2){c.beginPath();c.ellipse(cx-f*(R+4),hy+4,6,13,f*.5,0,7);fs(hc);c.beginPath();c.arc(cx-f*(R+1),hy-6,3,0,7);fs('#ff6a8a')}
   if(hs===3){c.beginPath();for(let i=0;i<9;i++){const a=Math.PI*(.82+i*.17),x=cx+Math.cos(a)*(R+2),y=hy+Math.sin(a)*(R+2);c.moveTo(x+6.5,y);c.arc(x,y,6.5,0,7)}fs(hc)}
   // New silhouettes behind the face
-  if(hs===4||hs===5){for(const sd of [-1,1]){c.beginPath();c.moveTo(cx+sd*8,hy-13);c.bezierCurveTo(cx+sd*23,hy-10,cx+sd*13,hy+14,cx+sd*20,hy+28);c.quadraticCurveTo(cx+sd*9,hy+32,cx+sd*5,hy+20);c.lineTo(cx+sd*5,hy-11);c.closePath();fs(hc)}}
+  if(o.bib!=='jesus'&&(hs===4||hs===5)){for(const sd of [-1,1]){c.beginPath();c.moveTo(cx+sd*8,hy-13);c.bezierCurveTo(cx+sd*23,hy-10,cx+sd*13,hy+14,cx+sd*20,hy+28);c.quadraticCurveTo(cx+sd*9,hy+32,cx+sd*5,hy+20);c.lineTo(cx+sd*5,hy-11);c.closePath();fs(hc)}}
   if(hs===6){c.beginPath();c.ellipse(cx-f*7,hy-19,8,7,0,0,7);fs(hc);c.beginPath();c.ellipse(cx-f*7,hy-14,6,2,0,0,7);fs('#d8a9b5')}
   if(hs===7){for(const sd of [-1,1]){c.beginPath();c.ellipse(cx+sd*21,hy+5,7,13,sd*-.35,0,7);fs(hc);c.beginPath();c.arc(cx+sd*17,hy-4,3,0,7);fs('#d8a9b5')}}
   if(hs===11){for(const sd of [-1,1]){for(let i=0;i<4;i++){c.beginPath();c.ellipse(cx+sd*(17+i*.5),hy+6+i*6,4.5,5,sd*.35,0,7);fs(hc)}c.beginPath();c.ellipse(cx+sd*19,hy+27,4,2,0,0,7);fs('#d8a9b5')}}
@@ -416,7 +416,37 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   c.beginPath();c.arc(cx,hy,R+1.5,Math.PI*1.02,Math.PI*1.98);c.lineTo(hx0+pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[px,py]=pts[i];c.quadraticCurveTo(hx0+(ax+px)/2,Math.max(ay,py)+2.2,hx0+px,py)}c.closePath();fs(hc);
   for(const sd of[-1,1]){c.beginPath();c.moveTo(cx+sd*(R-1),hy-4);c.quadraticCurveTo(cx+sd*(R+2),hy+3,cx+sd*(R-.5),hy+8);c.quadraticCurveTo(cx+sd*(R-3.5),hy+3,cx+sd*(R-3),hy-2);c.closePath();fs(hc)}
   if(hs===1){for(const sd of[-1,1]){c.beginPath();c.moveTo(cx+sd*(R-2),hy-6);c.quadraticCurveTo(cx+sd*(R+3),hy+4,cx+sd*(R+1),hy+13);c.quadraticCurveTo(cx+sd*(R-2),hy+14,cx+sd*(R-3.5),hy+9);c.quadraticCurveTo(cx+sd*(R-1),hy+2,cx+sd*(R-4),hy-4);c.closePath();fs(hc)}}
-  if(hs===4||hs===5){for(const sd of [-1,1]){c.beginPath();c.moveTo(cx+sd*13,hy-9);c.bezierCurveTo(cx+sd*22,hy+2,cx+sd*13,hy+14,cx+sd*18,hy+23);c.quadraticCurveTo(cx+sd*10,hy+23,cx+sd*12,hy+10);c.lineTo(cx+sd*11,hy-4);c.closePath();fs(hc)}}
+  if(o.bib==='jesus'){
+    const hairGradient=c.createLinearGradient(cx-18,hy-20,cx+18,by);
+    hairGradient.addColorStop(0,shade(hc,24));
+    hairGradient.addColorStop(.55,hc);
+    hairGradient.addColorStop(1,shade(hc,-21));
+    for(const sd of [-1,1]){
+      c.save();c.translate(cx,hy);c.scale(sd,1);
+      c.beginPath();c.moveTo(11,-13);
+      c.bezierCurveTo(15,-10,17,-5,18,0);
+      c.bezierCurveTo(19,4,19,8,19,11);
+      c.bezierCurveTo(18,15,22,17,21,20);
+      c.quadraticCurveTo(21,24,17,23);
+      c.quadraticCurveTo(14,26,11,22);
+      c.quadraticCurveTo(8,23,8,19);
+      c.quadraticCurveTo(12,13,11,8);
+      c.lineTo(10,-5);c.closePath();
+      c.fillStyle=hairGradient;c.fill();
+      // Restore only the outside edge after filling the lock.
+      c.beginPath();c.moveTo(18,0);
+      c.bezierCurveTo(19,4,19,8,19,11);
+      c.bezierCurveTo(18,15,22,17,21,20);
+      c.quadraticCurveTo(21,24,17,23);
+      c.quadraticCurveTo(14,26,11,22);
+      c.quadraticCurveTo(8,23,8,19);
+      c.stroke();
+      c.strokeStyle=shade(hc,28);c.lineWidth=1;
+      c.beginPath();c.moveTo(15.5,13);
+      c.bezierCurveTo(14.5,16,20,18,17.5,21);
+      c.stroke();c.restore();
+    }
+  }else if(hs===4||hs===5){for(const sd of [-1,1]){c.beginPath();c.moveTo(cx+sd*13,hy-9);c.bezierCurveTo(cx+sd*22,hy+2,cx+sd*13,hy+14,cx+sd*18,hy+23);c.quadraticCurveTo(cx+sd*10,hy+23,cx+sd*12,hy+10);c.lineTo(cx+sd*11,hy-4);c.closePath();fs(hc)}}
   if(hs===8){c.beginPath();c.moveTo(cx-17,hy-6);c.quadraticCurveTo(cx-12,hy-24,cx+11,hy-17);c.quadraticCurveTo(cx+5,hy-8,cx-14,hy-3);c.closePath();fs(hc)}
   if(hs===9){c.beginPath();c.moveTo(cx-18,hy-7);c.quadraticCurveTo(cx-19,hy-19,cx-7,hy-18);c.lineTo(cx-12,hy-24);c.lineTo(cx+1,hy-19);c.lineTo(cx+9,hy-24);c.lineTo(cx+10,hy-17);c.quadraticCurveTo(cx+19,hy-16,cx+18,hy-7);c.quadraticCurveTo(cx,hy-16,cx-18,hy-7);c.closePath();fs(hc)}
   if(hs===10){for(let i=0;i<5;i++){c.beginPath();c.arc(cx-12+i*6,hy-10+(i%2)*2,4.5,0,7);fs(hc)}}
@@ -3259,13 +3289,14 @@ function takePhoto(){const src=$('c');let url='';
   setTimeout(()=>flow(photoDlg,url,fn),350)}
 async function photoDlg(url,fn){
   const canShare=!!(navigator.canShare&&window.File);
-  const body=`<img id="shotImg" src="${url}" alt="" style="width:100%;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)">
-    <p class="ref" style="margin:8px 0">${esc(dL('휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요.','On a phone you can also press and hold the photo to save it.'))}</p>
-    <div class="row"><button class="btn main" id="shotSave">💾 ${esc(dL('저장','Save'))}</button>${canShare?`<button class="btn" id="shotShare">📤 ${esc(dL('공유','Share'))}</button>`:''}</div><p class="ref" id="shotMsg"></p>`;
-  setTimeout(()=>{const sv=$('shotSave'),sh=$('shotShare'),m=$('shotMsg');
+  const body=`<img id="shotImg" src="${url}" alt="" style="display:block;margin:0 auto;max-width:100%;max-height:38vh;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)">
+    <p class="ref" style="margin:6px 0;font-size:12px">${esc(dL('휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요.','On a phone you can also press and hold the photo to save it.'))}</p>
+    <div class="row" id="shotRow"><button class="btn main" id="shotSave">💾 ${esc(dL('저장','Save'))}</button>${canShare?`<button class="btn" id="shotShare">📤 ${esc(dL('공유','Share'))}</button>`:''}</div><p class="ref" id="shotMsg"></p>`;
+  setTimeout(()=>{const sv=$('shotSave'),sh=$('shotShare'),m=$('shotMsg'),cl=$('sN'),row=$('shotRow');
+    if(cl&&row){const old=cl.parentElement;cl.classList.remove('main');row.appendChild(cl);if(old&&!old.children.length)old.remove()}  // 닫기 버튼을 저장·공유 옆으로
     if(sv)sv.onclick=()=>{try{const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent=dL('저장했어요! (안 되면 사진을 길게 눌러 주세요)','Saved! (If not, press and hold the photo.)')}catch(e){m.textContent=dL('사진을 길게 눌러 저장해 주세요.','Press and hold the photo to save it.')}};
     if(sh)sh.onclick=async()=>{try{const b=await (await fetch(url)).blob(),f=new File([b],fn,{type:'image/png'});if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'TFJ World'});else m.textContent=dL('이 기기에서는 공유가 안 돼요. 저장을 눌러 주세요.','Sharing isn’t available here. Try Save.')}catch(e){}}},0);
-  await step({title:'📷 '+dL('찰칵!','Snap!'),body,btn:t('ok'),noStop:1})}
+  await step({title:'📷 '+dL('찰칵!','Snap!'),body,btn:'✕ '+dL('닫기','Close'),noStop:1})}
 
 // 🎵 오른쪽 위(퀘스트 알리미 왼쪽) 음악 표시 — 재생 중이면 흰 막대가 춤추고, 누르면 켜고 끄기
 const BGM_ICO={x:W-292-34,y:14,w:26,h:22};
