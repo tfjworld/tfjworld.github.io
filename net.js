@@ -86,6 +86,33 @@
       await db.ref('dm/'+to).push({f:user.uid,n:String(from).slice(0,12),m:String(text).slice(0,80),t:firebase.database.ServerValue.TIMESTAMP})},
     listenDM(cb){if(!this.signedIn||this._dm)return;this._dm=true;const uid=user.uid,r=db.ref('dm/'+uid);
       r.on('child_added',s=>{const v=s.val();try{db.ref('dm/'+uid+'/'+s.key).remove()}catch(e){}if(v&&typeof v.m==='string')cb(v)})},
+    async partyCreate(players){
+      await init();
+      if(!this.signedIn)throw Error('Sign in to create a party');
+      const key='pd-'+db.ref('partyRuns').push().key,run=db.ref('partyRuns/'+key),uid=user.uid;
+      const members=Object.fromEntries([uid,...players].map(id=>[id,true]));
+      await run.set({leader:uid,members,created:firebase.database.ServerValue.TIMESTAMP});
+      await Promise.all(Object.keys(members).map(id=>db.ref(`partyInbox/${id}/${run.key}`).set(uid)));
+      return run.key;
+    },
+    async partyInbox(){
+      await init();if(!this.signedIn)return {};
+      return (await db.ref('partyInbox/'+user.uid).get()).val()||{};
+    },
+    async partyRun(id){
+      await init();if(!this.signedIn)return null;
+      return (await db.ref('partyRuns/'+id).get()).val();
+    },
+    partyWatch(id,callback){
+      const ref=db.ref('partyRuns/'+id),listen=s=>callback(s.val());
+      ref.on('value',listen);return ()=>ref.off('value',listen);
+    },
+    async partyReady(id){
+      await init();await db.ref(`partyRuns/${id}/ready/${user.uid}`).set(true);
+    },
+    async partyDefeat(id,slot){
+      await db.ref(`partyRuns/${id}/down/${slot}`).set(true);
+    },
     // ---------- 같이 하기 ----------
     // 게임 코드가 쓰는 room 모양(presence · onPeers)을 그대로 흉내 내요.
     async room(){await init();if(!user)await this.guest();

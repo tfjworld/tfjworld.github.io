@@ -244,7 +244,7 @@ for(const m of Object.values(MAPS)){for(const r of m.ropes)r.bot=r.bot||GROUND;m
 const WORLD=[{id:'af',x:520,y:270,cs:[{id:'za',camps:[{id:'uct',map:'uct'},{id:'su',map:'su'},{id:'ufs',map:'ufs'},{id:'up',map:'up'},{id:'wits',map:'wits'}]},{id:'ke',camps:[]}]},
  {id:'as',x:720,y:160,cs:[{id:'kr',camps:[{id:'icn',map:'icn'},{id:'sel',map:'sel'},{id:'dgu',map:'dgu'},{id:'bsn',map:'bsn'}]},{id:'jp',camps:[]}]},
  {id:'eu',x:500,y:120,cs:[]},{id:'na',x:200,y:130,cs:[]},{id:'sa',x:290,y:300,cs:[]},{id:'oc',x:820,y:320,cs:[]}];
-const mapName=id=>MAPS[id]?.retreat?dL(MAPS[id].retreat.ko,MAPS[id].retreat.en):/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?shopText('미용사','Stylist'):id.startsWith('tailor_')?shopText('의상실','Tailor'):C().npc[id]||id;
+const mapName=id=>MAPS[id]?.dungeon?dL('광야 파티 던전','Wilderness party dungeon'):MAPS[id]?.retreat?dL(MAPS[id].retreat.ko,MAPS[id].retreat.en):/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?shopText('미용사','Stylist'):id.startsWith('tailor_')?shopText('의상실','Tailor'):C().npc[id]||id;
 const worldListLabel=(countryId,campId,w)=>{
   if(countryId==='za') return w[campId]||mapName(campId);
   if(countryId==='kr') return (w[campId]||mapName(campId)).split(' · ')[0];
@@ -262,7 +262,7 @@ const ADMIN_CODE='ccc-admin';
 let adminBuild=location.pathname.endsWith('/admin.html')||(()=>{try{return sessionStorage.getItem('ssm-admin')==='1'}catch(e){return false}})(); let admin=false;
 const adminText=(ko,en)=>lang==='ko'?ko:en;
 const P={x:120,y:GROUND-48,vx:0,vy:0,w:30,h:48,face:1,onG:false,rope:null,hp:100,mhp:100,mp:50,mmp:50,lv:1,exp:0,next:60,atkT:0,atkCD:0,spin:0,inv:0,prayCD:0,
- stars:0,rank:0,fruits:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]};
+ stars:0,rank:0,fruits:[],partyRewards:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[]};
 let mobs=[],fx=[],drops=[];
 let camX=0,tk=0,msg='',msgT=0,mode='make',chatMsg='',chatT=0,bossT=0;
 let myPeer=null,wasHost=true,hitSeq=0,hitQ=[],lastMbRaw=null,lastMbSent=0,chatId=0;
@@ -270,7 +270,7 @@ const myHits=new Set(),credited=new Set(),lastSeq={},keys={};
 const say=(k,...a)=>{msg=t(k,...a);msgT=200};
 function stat(k){return P.armor.reduce((s,id)=>s+((ARMOR.find(a=>a.id===id)||{})[k]||0),0)}
 const SKEY='ssm-save-v5';
-function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,arrowSet:P.arrowSet,arrowAmmo:P.arrowAmmo,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,map:/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,path:P.path&&typeof P.path==='object'?P.path:null,minAt:P.minAt||0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},furnN:P.furnN&&typeof P.furnN==='object'?P.furnN:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
+function save(){if(adminBuild)return;const o={look,name,P:{lv:P.lv,exp:P.exp,next:P.next,mhp:P.mhp,mmp:P.mmp,stars:P.stars,rank:P.rank,fruits:P.fruits,arrowSet:P.arrowSet,arrowAmmo:P.arrowAmmo,armor:P.armor,conv:P.conv,decl:P.decl,nltc:P.nltc,mdt:P.mdt,pledge:P.pledge,partyRewards:P.partyRewards||[],map:P.map.startsWith('pd-')?'field2':/^home_/.test(P.map)?(P.rank>=2?'sunjang':'town'):P.map,cos:P.cos,wear:P.wear,my:P.my,evk:P.evk,sky:P.sky,lf:P.lf|0,nf:P.nf|0,mdInvite:!!P.mdInvite,careClock:P.careClock||0,fourGenerations:!!P.fourGenerations,mdWho:Array.isArray(P.mdWho)?P.mdWho.slice(0,3):[],tix:P.tix|0,verses:P.verses&&typeof P.verses==='object'?P.verses:{},ap:P.ap&&typeof P.ap==='object'?{...(P.ap.t?{t:P.ap.t}:{}),k:P.ap.k|0,c:P.ap.c|0,done:P.ap.done?1:0}:null,g3:P.g3|0,bloom:P.bloom&&typeof P.bloom==='object'?P.bloom:{},refBy:P.refBy||'',refN:P.refN||'',refSent:P.refSent?1:0,refPaid:Array.isArray(P.refPaid)?P.refPaid.slice(0,REF_MAX):[],fish:P.fish|0,path:P.path&&typeof P.path==='object'?P.path:null,minAt:P.minAt||0,sheep:P.sheep|0,tents:P.tents|0,gday:P.gday&&typeof P.gday==='object'?P.gday:{},home:P.home&&typeof P.home==='object'?P.home:null,guest:P.guest||'',homeSeen:P.homeSeen?1:0,furn:P.furn&&typeof P.furn==='object'?P.furn:{},furnN:P.furnN&&typeof P.furnN==='object'?P.furnN:{},restDay:P.restDay||'',peaceT:P.peaceT||0,pens:Array.isArray(P.pens)?P.pens.slice(-30):[]}};
   if(window.NET&&NET.signedIn){NET.queueSave(o);if(!admin)NET.pushRank(rankRow());return}
   try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
 function load(){if(adminBuild)return null;try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
@@ -567,7 +567,7 @@ async function startNew(){
     if(window.NET&&NET.enabled&&NET.signedIn){mkBusy=true;mkMsg('authLoading');try{refBy=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){mkBusy=false;mkMsg('authNetwork');return}mkBusy=false;
       if(!refBy||refBy===NET.user.uid){mkMsg(refBy?'refSelf':'refNone',rn);$('refNm').focus();return}mkMsg('')}}
   name=n;if(!BASIC_HAIR.includes(look[1]))look[1]=0;
-  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});if(refBy)refLinkDone();
+  Object.assign(P,{lv:1,exp:0,next:60,mhp:100,mmp:50,stars:0,rank:0,fruits:[],partyRewards:[],arrowSet:[],arrowAmmo:0,armor:[],conv:[],decl:{},nltc:0,mdt:0,pledge:false,map:'isle',cos:[],wear:[],my:0,evk:[],mdInvite:false,careClock:0,fourGenerations:false,mdWho:[],refBy,refN:refBy?rn:'',refSent:0,refPaid:[]});if(refBy)refLinkDone();
   P.hp=P.mhp;P.mp=P.mmp;$('ovMake').classList.remove('on');enterMap('isle');save();dlgFaceNext={look:MAPS.isle.npcs[0].look,name:npcN('mentor'),book:1};flow(tutorial);
 }
 async function continueSaved(){
@@ -651,9 +651,9 @@ async function settings(){
       <div class="setSec"><b>${esc(t('setLang'))}</b><div class="row">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div>
       <div class="setSec"><b>${esc(t('setScreen'))}</b><div class="row"><button class="btn sm" id="stFs">⛶ ${esc(t('fsBtn'))}</button>${IS_MOBILE?`<button class="btn sm" id="stSwap">${esc(t('swapLR'))}</button>`:''}</div><p class="ref">${esc(t('fsHint'))}</p></div>
       ${signed?`<div class="setSec"><b>${esc(t('setAcct'))}</b><p class="ref">${esc(NET.user.email||'')}</p><div class="row"><button class="btn sm" id="stOut">${esc(t('signOut'))}</button></div></div>`:''}
-      <div class="row"><button class="btn main" id="stX">${esc(t('close'))}</button></div>`;
+      <div class="row"><button class="btn" id="stParty">${esc(dL('파티 던전','Party dungeon'))}</button><button class="btn main" id="stX">${esc(t('close'))}</button></div>`;
     $('stNick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('stNickGo').click()});
-    const r=await new Promise(res=>{$('stX').onclick=()=>res(null);$('stNickGo').onclick=()=>res('nick');
+    const r=await new Promise(res=>{$('stParty').onclick=()=>res('party');$('stX').onclick=()=>res(null);$('stNickGo').onclick=()=>res('nick');
       $('dlgP').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);res('re')});
       const sw=$('stSwap');if(sw)sw.onclick=()=>{$('tSwap').click();res('re')};
       $('stFs').onclick=()=>{toggleFullscreen();res('re')};
@@ -670,6 +670,7 @@ $('stReset').onclick=()=>res('askReset');
       const so=$('stOut');if(so)so.onclick=()=>$('acctOut').click();$('stX').focus()});
     if(!r)return;
     if(r==='bag'){await inventory();continue}
+    if(r==='party'){await partyMenu();return}
     if(r==='ref'){const rn=$('stRef').value.trim();if(!rn||P.refBy)continue;
       if(rn.toLowerCase()===String(name).toLowerCase()){refMsg=t('refSelf');refOk=false;continue}
       let u='';try{u=NICK_RE.test(rn)?(await NET.uidOf(rn))||'':''}catch(e){refMsg=t('authNetwork');refOk=false;continue}
@@ -732,7 +733,7 @@ function tpTo(m){if(!canReach(m))return t('tpLocked',mapName(m));if(m===P.map)re
   const free=admin,tc=job('admin')?TP_COST/2:TP_COST;if(!free&&Math.floor(P.stars)<tc)return t('tpPoor',tc,Math.floor(P.stars));
   if(!free)P.stars-=tc;enterMap(m);save();fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});return null}
 // 순간이동: 지금 내 단계로 갈 수 있는 곳만
-function canReach(m){if(!MAPS[m])return false;if(admin)return true;if(isPrayerRetreat(m))return false;if(m==='sky')return false;if(/^isle/.test(m))return true;
+function canReach(m){if(!MAPS[m]||MAPS[m].dungeon)return false;if(admin)return true;if(isPrayerRetreat(m))return false;if(m==='sky')return false;if(/^isle/.test(m))return true;
   if(gateCheck('isle'))return false;if(m==='town'||m==='field')return true;
   if(gateCheck('sunjang'))return false;if(m==='sunjang'||m==='field2'||m==='garden')return true;if(m==='alumni')return !!P.path;return !gateCheck('world')}
 // 랭킹에서 누른 사람 정보: 캐릭터 · 직분 · 기록 · 접속 위치 + 이동 · 쪽지
@@ -1533,7 +1534,7 @@ async function worldMap(from){
 
 // ================= 부활 =================
 async function revive(){
-  const town=MAPS[P.map].town||P.map;
+  const town=MAPS[P.map].dungeon?'field2':MAPS[P.map].town||P.map;
   const r=await step({title:t('downTitle'),body:`<p>${esc(t('downBody'))}</p>`,keep:1,noStop:1,opts:[{t:t('reviveStudy'),ok:1,v:1},{t:t('reviveTown',mapName(town)),ok:1,v:0}]});
   if(r.v){for(const q of shuffle(C().breath).slice(0,2))await step({who:t('breathReview'),noStop:1,...QQ(q,t('rememberSfl'))});
     P.hp=P.mhp;P.mp=P.mmp;P.inv=120;say('revived')}
@@ -1752,7 +1753,118 @@ function goal(){
 
 // ================= 맵 · 전투 =================
 function newUid(){return 1+Math.floor(Math.random()*9e8)}
+const PARTY_LEVEL=10, PARTY_WAVE=['doubt','haste','anger','hypo','burden','pride'];
+let activeParty=null;
+function partyPhase(run){
+  const members=Object.keys(run?.members||{});
+  if(members.length<2||members.length>4||!members.every(uid=>run.ready?.[uid]))return 0;
+  if(PARTY_WAVE.slice(0,5).some((_,i)=>!run.down?.[i+1]))return 1;
+  return run.down?.[6]?3:2;
+}
+async function partyMenu(){
+  const title=dL('광야 파티 던전','Wilderness party dungeon');
+  if(!window.NET?.signedIn||P.lv<PARTY_LEVEL){
+    await step({title,body:`<p>${esc(dL('로그인한 레벨 10 이상 캐릭터가 참여할 수 있어요.','Sign in with a character at level 10 or above to join.'))}</p>`,btn:t('close'),noStop:1});return;
+  }
+  try{
+    for(;;){
+      const invites=Object.keys(await NET.partyInbox()).sort().reverse().slice(0,12);
+      const runs=(await Promise.all(invites.map(async id=>({id,run:await NET.partyRun(id).catch(()=>null)})))).filter(x=>x.run);
+      const pick=await step({title,keep:1,opts:[
+        {t:dL('파티 만들기','Create a party'),v:'create',ok:1},
+        ...runs.map(({id,run})=>({t:`${partyPhase(run)===3?dL('완료','Cleared'):partyPhase(run)?dL('진행 중','In progress'):dL('준비 중','Waiting')}: ${id.slice(-6)}`,v:id,ok:1})),
+        {t:t('close'),v:'close',ok:1}
+      ],noStop:1});
+      if(pick.v==='close')return;
+      if(pick.v==='create'){
+        await partyCreateMenu(title);
+        continue;
+      }
+      if(await partyLobby(title,pick.v))return;
+    }
+  }catch(e){
+    await step({title,body:`<p>${esc(dL('파티 서버에 연결할 수 없어요.','Could not connect to the party server.'))}</p>`,btn:t('close'),noStop:1});
+  }
+}
+async function partyCreateMenu(title){
+  const [online,ranks]=await Promise.all([NET.getOnline(),NET.getRanks()]);
+  const eligible=ranks.filter(p=>!p.me&&p.lv>=PARTY_LEVEL&&online[p.uid]&&Date.now()-online[p.uid].t<45000);
+  const selected=new Set();
+  for(;;){
+    const opts=eligible.map(p=>({t:`${selected.has(p.uid)?'✓ ':''}${p.n} · Lv.${p.lv}`,v:p.uid,ok:1}));
+    if(selected.size)opts.push({t:dL('선택한 친구 초대','Invite selected friends'),v:'send',ok:1});
+    opts.push({t:t('back'),v:'back',ok:1});
+    const pick=await step({title,body:`<p>${esc(dL('접속 중인 친구를 1~3명 고르세요. 친구는 설정의 파티 던전에서 초대를 볼 수 있어요.','Select one to three online friends. They can find the invitation under Party dungeon in Settings.'))}</p>`,keep:1,opts,noStop:1});
+    if(pick.v==='back')return;
+    if(pick.v==='send'){await NET.partyCreate([...selected]);return;}
+    if(selected.has(pick.v))selected.delete(pick.v);
+    else if(selected.size<3)selected.add(pick.v);
+  }
+}
+async function partyLobby(title,id){
+  for(;;){
+    const run=await NET.partyRun(id);
+    if(!run)return false;
+    const phase=partyPhase(run),ready=Object.keys(run.ready||{}).length,count=Object.keys(run.members).length,uid=NET.user.uid;
+    const opts=[{t:dL('새로고침','Refresh'),v:'refresh',ok:1},{t:t('back'),v:'back',ok:1}];
+    if(!run.ready?.[uid])opts.unshift({t:dL('준비 완료','Ready'),v:'ready',ok:1});
+    else if(phase)opts.unshift({t:phase===3?dL('클리어 보상 확인','View clear reward'):dL('던전 입장','Enter dungeon'),v:'enter',ok:1});
+    const pick=await step({title,body:`<p>${esc(dL(`준비 완료 ${ready}/${count}명`,`Ready: ${ready}/${count}`))}</p>`,opts,keep:1,noStop:1});
+    if(pick.v==='back')return false;
+    if(pick.v==='ready')await NET.partyReady(id);
+    if(pick.v==='enter'){
+      if(phase===3){partyReward(id);await step({title,body:`<p>${esc(dL('던전 클리어!','Dungeon cleared!'))}</p>`,btn:t('close'),noStop:1});return true;}
+      if(P.map!=='field2'&&P.map!==id){
+        await step({title,body:`<p>${esc(dL('던전에 들어가려면 광야 훈련장에서 이 메뉴를 열어 주세요.','Open this menu from the Wilderness Training Ground to enter the dungeon.'))}</p>`,btn:t('close'),noStop:1});
+        return true;
+      }
+      enterParty(id,run);return true;
+    }
+  }
+}
+function enterParty(id,run){
+  activeParty?.stop?.();
+  const map=MAPS.field2;
+  MAPS[id]={...map,dungeon:true,w:1800,spawn:260,plats:[],ropes:[],n:0,boss:0,npcs:[],portals:[{x:90,to:'field2'}]};
+  const state={id,phase:0,pending:new Set(),busy:new Set(),run};
+  state.stop=NET.partyWatch(id,next=>{if(next&&activeParty===state)applyPartyState(state,next);});
+  activeParty=state;
+  enterMap(id);
+  applyPartyState(state,run);
+}
+function applyPartyState(state,run){
+  state.run=run;
+  for(const slot of state.pending)if(run.down?.[slot])state.pending.delete(slot);
+  const phase=partyPhase(run);
+  if(phase===state.phase){mobs=mobs.filter(o=>!run.down?.[o.uid]);return;}
+  state.phase=phase;
+  const slots=phase===1?[1,2,3,4,5]:phase===2?[6]:[];
+  mobs=slots.filter(slot=>!run.down?.[slot]).map(slot=>{
+    const mob=mkMob(PARTY_WAVE[slot-1],slot===6?6:3);
+    mob.uid=slot;mob.x=520+slot*135;mob.y=GROUND-mob.h;
+    return mob;
+  });
+  msg=phase===3?dL('던전 클리어!','Dungeon cleared!'):phase===2?dL('보스 등장!','The boss has appeared!'):dL('첫 번째 몬스터 무리를 물리치세요','Defeat the first wave');
+  msgT=180;
+  if(phase===3)partyReward(state.id);
+}
+function partyReward(id){
+  const rewards=P.partyRewards||(P.partyRewards=[]);
+  if(rewards.includes(id))return;
+  rewards.push(id);P.stars+=100;gain(120);save();
+  msg=dL('던전 보상 · 별 +100 · EXP +120','Dungeon reward · 100 stars · 120 EXP');msgT=240;
+}
+function syncPartyDefeats(){
+  const state=activeParty;
+  if(!state||state.id!==P.map||tk%30!==0)return;
+  for(const slot of state.pending){
+    if(state.busy.has(slot))continue;
+    state.busy.add(slot);
+    NET.partyDefeat(state.id,slot).then(()=>state.pending.delete(slot)).catch(()=>{}).finally(()=>state.busy.delete(slot));
+  }
+}
 function enterMap(id,fromId){
+  if(activeParty&&id!==activeParty.id){activeParty.stop?.();activeParty=null;}
   if(id==='myhome')id=myHome();
   setTimeout(()=>bgmPlay(songFor(id)),0);
   if(id==='sky'&&fromId&&MAPS[fromId])MAPS.sky.portals[0].to=fromId;
@@ -1763,7 +1875,7 @@ function enterMap(id,fromId){
   if(!(room&&others.some(p=>p.m===id&&p.peer<myPeer)))for(let i=0;i<m.n;i++){const o=mkMob(m.mobs[i%m.mobs.length],m.lvl);placeMob(o);mobs.push(o)}
   bossT=m.boss?600:0;msg=mapName(id)+' · '+t(m.safe?'town':'field')+(m.safe?'':' '+diffStars(m.lvl||0));msgT=120;
   if(isPrayerRetreat(id))skyArrive(fromId===m.portals[0].to?fromId:null);
-  if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:id});save();pushPresence(true);
+  if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:m.dungeon?'field2':id});save();pushPresence(true);
   if(id==='sunjang')maybeInvite();
   if(/^home_/.test(id)&&m.home&&m.home.own){publishHome();if(!P.homeSeen){P.homeSeen=1;msg=dL('🏠 내 집에 오신 걸 환영해요! 왼쪽 ✏ 꾸미기에서 꾸며 보세요','🏠 Welcome home! Decorate with ✏ on the left');msgT=240}}
 }
@@ -2379,7 +2491,7 @@ function placeMob(o){const m=MAPS[P.map];
 function standY(o){let b=GROUND;for(const p of MAPS[P.map].plats)if(o.x+o.w>p.x&&o.x<p.x+p.w&&o.y+o.h<=p.y+8&&p.y<b)b=p.y;return b}
 function hurt(m,d,mine=true,crit){const cr=crit!==undefined?crit:Math.random()<.2;if(cr&&crit===undefined)d=Math.round(d*1.6);m.hp-=d;m.hit=12;if(!m.boss&&mine)m.x+=P.face*6;
   fx.push({x:m.x+m.w/2,y:m.y-8,txt:d,crit:cr,life:50,other:!mine});
-  if(m.hp<=0&&!m.dead){m.dead=40;if(mine||myHits.has(m.uid))reward(m)}}
+  if(m.hp<=0&&!m.dead){m.dead=40;if(activeParty?.id===P.map)activeParty.pending.add(m.uid);else if(mine||myHits.has(m.uid))reward(m)}}
 let arrows=[];
 function restoreArrows(savedPlayer){
   const valid=list=>Array.isArray(list)?[...new Set(list.filter(value=>Number.isInteger(value)&&value>=0&&value<9))]:[];
@@ -2417,7 +2529,7 @@ function updateArrows(m,atk){
   }
   arrows=arrows.filter(arrow=>arrow.life>0&&arrow.x>=0&&arrow.x<=m.w);
 }
-function reward(m){if(credited.has(m.uid))return;credited.add(m.uid);apTick('kill');
+function reward(m){if(MAPS[P.map].dungeon||credited.has(m.uid))return;credited.add(m.uid);apTick('kill');
   const s=MT[m.type],e=Math.round((s.exp+(Math.floor(P.lv/2)+(MAPS[P.map].lvl||0)+(m.boss?2:0))*3)*(job('office')?1.15:1));gain(e);
   for(let i=0;i<1+(Math.random()*3|0);i++)drops.push({k:'star',x:m.x+m.w/2,y:m.y,vx:(Math.random()-.5)*4,vy:-6,life:600});
   let fr=s.fr;if(fr===-1){const all=[0,1,2,3,4,5,6,7,8],left=all.filter(f=>!P.arrowSet.includes(f)),pool=left.length?left:all;fr=pool[Math.random()*pool.length|0]}
@@ -2481,9 +2593,10 @@ function update(){
   if(m.boss&&host&&!mobs.some(o=>o.boss)){if((admin||P.lv>=4)&&--bossT<=0){const b=mkMob('pride',m.lvl+2);placeMob(b);mobs.push(b);say('bossAppear')}}
   const def=stat('def');
   if(!m.safe)syncMobs(host);
+  syncPartyDefeats();
   for(const o of mobs){
     if(!host){if(!o.dead&&o.hit>0)o.hit--;if(Number.isFinite(o.tx)){o.x+=(o.tx-o.x)*.3;o.y+=(o.ty-o.y)*.3}}
-    else if(o.dead){if(--o.dead===0){if(o.boss){mobs.splice(mobs.indexOf(o),1);bossT=3600;break}Object.assign(o,{hp:o.mhp,hit:0,uid:newUid()});placeMob(o)}continue}
+    else if(o.dead){if(--o.dead===0){if(o.boss||m.dungeon){mobs.splice(mobs.indexOf(o),1);bossT=3600;break}Object.assign(o,{hp:o.mhp,hit:0,uid:newUid()});placeMob(o)}continue}
     if(host&&o.hit>0){o.hit--;continue}
     if(host&&--o.think<=0){o.think=60+Math.random()*120;o.dir=Math.random()<.3?0:(Math.random()<.5?-1:1);if(o.boss)o.dir=P.x<o.x?-1:1}
     if(host){
@@ -3366,9 +3479,9 @@ function syncMobs(host){
     return}
   wasHost=false;
   const hp=others.filter(p=>p.m===P.map).sort((a,b)=>a.peer<b.peer?-1:1)[0];
-  if(!hp||!hp.mb||hp.mbRaw===lastMbRaw)return;lastMbRaw=hp.mbRaw;
+  if(!hp||!hp.mb||hp.mbRaw===lastMbRaw||(m.dungeon&&hp.partyPhase!==activeParty?.phase))return;lastMbRaw=hp.mbRaw;
   const byId=new Map(mobs.map(o=>[o.uid,o])),nl=[];
-  for(const e of hp.mb){const[uid,ti,x,y,h,mh,dir,dead,hit]=e;let o=byId.get(uid);
+  for(const e of hp.mb){const[uid,ti,x,y,h,mh,dir,dead,hit]=e;if(m.dungeon&&activeParty?.run.down?.[uid])continue;let o=byId.get(uid);
     if(!o){o=mkMob(TYPES[ti]||'lie',m.lvl||0);o.uid=uid;o.x=x;o.y=y}
     Object.assign(o,{tx:x,ty:y,hp:h,mhp:Math.max(1,mh),dir,dead,hit:Math.max(o.hit,hit)});
     if(dead>0&&myHits.has(uid))reward(o);nl.push(o);byId.delete(uid)}
@@ -3381,6 +3494,7 @@ function readPeer(p){const s=p.presence||{};if(typeof s.m!=='string'||!MAPS[s.m]
   Object.assign(o,{m:s.m,x:Number(s.x)||0,y:Number(s.y)||0,f:s.f===-1?-1:1,n:String(s.n||'?').slice(0,10),r:clampIdx(s.r,6),
     look:normalizeLook(lk),
     c:typeof s.c==='string'?s.c.slice(0,80):'',peer:p.peer,w:Array.isArray(s.w)?s.w.filter(x=>COS.includes(x)).slice(0,5):[]});
+  o.partyPhase=s.mb?.phase;
   if(s.mb&&s.mb.m===s.m&&Array.isArray(s.mb.s)){if(o.mbRaw!==s.mb){o.mbRaw=s.mb;o.mb=s.mb.s.slice(0,30).filter(Array.isArray).map(e=>e.slice(0,9).map(v=>Number(v)||0))}}else{o.mb=null;o.mbRaw=null}
   o.h=Array.isArray(s.h)?s.h.slice(-12).filter(Array.isArray).map(e=>[Number(e[0])||0,Number(e[1])||0,Math.max(0,Math.min(9999,Number(e[2])||0)),e[3]?1:0]):null;
   if(!seen.has(p.peer)&&s.n){seen.add(p.peer);logLine(t('joined',o.n),'sys')}
@@ -3390,7 +3504,7 @@ function pushPresence(force){
   if(!room||mode==='make'||adminBuild)return;const n=now(),host=!MAPS[P.map].safe&&amHost()&&others.some(p=>p.m===P.map);
   const slow=room&&room.net;if(host&&n-lastMbSent>=(slow?250:100))force=true;if(slow&&n-lastSent>5000)force=true;if(!force&&n-lastSent<(slow?200:80))return;
   const st={m:P.map,x:Math.round(P.x),y:Math.round(P.y),f:P.face,r:P.rank,n:name,l:look,c:chatT>0?chatMsg:'',ci:chatId,h:hitQ,w:P.wear};
-  st.mb=host?{m:P.map,s:mobs.slice(0,30).map(o=>[o.uid,TYPES.indexOf(o.type),Math.round(o.x),Math.round(o.y),Math.max(0,Math.round(o.hp)),o.mhp,o.dir,o.dead,o.hit])}:null;
+  st.mb=host?{m:P.map,...(activeParty?.id===P.map?{phase:activeParty.phase}:{}),s:mobs.slice(0,30).map(o=>[o.uid,TYPES.indexOf(o.type),Math.round(o.x),Math.round(o.y),Math.max(0,Math.round(o.hp)),o.mhp,o.dir,o.dead,o.hit])}:null;
   if(host)lastMbSent=n;
   const k=JSON.stringify([st.m,st.x,st.y,st.f,st.r,st.c,hitSeq,host,st.w,st.l]);if(!force&&k===lastKey)return;lastKey=k;lastSent=n;
   room.presence(st).catch(()=>{});

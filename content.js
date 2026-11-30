@@ -43,7 +43,7 @@ ui:{
  myNeedLv:"다음 순모임은 Lv.{0}부터예요. 해변에서 조금 더 자라고 와요!",myAllDone:"양육 수료 축하해! 어디서든 너를 위해 기도할게. 이제 네가 누군가의 순장이 될 차례야.",myHi:"안녕! 나는 너의 순장 하은이야. 지금 함께 순모임 할까?",
  gateIsle:"새생활 양육 6과를 마치면 배를 탈 수 있어요 ({0}/6)",gMyGrow:"해변에서 Lv.{0}까지 성장 → 양육 {1}과",gMyFu:"하은 순장과 양육 {0}과 「{1}」",gLeaveIsle:"선착장에서 배를 타고 새생활 마을로!",stMy:"새생활 양육 (내가 받은 양육)",myStart:"순모임 시작",
 
- title:"TFJ World",subtitle:"영접부터 순장, 세계 파송까지 — 제자의 여정. 영접하고, LTC로 훈련받고, 친구에게 복음을 전하고, 순장(MD)이 되어 순원을 양육하며 세계로 파송되는 모험이에요.",
+ title:"TFJ World",subtitle:"예수 그리스도와 함께하는 흥미진진한 모험! 푸르고 푸른 그리스도의 계절을 꿈꾸어요.",
  makeTitle:"나의 캐릭터 만들기",nameLbl:"이름",namePh:"닉네임 (영문·숫자 2~12자)",refLbl:"추천한 친구",refPh:"친구 닉네임 (선택)",refNone:"「{0}」 친구를 찾지 못했어요. 닉네임을 확인하거나 비워 두세요.",refSelf:"내 이름은 추천인으로 쓸 수 없어요.",refGot:"🎁 친구 추천 보상! 「{0}」 님과 함께 ★500을 받았어요.",refPaid:"🎁 내가 추천한 친구가 새생활 순모임 1과를 마쳤어요! ★500",refMax:"(추천 보상은 5명까지)",refSetHint:"게임을 소개해 준 친구의 닉네임을 넣어 주세요. 한 번만 넣을 수 있어요. 새생활 순모임 1과를 마치면 둘 다 ★500!",refMutual:"「{0}」 님은 내가 추천한 친구라서 서로 추천할 수는 없어요.",refLater:"좋아요! 새생활 순모임 1과를 마치면 둘 다 ★500을 받아요.",skinLbl:"피부색",hairLbl:"머리 모양",eyeLbl:"눈동자 색",hairColorLbl:"머리 색",outfitLbl:"기본 옷",continueSaved:"저장된 모험 이어하기",start:"시작하기",
  kMove:"이동",kUp:"대화·포털·밧줄",kJump:"점프",kSword:"말씀의 검",kSkill:"말씀 선포 (Lv.5 · MP 10)",kPray:"기도 (MP 15)",kChat:"채팅",kShot:"사진 찍기",kBag:"가방 (순원·양육)",
  pPray:"기도",pSkill:"선포",pSword:"검",pJump:"점프",pChat:"채팅",pShot:"사진",pBag:"가방",
@@ -329,7 +329,7 @@ ui:{
  myNeedLv:"The next meeting starts at Lv.{0}. Grow a little more on the beach!",myAllDone:"Congratulations on finishing! I'll keep praying for you wherever you go. Now it's your turn to be someone's MD.",myHi:"Hi! I'm Hannah, your MD. Shall we meet now?",
  gateIsle:"Finish the 6 New Life lessons to take the boat ({0}/6)",gMyGrow:"Grow to Lv.{0} on the beach → lesson {1}",gMyFu:"Lesson {0} with Hannah: “{1}”",gLeaveIsle:"Take the boat at the dock to New Life Village!",stMy:"New Life follow-up (received)",myStart:"Start meeting",
 
- title:"TFJ World",subtitle:"From new life to sent out to the world — a disciple's journey. Receive Christ, train in NLTC, share the gospel with friends, become a Multiplying Disciple (MD), follow up your disciples, and be sent out to the world.",
+ title:"TFJ World",subtitle:"An exciting adventure with Jesus Christ! Dream of a season filled with the life of Christ.",
  makeTitle:"Create your character",nameLbl:"Name",namePh:"Nickname (letters & numbers, 2–12)",refLbl:"Invited by",refPh:"Friend's nickname (optional)",refNone:"Couldn't find “{0}”. Check the nickname or leave it blank.",refSelf:"You can't invite yourself.",refGot:"🎁 Friend reward! You and {0} each get ★500.",refPaid:"🎁 A friend you invited finished New Life lesson 1! ★500",refMax:"(Up to 5 friend rewards)",refSetHint:"Enter the nickname of the friend who told you about the game. You can only do this once. Finish New Life lesson 1 and you both get ★500!",refMutual:"{0} joined through you, so you can't invite each other.",refLater:"Great! Finish New Life lesson 1 and you both get ★500.",skinLbl:"Skin tone",hairLbl:"Hair style",eyeLbl:"Eye colour",hairColorLbl:"Hair colour",outfitLbl:"Outfit",continueSaved:"Continue saved adventure",start:"Start",
  kMove:"Move",kUp:"Talk · portal · rope",kJump:"Jump",kSword:"Sword of the Word",kSkill:"Proclaim (Lv.5 · MP 10)",kPray:"Pray (MP 15)",kChat:"Chat",kShot:"Take a photo",kBag:"Bag (disciples)",
  pPray:"Pray",pSkill:"Proclaim",pSword:"Sword",pJump:"Jump",pChat:"Chat",pShot:"Photo",pBag:"Bag",

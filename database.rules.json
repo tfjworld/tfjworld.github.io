@@ -8,9 +8,9 @@
     },
     "rooms": {
       "$map": {
-        ".read": "auth != null",
+        ".read": "auth != null && (!$map.matches(/^pd-.+$/) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('partyRuns').child($map).child('members').child(auth.uid).val() === true && root.child('partyRuns').child($map).child('ready').child(auth.uid).val() === true))",
         "$peer": {
-          ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || (newData.child('u').val() === auth.uid && newData.child('p').isString() && newData.child('p').val().length < 8000))"
+          ".write": "auth != null && (!$map.matches(/^pd-.+$/) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('partyRuns').child($map).child('members').child(auth.uid).val() === true && root.child('partyRuns').child($map).child('ready').child(auth.uid).val() === true)) && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || (newData.child('u').val() === auth.uid && newData.child('p').isString() && newData.child('p').val().length < 8000))"
         }
       }
     },
@@ -57,6 +57,48 @@
         "$from": {
           ".write": "auth != null && auth.uid === $from && $from !== $uid && !data.exists() && !root.child('refBox/'+$from+'/'+$uid).exists() && auth.token.firebase.sign_in_provider !== 'anonymous'",
           ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "partyRuns": {
+      "$run": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && data.child('members').child(auth.uid).val() === true",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && !data.exists() && newData.child('leader').val() === auth.uid && newData.child('members').child(auth.uid).val() === true && !newData.child('ready').exists() && !newData.child('down').exists()",
+        ".validate": "newData.hasChildren(['leader','members','created'])",
+        "leader": {
+          ".validate": "newData.isString()"
+        },
+        "created": {
+          ".validate": "newData.isNumber()"
+        },
+        "members": {
+          "$uid": {
+            ".validate": "newData.val() === true"
+          }
+        },
+        "ready": {
+          "$uid": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid && root.child('partyRuns').child($run).child('members').child(auth.uid).val() === true && newData.val() === true",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "down": {
+          "$slot": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('partyRuns').child($run).child('members').child(auth.uid).val() === true && root.child('partyRuns').child($run).child('ready').child(auth.uid).val() === true && newData.val() === true && ($slot !== '6' || root.child('partyRuns').child($run).child('down').hasChildren(['1','2','3','4','5']))",
+            ".validate": "$slot.matches(/^[1-6]$/) && newData.val() === true"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "partyInbox": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        "$run": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((auth.uid === $uid && !newData.exists()) || (newData.val() === auth.uid && root.child('partyRuns').child($run).child('leader').val() === auth.uid && root.child('partyRuns').child($run).child('members').child($uid).val() === true))",
+          ".validate": "newData.isString()"
         }
       }
     }
