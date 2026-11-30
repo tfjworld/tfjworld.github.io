@@ -1613,7 +1613,7 @@ async function inventory(){
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
-      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${row(dL('파송한 순원','Disciples sent'),t('peopleN',P.conv.filter(c=>c.sent).length),P.conv.some(c=>c.sent))}${row(dL('그리스도의 계절이 온 캠퍼스','Campuses in Christ’s season'),String(Object.keys(P.bloom||{}).length),Object.keys(P.bloom||{}).length>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
+      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${row(dL('파송한 순원','Disciples sent'),t('peopleN',P.conv.filter(c=>c.sent).length),P.conv.some(c=>c.sent))}${row(dL('푸르고 푸른 그리스도의 계절 캠퍼스','Green, green Season-of-Christ campuses'),String(Object.keys(P.bloom||{}).length),Object.keys(P.bloom||{}).length>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
     }
     $('dlgP').innerHTML=`<div class="sp"><h2>${esc(t('bag'))}</h2><div class="langs">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div><div class="row tabs">${tabs.map(([k,l])=>`<button class="btn ${k===tab?'main':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${body}<div class="row"><button class="btn main" id="iX">${esc(t('close'))}</button></div>`;
     const wp=$('wPv');if(wp){const x=wp.getContext('2d');x.save();x.scale(2,2);drawChar(x,30,66,look,1,0,{wear:P.wear});x.restore()}
@@ -2273,26 +2273,54 @@ const SONGS={
   ch:'G:4 G:4 C:4 D:4 G:4 Em:4 C:2 D:2 G:4'},
  campus:{ko:'캠퍼스 오르골',en:'Campus music box',bpm:100,m:4,
   mel:'D5:1 A4:1 B4:0.5 C#5:0.5 D5:1 F#5:1 E5:1 D5:1 C#5:1 B4:1 G4:1 B4:1 D5:1 C#5:2 A4:2 D5:0.5 E5:0.5 F#5:1 G5:1 A5:1 B5:1 G5:1 E5:1 G5:1 F#5:1 E5:1 D5:1 C#5:1 D5:3 R:1',
-  ch:'D:4 Bm:4 G:4 A:4 D:4 G:4 Em:2 A:2 D:4'}};
+  ch:'D:4 Bm:4 G:4 A:4 D:4 G:4 Em:2 A:2 D:4'},
+ saints:{ko:'성도들이 행진할 때',en:'When the Saints Go Marching In',bpm:112,m:4,
+  mel:'R:1 C4:1 E4:1 F4:1 G4:4 R:1 C4:1 E4:1 F4:1 G4:4 R:1 C4:1 E4:1 F4:1 G4:2 E4:2 C4:2 E4:2 D4:4 R:1 E4:1 E4:1 D4:1 C4:2 C4:1 E4:1 G4:2 G4:1 F4:1 F4:4 R:1 E4:1 F4:1 G4:1 E4:2 C4:2 D4:4 C4:4',
+  ch:'C:4 C:4 C:4 C:4 C:4 C:4 C:4 G:4 C:4 C7:4 C:4 F:4 C:4 C:4 G7:4 C:4'},
+ michael:{ko:'마이클 노를 저어라 (할렐루야)',en:'Michael, Row the Boat Ashore',bpm:100,m:4,
+  mel:'C4:1 E4:1 G4:2 E4:1 G4:1 A4:2 G4:4 E4:1 G4:1 A4:2 G4:4 E4:1 G4:1 G4:2 E4:1 F4:1 E4:2 D4:4 C4:1 D4:1 E4:2 D4:2 C4:2',
+  ch:'C:4 C:4 C:4 F:4 C:4 C:4 Dm:4 G:4 C:4 G:2 C:2'},
+ doxology:{ko:'만복의 근원 하나님',en:'Praise God, from Whom All Blessings Flow',bpm:100,m:4,
+  mel:'G4:2 G4:1 F#4:1 E4:1 D4:1 G4:1 A4:1 B4:4 B4:2 B4:1 B4:1 A4:1 G4:1 C5:1 B4:1 A4:4 G4:2 A4:1 B4:1 A4:1 G4:1 E4:1 F#4:1 G4:4 D5:2 B4:1 G4:1 A4:1 C5:1 B4:1 A4:1 G4:4',
+  ch:'G:4 C:2 D:2 G:4 G:4 D:2 C:2 D:4 G:4 D:2 Em:1 D:1 G:4 G:4 D:2 G:1 D:1 G:4'},
+ herz:{ko:'마음과 입과 행동과 삶으로 (바흐 칸타타 147)',en:'Herz und Mund und Tat und Leben (Bach, BWV 147)',bpm:84,m:6,
+  mel:'C5:0.5 C4:0.5 E4:0.5 G4:0.5 C5:0.25 D5:0.25 E5:0.25 C5:0.25 D5:0.5 G4:0.5 G5:0.25 F5:0.25 G5:0.25 A5:0.25 G5:0.25 A5:0.25 G5:0.25 F5:0.25 E5:0.5 C5:0.5 G4:0.5 E4:0.5 C4:1 R:0.5 A4:0.25 B4:0.25 C5:0.25 D5:0.25 C5:0.25 D5:0.25 E5:0.25 D5:0.25 E5:0.25 C5:0.25 R:0.5 C5:0.25 D5:0.25 E5:0.25 F5:0.25 E5:0.25 F5:0.25 G5:0.25 A5:0.25 F5:0.25 G5:0.25 A5:0.5 A5:0.25 G5:0.25 A5:0.5 A5:0.25 G5:0.25 A5:1 A5:0.25 G5:0.25 F5:0.25 E5:0.25 D5:0.25 E5:0.25 D5:0.25 E5:0.25 F5:0.25 G5:0.25 E5:0.25 F5:0.25 G5:0.5 G5:0.25 F5:0.25 G5:0.5 G5:0.25 F5:0.25 G5:1 G5:0.25 F5:0.25 E5:0.25 D5:0.25 C5:0.25 D5:0.25 C5:0.25 D5:0.25 E5:0.25 F5:0.25 D5:0.25 E5:0.25 F5:0.5 F5:0.25 E5:0.25 F5:0.5 F5:0.25 E5:0.25 F5:0.5 R:0.5 R:0.5 F5:0.25 E5:0.25 F5:0.5 F5:0.25 E5:0.25 F5:1 D5:1 B4:1 G4:1',
+  ch:'C:6 C:3 G:3 C:3 F:3 G7:3 C:3 Am:3 Dm:3 G7:6'},
+ world:{ko:'온 세상 주 손 안에',en:'He’s Got the Whole World in His Hands',bpm:100,m:4,
+  mel:'C5:0.5 C5:0.5 C5:0.5 C5:0.5 A4:0.5 F4:1.5 A4:0.5 C5:1 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 Bb4:0.5 Bb4:0.5 Bb4:0.5 Bb4:0.5 A4:0.5 G4:1.5 Bb4:0.5 D5:1 D5:0.5 D5:0.5 C5:0.5 C5:0.5 A4:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 A4:0.5 F4:1.5 A4:0.5 C5:1 C5:0.5 C5:0.5 A4:0.5 C5:0.5 A4:0.5 C5:1 C5:1 Bb4:0.5 G4:1.5 F4:2.5 C5:0.5 C5:0.5 A4:0.5',
+  ch:'F:4 F:4 C7:4 C7:4 F:4 Dm:4 Gm:2 C7:2 F:4'},
+ standup:{ko:'예수 위해 일어서라 (Stand Up for Jesus)',en:'Stand Up, Stand Up for Jesus',bpm:92,m:4,
+  mel:'A4:1 A4:1 A4:1 A4:1 A4:2 A4:1 A4:1 C5:1 A4:1 G4:1 A4:1 Bb4:3 C4:1 Bb4:1 Bb4:1 Bb4:1 Bb4:1 Bb4:2 Bb4:1 Bb4:1 Bb4:1 G4:1 F4:1 G4:1 A4:3 C5:1 C5:1 A4:1 D5:1 A4:1 C5:2 Bb4:1 Bb4:1 Bb4:1 G4:1 C5:1 G4:1 A4:3 A4:1 A4:1 E4:1 F4:1 G4:1 A4:3 A4:1 A4:1 E4:1 F4:1 G4:1 A4:2 Bb4:1 C4:1 A4:3 A4:1 C5:1 Bb4:1 R:1 C4:1 G4:1 F#4:1 G4:1 D5:1 C5:3 C5:1 D5:1 A4:1 Bb4:1 Bb4:1 C5:1 G4:1 A4:1 A4:1 A4:1 G4:1 R:1 D5:1 C5:2 F4:2 A4:3 G4:1 F4:3 C4:1',
+  ch:'F:4 F:4 F:4 C7:4 C7:4 C7:4 C7:4 F:4 F:2 D7:2 Gm:4 C7:4 F:4 A:2 Dm:2 A:4 A:2 Dm:2 A:2 C7:2 F:3 D7:1 C7:4 C:2 C7:2 F:4 Dm:2 Gm:2 C:2 F:2 Gm:2 G7:2 F:4 F:3 C7:1 F:4'},
+ jesujoy:{ko:'예수, 인간 소망의 기쁨 (바흐)',en:'Jesu, Joy of Man’s Desiring (Bach)',bpm:150,m:3,
+  mel:'G4:1 A4:1 B4:1 D5:1 C5:1 C5:1 E5:1 D5:1 D5:1 G5:1 F#5:1 G5:1 D5:1 B4:1 G4:1 A4:1 B4:1 C5:1 D5:1 E5:1 D5:1 C5:1 B4:1 A4:1 B4:1 G4:1 F#4:1 G4:1 A4:1 D4:1 F#4:1 A4:1 C5:1 B4:1 A4:1 B4:1 G4:3',
+  ch:'G:3 C:3 G:3 G:3 G:3 Am:3 G:3 Am:3 Em:3 D:3 D7:3 G:3 G:3'}};
+// 캠퍼스마다 다른 곡
+const FIELD_SONG={field:'herz',isle_f:'world',field2:'standup'};  // 사냥터 곡 — 악보를 받는 대로 하나씩 채워요
+const HUB_SONG={uct:'nkosi',icn:'friend',su:'doxology',ufs:'michael',up:'saints',wits:'jesujoy',sel:'joy',dgu:'campus',bsn:'village',town:'joyworld',alumni:'joyworld',sunjang:'village',isle:'jesus'};
 const BGM=(()=>{let st={on:true,vol:.5};try{Object.assign(st,JSON.parse(localStorage.getItem('ssm-bgm')||'{}'))}catch(e){}return {ctx:null,master:null,bus:null,on:st.on!==false,vol:Math.max(0,Math.min(1,+st.vol||0)),key:'',ev:[],len:0,spb:1,base:0,i:0,timer:0}})();
 function songFor(id){const m=MAPS[id]||{},dec=new Date().getMonth()===11;
   if(id==='garden'||m.retreat||m.bg==='sky')return 'grace';
   if(/^home_/.test(id))return dec?'joyworld':'home';  // 12월엔 내 집도 캐롤
-  if(/^isle/.test(id))return 'jesus';
-  if(id==='town')return 'joyworld';  // 기쁘다 구주 오셨네
-  if(id==='sunjang')return 'village';
-  if(id==='alumni')return 'joyworld';
-  if(m.safe){const c=countryOf(id);return c==='kr'?'friend|'+id:c==='za'?'nkosi|'+id:'campus'}
-  return 'field'}
+  if(HUB_SONG[id])return HUB_SONG[id];
+  if(FIELD_SONG[id])return FIELD_SONG[id];
+  let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;
+  if(m.safe)return ['saints','michael','doxology','jesujoy','joy'][h%5];
+  return 'field|'+id}  // 사냥터: 곡을 고르는 중 — 지금은 사냥터마다 높이·빠르기만 달라요
 function bgmNowName(){const s=SONGS[BGM.key.split('|')[0]];return s?dL(`지금: ${s.ko}`,`Now: ${s.en}`):dL('화면을 누르면 음악이 시작돼요','Music starts after you tap the screen')}
 const NOTE_PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function midiOf(n){const m=/^([A-G])([#b]?)(-?\d)$/.exec(n);if(!m)return null;return 12*(+m[3]+1)+NOTE_PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
 function chordTones(c){const m=/^([A-G][#b]?)(m(?!aj))?(7)?$/.exec(c);if(!m)return null;const r=midiOf(m[1]+'3');return [r,r+(m[2]?3:4),r+7].concat(m[3]?[r+10]:[])}
-function buildSong(S){const ev=[];let t=0;
-  for(const tok of S.mel.split(' ')){const [n,d]=tok.split(':');const dur=+d,mi=n==='R'?null:midiOf(n);if(mi!=null)ev.push({t,mi,d:dur,v:.32,mel:1});t+=dur}
+const LEGATO={grace:1,silent:1};  // 쉼·기도 곡은 차분하게, 나머지는 톡톡 튀는 경쾌한 편곡
+function buildSong(S,key){const ev=[],soft=!!LEGATO[key];let t=0;
+  for(const tok of S.mel.split(' ')){const [n,d]=tok.split(':');const dur=+d,mi=n==='R'?null:midiOf(n);if(mi!=null)ev.push({t,mi,d:dur,v:.32,mel:1,st:!soft});t+=dur}
   const len=t;t=0;
   for(const tok of S.ch.split(' ')){const [c,d]=tok.split(':');const dur=+d,ct=c==='R'?null:chordTones(c);
-    if(ct){const step=S.m===6?0.5:1;for(let b=0;b<dur-1e-6;b+=step){const k=Math.round(b/step);let mi=k===0?ct[0]-12:ct[1+((k-1)%2)];if(S.m===6)mi=[ct[0]-12,ct[1],ct[2],ct[0],ct[2],ct[1]][k%6];ev.push({t:t+b,mi,d:step*1.6,v:k===0?.16:.09})}}
+    if(ct&&soft){const step=S.m===6?0.5:1;for(let b=0;b<dur-1e-6;b+=step){const k=Math.round(b/step);let mi=k===0?ct[0]-12:ct[1+((k-1)%2)];if(S.m===6)mi=[ct[0]-12,ct[1],ct[2],ct[0],ct[2],ct[1]][k%6];ev.push({t:t+b,mi,d:step*1.6,v:k===0?.16:.09})}}
+    else if(ct){const step=S.m===6?1.5:1,bar=S.m===6?6:S.m;for(let b=0;b<dur-1e-6;b+=step){const pos=Math.round(((t+b)%bar)/step);  // 쿵-짝 반주
+        if(pos===0)ev.push({t:t+b,mi:ct[0]-12,d:.5,v:.17,st:1});
+        else if(S.m===4&&pos===2)ev.push({t:t+b,mi:ct[2]-12,d:.5,v:.13,st:1});
+        else{for(const q of[ct[1],ct[2]])ev.push({t:t+b,mi:q,d:.3,v:.07,st:1})}}}
     t+=dur}
   ev.sort((a,b)=>a.t-b.t);return {ev,len:Math.max(len,t)}}
 function bgmInit(){if(BGM.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
@@ -2301,20 +2329,20 @@ function bgmInit(){if(BGM.ctx)return true;const AC=window.AudioContext||window.w
   conv.buffer=ir;wet.gain.value=.28;bus.connect(master);bus.connect(conv);conv.connect(wet);wet.connect(master);master.connect(c.destination);
   Object.assign(BGM,{ctx:c,master,bus});BGM.timer=setInterval(bgmTick,40);
   document.addEventListener('visibilitychange',()=>{if(!BGM.ctx)return;if(document.hidden)BGM.ctx.suspend();else if(BGM.on)BGM.ctx.resume()});return true}
-function bgmNote(mi,at,dur,v){const c=BGM.ctx,f=440*Math.pow(2,(mi-69)/12),g=c.createGain(),end=at+Math.max(1.2,dur*1.4);
+function bgmNote(mi,at,dur,v,st){const c=BGM.ctx,f=440*Math.pow(2,(mi-69)/12),g=c.createGain(),end=st?at+Math.min(1.1,Math.max(.2,dur*.85))+.12:at+Math.max(1.2,dur*1.4);
   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.exponentialRampToValueAtTime(.0008,end);g.connect(BGM.bus);
   for(const [mul,amp] of [[1,1],[2,.32],[4.2,.07]]){const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*mul;og.gain.value=amp;o.connect(og);og.connect(g);o.start(at);o.stop(end+.05)}}
 function bgmTick(){if(!BGM.ctx||!BGM.ev.length||BGM.ctx.state!=='running')return;const now=BGM.ctx.currentTime;
   {const e0=BGM.ev[BGM.i];if(BGM.base+e0.t*BGM.spb<now-1)BGM.base=now+.05-e0.t*BGM.spb}  // 탭이 멈췄다 돌아오면 지금 위치로 다시 맞춤
-  for(let guard=0;guard<64;guard++){const e=BGM.ev[BGM.i],at=BGM.base+e.t*BGM.spb;if(at>now+.3)break;if(at>=now-.05)bgmNote(e.mi,at,e.d*BGM.spb,e.v);
+  for(let guard=0;guard<64;guard++){const e=BGM.ev[BGM.i],at=BGM.base+e.t*BGM.spb;if(at>now+.3)break;if(at>=now-.05)bgmNote(e.mi,at,e.d*BGM.spb,e.v,e.st);
     BGM.i++;if(BGM.i>=BGM.ev.length){BGM.i=0;BGM.base+=BGM.len*BGM.spb}}}
 function bgmGain(){return BGM.on?BGM.vol*.7:0}
 function bgmPlay(key){const base=key.split('|')[0],vid=key.split('|')[1]||'';if(!BGM.ctx||!SONGS[base]||key===BGM.key)return;const c=BGM.ctx,g=BGM.master.gain,now=c.currentTime;BGM.key=key;
   g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.5);
-  setTimeout(()=>{if(BGM.key!==key)return;const S=SONGS[base],b=buildSong(S);
+  setTimeout(()=>{if(BGM.key!==key)return;const S=SONGS[base],b=buildSong(S,base);
     // 캠퍼스마다 조금씩 다르게: 높이(조)와 빠르기를 캠퍼스 이름으로 정해요
     let h=0;for(const ch of vid)h=(h*31+ch.charCodeAt(0))>>>0;const tr=vid?[0,2,-1,1,-2,3][h%6]:0,sp=vid?[1,.94,1.06,.97,1.03][(h>>3)%5]:1;if(tr)for(const e of b.ev)e.mi+=tr;
-    Object.assign(BGM,{ev:b.ev,len:b.len,spb:60/(S.bpm*sp*1.1),  /* 모든 곡 1.1배속 */i:0,base:c.currentTime+.08});
+    Object.assign(BGM,{ev:b.ev,len:b.len,spb:60/(S.bpm*sp*1.2),  /* 모든 곡 1.2배속 */i:0,base:c.currentTime+.08});
     const t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(bgmGain(),t+1.2)},520)}
 function bgmSet(on,vol){BGM.on=on;BGM.vol=vol;try{localStorage.setItem('ssm-bgm',JSON.stringify({on,vol}))}catch(e){}
   if(!BGM.ctx)return;if(on&&BGM.ctx.state!=='running')BGM.ctx.resume();const g=BGM.master.gain,t=BGM.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(bgmGain(),t+.3)}
