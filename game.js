@@ -289,6 +289,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyI'&&mode==='play'){flow(inventory);e.preventDefault();return}
   if(e.code==='KeyR'&&mode==='play'){flow(ranking);e.preventDefault();return}
   if(e.code==='KeyS'&&mode==='play'){flow(settings);e.preventDefault();return}
+  if(e.code==='KeyP'&&mode==='play'){takePhoto();e.preventDefault();return}
   const k=km[e.code];if(k&&mode==='play'){if(!keys[k])keys[k+'P']=true;keys[k]=true;e.preventDefault()}
 });
 addEventListener('keyup',e=>{const k=km[e.code];if(k)keys[k]=false});
@@ -320,6 +321,7 @@ if(IS_MOBILE){document.body.classList.add('mobile');try{if(localStorage.getItem(
   $('tRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
   $('tSet').addEventListener('click',()=>{if(mode==='play')flow(settings)});
   $('tChat').addEventListener('click',()=>{if(mode==='play')openChat()});
+  $('tShot').addEventListener('click',()=>{if(mode==='play')takePhoto()});
   $('tSwap').addEventListener('click',()=>{const on=document.body.classList.toggle('swap');try{localStorage.setItem('ssm-swap',on?'1':'0')}catch(e){}});
   let fsTried=false;$('c').parentElement.addEventListener('pointerdown',()=>{if(!IS_MOBILE||fsTried)return;fsTried=true;try{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},{capture:true});
 }
@@ -329,8 +331,14 @@ function shade(h,a){const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.m
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
 const COS=['band','vest','scarf','cape','badge','pack'];
 const OLW=1.45;
+// 성경 인물 전용 모습 — 기존 헤어·의상 대신 그 인물다운 머리·수염·옷·소품
+const BIB={jesus:{robe:'#f1ebde',hair:'#5a3a24',hs:5,beard:'#5a3a24',hem:2},
+  peter:{robe:'#8f7150',hair:'#5b4636',hs:12,beard:'#4b3b33',hem:8,belt:'#d8c08a'},
+  david:{robe:'#c9a46c',hair:'#b4532e',hs:10,hem:9,belt:'#7a5230'},
+  paul:{robe:'#66507c',hair:'#c4bdb4',hs:99,beard:'#c4bdb4',hem:2,stole:'#efe3c4'}};
 function drawChar(c,cx,by,lk,f,walk,o={}){
-  const sk=SKIN[lk[0]]||SKIN[1],hc=HAIRC[lk[2]]||HAIRC[0],oc=OUT[lk[3]]||OUT[0],hs=clampIdx(lk[1],HAIR_COUNT),ot=lk[4]|0,ec=clampIdx(lk[5],EYES.length),Wr=o.wear||[],bt=clampIdx(lk[6],2),bc=BOTTOM_COL[clampIdx(lk[7],BOTTOM_COL.length)];
+  const bib=BIB[o.bib]||null;
+  const sk=SKIN[lk[0]]||SKIN[1],hc=bib?bib.hair:(HAIRC[lk[2]]||HAIRC[0]),oc=bib?bib.robe:(OUT[lk[3]]||OUT[0]),hs=bib?bib.hs:clampIdx(lk[1],HAIR_COUNT),ot=lk[4]|0,ec=clampIdx(lk[5],EYES.length),Wr=o.wear||[],bt=clampIdx(lk[6],2),bc=BOTTOM_COL[clampIdx(lk[7],BOTTOM_COL.length)];
   const OL='#594238',hy=by-37,R=17,lw=walk*2,hcD=shade(hc,-35);
   c.save();c.lineJoin='round';c.lineCap='round';c.lineWidth=OLW;c.strokeStyle=OL;
   const fs=col=>{if(/^#[0-9a-f]{6}$/i.test(col)){const gr=c.createLinearGradient(cx-18,hy-20,cx+18,by);gr.addColorStop(0,shade(col,24));gr.addColorStop(.55,col);gr.addColorStop(1,shade(col,-21));c.fillStyle=gr}else c.fillStyle=col;c.fill();c.stroke()};
@@ -382,8 +390,21 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   if(Wr.includes('cape')&&!Wr.includes('scarf')){c.lineWidth=1;for(const sd of[-1,1]){c.beginPath();c.moveTo(cx+sd*7.5,by-22.5);c.quadraticCurveTo(cx+sd*3.5,by-21.2,cx+sd*1.6,by-21.6);c.strokeStyle=shade('#8a6aa0',-10);c.lineWidth=1.6;c.stroke()}
     c.lineWidth=.9;c.strokeStyle=OL;c.beginPath();c.arc(cx,by-21.6,1.9,0,7);c.fillStyle='#e7c46a';c.fill();c.stroke();c.lineWidth=OLW}
   if(Wr.includes('badge')){c.fillStyle='#ffd23f';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?1.6:3.6;c.lineTo(cx+5+Math.cos(a)*q,by-19+Math.sin(a)*q)}c.closePath();c.fill();c.lineWidth=1;c.stroke();c.lineWidth=OLW}
+  if(bib){ // 긴 옷자락
+    const hm=by-bib.hem;c.beginPath();c.moveTo(cx-9.5,by-17);c.lineTo(cx+9.5,by-17);c.lineTo(cx+12.5,hm-1.5);c.quadraticCurveTo(cx,hm+1.5,cx-12.5,hm-1.5);c.closePath();fs(oc);
+    c.strokeStyle=shade(oc,-22);c.lineWidth=.8;c.beginPath();c.moveTo(cx-3,by-15);c.lineTo(cx-4.5,hm-1);c.moveTo(cx+3.5,by-15);c.lineTo(cx+5,hm-1);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW;
+    if(bib.belt){c.beginPath();c.roundRect(cx-10.5,by-14.5,21,3,1.5);fs(bib.belt)}
+    if(bib.stole){for(const sd of[-1,1]){c.beginPath();c.moveTo(cx+sd*2.5,by-23);c.lineTo(cx+sd*6,by-23);c.lineTo(cx+sd*5.5,hm-1);c.lineTo(cx+sd*2,hm-.5);c.closePath();fs(bib.stole)}}
+    if(o.bib==='peter'){ // 어깨에 멘 그물
+      c.save();c.beginPath();c.moveTo(cx-f*9,by-24);c.quadraticCurveTo(cx-f*20,by-20,cx-f*17,by-8);c.quadraticCurveTo(cx-f*10,by-6,cx-f*8,by-13);c.closePath();c.fillStyle='rgba(214,196,150,.92)';c.fill();c.stroke();c.clip();
+      c.strokeStyle='#9c8558';c.lineWidth=.7;for(let k=-30;k<30;k+=3.2){c.beginPath();c.moveTo(cx+k,by-26);c.lineTo(cx+k+16,by-4);c.moveTo(cx+k+16,by-26);c.lineTo(cx+k,by-4);c.stroke()}c.restore();
+      c.fillStyle='#f0e2b8';for(const[dx,dy]of[[16,-9],[12,-7]]){c.beginPath();c.arc(cx-f*dx,by+dy,1.3,0,7);c.fill()}c.strokeStyle=OL;c.lineWidth=OLW}
+  }
   // 머리
   c.beginPath();c.ellipse(cx,hy,R,R*.91,0,0,7);fs(sk);
+  if(hs===99){ // 바울: 대머리 + 옆머리
+    c.save();c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.beginPath();c.arc(cx-3,hy-6,9,Math.PI*1.15,Math.PI*1.45);c.stroke();c.restore();
+    for(const sd of[-1,1]){c.beginPath();c.ellipse(cx+sd*(R-1.5),hy+1,4.2,7,sd*.15,0,7);fs(hc)}}
   // 앞머리 (결)
   const bb=hy-8,hx0=cx+f*1.5;let pts=[[R+.5,hy+1],[11,bb+1],[5,bb+3],[-1,bb],[-7,bb+3],[-12,bb+1],[-R-.5,hy+1]];
   if(hs===5)pts=[[18,hy+3],[12,hy-5],[6,hy-10],[0,hy-15],[-6,hy-10],[-12,hy-5],[-18,hy+3]];
@@ -425,7 +446,7 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
         c.fillStyle=shade(hc, row%2?12:-12);c.beginPath();c.ellipse(x,y,1.6,1.25,-.3,0,Math.PI*2);c.fill();}
       c.restore();
       c.strokeStyle=OL;c.lineWidth=OLW;
-    }else{ // locs / long box braids with scalp parting
+    }else if(hs!==99){ // locs / long box braids with scalp parting
       cap([[17,-3],[12,-8],[5,-11],[0,-13],[-5,-11],[-12,-8],[-17,-3]],18);
       for(const sd of [-1,1])for(let i=0;i<3;i++){
         const x=cx+sd*(9+i*3),y=hy-15+i*2.6,len=hs===18?18+i*2:27+i*2;
@@ -442,6 +463,11 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   for(const dx of[-5.5,5.5]){c.beginPath();c.ellipse(ex+dx,hy+3,3.5,4.8,0,0,7);const iris=c.createLinearGradient(0,hy-2,0,hy+8);iris.addColorStop(0,ec===0?"#443239":shade(EYES[ec],-45));iris.addColorStop(.65,EYES[ec]);iris.addColorStop(1,ec===0?"#be8870":shade(EYES[ec],48));c.fillStyle=iris;c.fill();c.beginPath();c.arc(ex+dx+1,hy+1.5,1.25,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(ex+dx-.8,hy+5,.6,0,7);c.fill()}
   c.fillStyle='rgba(231,126,136,.43)';c.beginPath();c.ellipse(ex-9.5,hy+8,2.8,1.6,0,0,7);c.ellipse(ex+9.5,hy+8,2.8,1.6,0,0,7);c.fill();
   c.beginPath();c.lineWidth=1.6;c.arc(ex,hy+8.5,2,.15*Math.PI,.85*Math.PI);c.stroke();c.lineWidth=OLW;
+  if(bib&&bib.beard){const bc=bib.beard,L2=o.bib==='paul'?8:5; // 수염 (입은 보이게)
+    c.beginPath();c.moveTo(cx-R+.8,hy-1);c.quadraticCurveTo(cx-R+1,hy+R+L2,cx,hy+R+L2);c.quadraticCurveTo(cx+R-1,hy+R+L2,cx+R-.8,hy-1);c.lineTo(cx+R-3.5,hy-.5);
+    c.quadraticCurveTo(cx+R-4,hy+10,ex+4.5,hy+12);c.quadraticCurveTo(ex,hy+13.5,ex-4.5,hy+12);c.quadraticCurveTo(cx-R+4,hy+10,cx-R+3.5,hy-.5);c.closePath();fs(bc);
+    c.strokeStyle=shade(bc,-25);c.lineWidth=.7;for(const dx of[-6,-2,2,6]){c.beginPath();c.moveTo(ex+dx,hy+14);c.lineTo(ex+dx*1.1,hy+R+L2-3);c.stroke()}
+    c.strokeStyle=OL;c.lineWidth=1;for(const sd of[-1,1]){c.beginPath();c.ellipse(ex+sd*2.7,hy+6.9,3,1.4,-sd*.25,0,7);c.fillStyle=bc;c.fill();c.stroke()}c.lineWidth=OLW}
   if(Wr.includes('scarf')){const sc='#e7a94f',st='#fbf1dc',tx=cx+f*3.5;c.lineWidth=1.1;
     c.beginPath();c.roundRect(tx-2.3,by-19.5,4.6,9,1.6);fs(sc);c.fillStyle=st;c.fillRect(tx-2.3,by-15.6,4.6,1.1);c.fillRect(tx-2.3,by-13.3,4.6,1.1);
     c.strokeStyle=shade(sc,-30);c.lineWidth=.7;for(const dx of[-1.6,-.5,.6,1.7]){c.beginPath();c.moveTo(tx+dx,by-10.5);c.lineTo(tx+dx,by-9);c.stroke()}
@@ -455,7 +481,14 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
     c.beginPath();c.roundRect(-2.5,-36,5,30,2);fs('#e8f1ff');c.strokeStyle='rgba(120,150,200,.8)';c.lineWidth=1;c.beginPath();c.moveTo(0,-33);c.lineTo(0,-9);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW;
     c.beginPath();c.roundRect(-7,-7,14,4,2);fs('#ffd23f');c.beginPath();c.roundRect(-2,-4,4,9,1);fs('#8a5631');c.restore();
     if(at>6){c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=7;c.beginPath();c.arc(hx,hy2-4,46,f>0?-1.3:Math.PI-0.9,f>0?0.9:Math.PI+1.3);c.stroke();c.lineWidth=OLW;c.strokeStyle=OL}}
+  if(o.bib==='david'){ // 목자의 지팡이 + 허리의 물매
+    c.save();c.strokeStyle=OL;c.lineWidth=4.4;const sx=hx+f*1;c.beginPath();c.moveTo(sx,by-1);c.lineTo(sx,by-36);c.quadraticCurveTo(sx,by-44,sx+f*5,by-44);c.quadraticCurveTo(sx+f*10,by-44,sx+f*10,by-38.5);c.stroke();
+    c.strokeStyle='#9a6a3c';c.lineWidth=2.6;c.stroke();c.restore();
+    c.strokeStyle='#7a5230';c.lineWidth=1;c.beginPath();c.moveTo(cx-f*4,by-12);c.quadraticCurveTo(cx-f*5,by-7,cx-f*3,by-5);c.stroke();c.beginPath();c.ellipse(cx-f*3,by-5,2.2,1.6,0,0,7);c.fillStyle='#9aa0a6';c.fill();c.strokeStyle=OL;c.lineWidth=OLW}
   c.beginPath();c.ellipse(cx+f*9,by-16,3.4,5.2,-f*.3,0,7);fs(oc);c.beginPath();c.arc(hx,hy2,3,0,7);fs(sk);
+  if(o.bib==='paul'){ // 학자의 두루마리
+    c.beginPath();c.roundRect(hx-5,hy2-4.5,10,7,1.5);fs('#f2e6c8');for(const sd of[-1,1]){c.beginPath();c.roundRect(hx+sd*5.5-1.6,hy2-5.5,3.2,9,1.4);fs('#b98a55')}
+    c.strokeStyle='#a08a66';c.lineWidth=.6;c.beginPath();c.moveTo(hx-3,hy2-2);c.lineTo(hx+3,hy2-2);c.moveTo(hx-3,hy2);c.lineTo(hx+2,hy2);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW}
   if(Wr.includes('band')){for(const[bx,byy]of[[hx,hy2-3],[cx-f*11,by-14]]){c.lineWidth=.8;c.beginPath();c.roundRect(bx-3.3,byy-.9,6.6,1.8,.9);c.fillStyle='#f3e4c4';c.fill();c.stroke();
     [['#8fb08c',-1.8],['#e48f86',0],['#e7b44f',1.8]].forEach(([bc,dx])=>{c.beginPath();c.arc(bx+dx,byy+.2,.95,0,7);c.fillStyle=bc;c.fill()})}c.lineWidth=OLW}
   c.restore();
@@ -820,7 +853,7 @@ function step(o){return new Promise((res,rej)=>{
    ${opts?`<div class="opts">${opts.map((x,i)=>`<button class="btn" data-o="${i}">${esc(x.t)}</button>`).join('')}</div>`:''}
    <div class="fb" id="sfb"></div><div class="row">${o.noStop?'':`<button class="btn" id="sX">${esc(o.stopLabel||t('stop'))}</button>`}${opts?'':`<button class="btn main" id="sN">${esc(o.btn||t('next'))}</button>`}</div>`;
   $('dlgP').innerHTML=dlgFace?`<div class="npcwin"><div class="por"><canvas width="96" height="112"></canvas><span>${esc(dlgFace.name)}</span></div><div class="npcbody">${inner}</div></div>`:inner;
-  if(dlgFace){const pc=$('dlgP').querySelector('.por canvas').getContext('2d');pc.save();pc.scale(1.9,1.9);drawChar(pc,25.3,57,dlgFace.look,1,0,{book:!!dlgFace.book});if(dlgFace.jesus)jesusSash(pc,25.3,57,1);pc.restore()}
+  if(dlgFace){const pc=$('dlgP').querySelector('.por canvas').getContext('2d');pc.save();pc.scale(1.9,1.9);drawChar(pc,25.3,57,dlgFace.look,1,0,{book:!!dlgFace.book,bib:dlgFace.bib||''});if(dlgFace.jesus)jesusSash(pc,25.3,57,1);pc.restore()}
   const x=$('sX');if(x)x.onclick=()=>rej('stop');
   const n=$('sN');if(n){n.onclick=()=>res(true);n.focus()}
   $('dlgP').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const c=opts[+b.dataset.o];
@@ -872,7 +905,8 @@ async function evangelizeCore(npc,key){
   if(!again){
     await step({who,...QQ(ev.intro)});
     await step({who,...QQ(ev.smalltalk)});
-    await step({who,npc:npcLine(nm,ev.smallReply),...QQ(ev.positive)});
+    const op=ev.opens[(Math.random()*ev.opens.length)|0];  // 상대 이야기에서 다리를 놓는 여러 가지 열기
+    await step({who,npc:npcLine(nm,op.r),...QQ({...ev.positive,ok:op.ok})});
     if(!pe.heard){const r=await step({who,q:ev.toolQ,keep:1,opts:[{t:ev.toolLaws,ok:1,v:'laws'},{t:ev.toolFour,ok:1,v:'four'}]});tool=r.v}
   }
   if(pe.heard&&!again){
@@ -1043,10 +1077,10 @@ function fruitNews(){const now2=P.careClock||0,c=P.conv.find(x=>x.sent&&now2-(x.
 function isAway(map,id){return P.conv.some(c=>c.sent&&c.k===map+':'+id&&c.sent!==map)}
 function campusFriends(m){return ((MAPS[m]||{}).npcs||[]).filter(n=>PERSONA[n.id])}
 function revival(m){const fr=campusFriends(m);if(!fr.length)return null;const reached=fr.filter(n=>{const k=m+':'+n.id;return P.evk.includes(k)||convOf(k)||g3Of(k)}).length,sent=P.conv.filter(c=>c.sent===m).length;return {a:Math.min(fr.length,reached+sent+(job('civic')&&reached?1:0)),b:fr.length}}
-function revivalTag(m){const r=revival(m);if(!r)return '';return r.a>=r.b?' 🌸':` · 🌱 ${r.a}/${r.b}`}
+function revivalTag(m){const r=revival(m);if(!r)return '';return r.a>=r.b?' 🌿':` · 🌱 ${r.a}/${r.b}`}
 function bloomCheck(){const base=MAPS[P.map]&&MAPS[P.map].town||P.map,r=revival(base);if(!r||r.a<r.b)return;P.bloom=P.bloom||{};if(P.bloom[base])return;P.bloom[base]=1;P.stars+=50;gain(60);save();
-  msg=dL(`🌸 ${mapName(base)}에 부흥의 꽃이 피었어요! ★+50`,`🌸 Revival has blossomed in ${mapName(base)}! ★+50`);msgT=320;for(let i=0;i<24;i++)fx.push({x:P.x+15+(Math.random()-.5)*360,y:P.y-Math.random()*160,txt:i%3?'🌸':'✿',life:90+i*3,info:1})}
-function bloomPetals(){const base=MAPS[P.map]&&MAPS[P.map].town||P.map;if(!P.bloom||!P.bloom[base])return;if(tk%45===0)fx.push({x:P.x+15+(Math.random()-.5)*700,y:GROUND-10-Math.random()*40,txt:'🌸',life:110,info:1})}
+  msg=dL(`🌿 ${mapName(base)}에 푸르고 푸른 그리스도의 계절이 오고 있어요! ★+50`,`🌿 A green, green season of Christ is coming to ${mapName(base)}! ★+50`);msgT=360;for(let i=0;i<24;i++)fx.push({x:P.x+15+(Math.random()-.5)*360,y:P.y-Math.random()*160,txt:['🌿','🌸','🍃'][i%3],life:90+i*3,info:1})}
+function bloomPetals(){const base=MAPS[P.map]&&MAPS[P.map].town||P.map;if(!P.bloom||!P.bloom[base])return;if(tk%45===0)fx.push({x:P.x+15+(Math.random()-.5)*700,y:GROUND-10-Math.random()*40,txt:['🌿','🌸','🍃'][(Math.random()*3)|0],life:110,info:1})}
 // 가계도
 function treeTab(){const node=(cls,ttl,sub)=>`<div class="tn ${cls}"><b>${esc(ttl)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
   if(!P.conv.length)return `<p class="ref">${esc(dL('아직 순원이 없어요. 친구에게 복음을 전하면 가계도가 자라기 시작해요.','No disciples yet. Share the gospel and your family tree will start to grow.'))}</p>`;
@@ -1055,7 +1089,7 @@ function treeTab(){const node=(cls,ttl,sub)=>`<div class="tn ${cls}"><b>${esc(tt
   return `<p class="who">${esc(dL(`1세대 나 · 2세대 ${P.conv.length}명 · 3세대 ${n3}명 · 4세대 ${n4}명`,`Me · 2nd gen ${P.conv.length} · 3rd gen ${n3} · 4th gen ${n4}`))}</p><div class="tree">${node('me',name,C().ranks[P.rank])}<ul>${P.conv.map(c=>`<li>${node('g2',npcName(c.k),st(c)+(c.sent?' · ✈️ '+mapName(c.sent):'')+(c.fruit?` · 📮${c.fruit}`:''))}${(c.g3||[]).length?`<ul>${c.g3.map(k=>`<li>${node('g3',npcName(k),dL(`양육 ${Math.min(6,g3Prog(c,k)*2)}/6`,`Follow-up ${Math.min(6,g3Prog(c,k)*2)}/6`))}${g3Prog(c,k)>=3&&(c.g4||[]).length?`<ul>${(c.g4||[]).map(x=>`<li>${node('g4',x,dL('4세대','4th gen'))}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul></div>`}
 async function fourGenerationsFlow(who,preview=false){
   const title=dL('영적 4세대','Four spiritual generations');
-  if(P.fourGenerations&&!preview){await step({who,title,body:`<p>${esc(dL('당신의 순원이 세운 순원이 또 다른 사람을 세웠어요. 이제 순원을 다른 캠퍼스로 파송하고, 캠퍼스마다 부흥의 꽃을 피워 보세요.','Your disciple’s disciple has raised up someone else. Now send your MDs to other campuses and see revival blossom.'))}</p>${treeTab()}`,btn:t('ok')});return}
+  if(P.fourGenerations&&!preview){await step({who,title,body:`<p>${esc(dL('당신의 순원이 세운 순원이 또 다른 사람을 세웠어요. 이제 순원을 다른 캠퍼스로 파송하고, 캠퍼스마다 푸르고 푸른 그리스도의 계절을 맞이해 보세요.','Your disciple’s disciple has raised up someone else. Now send your MDs to other campuses and welcome a green, green season of Christ on every campus.'))}</p>${treeTab()}`,btn:t('ok')});return}
   await step({who,title,body:`<div class="card vCard"><p>${esc(dL('또 네가 많은 증인 앞에서 내게 들은 바를 충성된 사람들에게 부탁하라 그들이 또 다른 사람들을 가르칠 수 있으리라','And the things you have heard me say in the presence of many witnesses entrust to reliable people who will also be qualified to teach others.'))}</p><p class="ref">${esc(dL('디모데후서 2:2','2 Timothy 2:2'))}</p></div><p>${esc(dL('순장이 된 순원이 “혼자 전도하기”로 3세대를 얻으면, 가방의 순원 카드에서 “🌿 순모임 돕기”로 그 순장을 세 번 코칭해 주세요. 3세대가 또 누군가에게 복음을 전하면 영적 4세대가 돼요.','When your MD gains a third-generation disciple through “Share on their own”, coach that MD three times with “🌿 Coach your MD” in your bag. When the third generation shares with someone else, you reach four generations.'))}</p>`,btn:t('ok')});
 }
 
@@ -1544,7 +1578,7 @@ async function inventory(){
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
-      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${row(dL('파송한 순원','Disciples sent'),t('peopleN',P.conv.filter(c=>c.sent).length),P.conv.some(c=>c.sent))}${row(dL('부흥의 꽃이 핀 캠퍼스','Campuses in bloom'),String(Object.keys(P.bloom||{}).length),Object.keys(P.bloom||{}).length>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
+      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${row(dL('파송한 순원','Disciples sent'),t('peopleN',P.conv.filter(c=>c.sent).length),P.conv.some(c=>c.sent))}${row(dL('그리스도의 계절이 온 캠퍼스','Campuses in Christ’s season'),String(Object.keys(P.bloom||{}).length),Object.keys(P.bloom||{}).length>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
     }
     $('dlgP').innerHTML=`<div class="sp"><h2>${esc(t('bag'))}</h2><div class="langs">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div><div class="row tabs">${tabs.map(([k,l])=>`<button class="btn ${k===tab?'main':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${body}<div class="row"><button class="btn main" id="iX">${esc(t('close'))}</button></div>`;
     const wp=$('wPv');if(wp){const x=wp.getContext('2d');x.save();x.scale(2,2);drawChar(x,30,66,look,1,0,{wear:P.wear});x.restore()}
@@ -1573,8 +1607,8 @@ function talk(npc){
   if(npc.role==='deco')return flow(homeMenu);
   if(npc.role==='desk')return flow(ministryDesk);
   if(npc.role==='work')return flow(workPlace,npc.wk);
-  if(npc.role==='peter'||npc.role==='david'||npc.role==='paul'){dlgFaceNext={look:npc.look,name:npcN(npc.role)};return flow(npc.role==='peter'?peterFlow:npc.role==='david'?davidFlow:paulFlow)}
-  if(npc.role==='jesus'){dlgFaceNext={look:npc.look,name:npcN('jesus'),jesus:1};return flow(jesusFlow)}
+  if(npc.role==='peter'||npc.role==='david'||npc.role==='paul'){dlgFaceNext={look:npc.look,name:npcN(npc.role),bib:npc.role};return flow(npc.role==='peter'?peterFlow:npc.role==='david'?davidFlow:paulFlow)}
+  if(npc.role==='jesus'){dlgFaceNext={look:npc.look,name:npcN('jesus'),jesus:1,bib:'jesus'};return flow(jesusFlow)}
   const key=npc.gk||P.map+':'+npc.id,c=convOf(key),nm=npcN(npc.id);
   if(npc.gk&&c&&P.rank>=4)dlgFaceNext={look:npc.look,name:nm};
   const g3=PERSONA[npc.id]&&g3Of(key);if(g3){dlgFaceNext={look:npc.look,name:nm};return flow(async()=>{await step({who:nm,npc:npcLine(nm,dL(`${npcName(g3.k)} 덕분에 예수님을 만났어요! 요즘 ${npcName(g3.k).split(' ').pop()}랑 순모임을 하고 있어요.`,`I met Jesus through ${npcName(g3.k)}! We meet for follow-up every week now.`)),btn:t('amen'),noStop:1})})}
@@ -2206,7 +2240,7 @@ function bgmNote(mi,at,dur,v){const c=BGM.ctx,f=440*Math.pow(2,(mi-69)/12),g=c.c
   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.exponentialRampToValueAtTime(.0008,end);g.connect(BGM.bus);
   for(const [mul,amp] of [[1,1],[2,.32],[4.2,.07]]){const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*mul;og.gain.value=amp;o.connect(og);og.connect(g);o.start(at);o.stop(end+.05)}}
 function bgmTick(){if(!BGM.ctx||!BGM.ev.length||BGM.ctx.state!=='running')return;const now=BGM.ctx.currentTime;
-  if(BGM.base<now-1)BGM.base=now+.05;
+  {const e0=BGM.ev[BGM.i];if(BGM.base+e0.t*BGM.spb<now-1)BGM.base=now+.05-e0.t*BGM.spb}  // 탭이 멈췄다 돌아오면 지금 위치로 다시 맞춤
   for(let guard=0;guard<64;guard++){const e=BGM.ev[BGM.i],at=BGM.base+e.t*BGM.spb;if(at>now+.3)break;if(at>=now-.05)bgmNote(e.mi,at,e.d*BGM.spb,e.v);
     BGM.i++;if(BGM.i>=BGM.ev.length){BGM.i=0;BGM.base+=BGM.len*BGM.spb}}}
 function bgmGain(){return BGM.on?BGM.vol*.7:0}
@@ -2219,8 +2253,12 @@ function bgmPlay(key){const base=key.split('|')[0],vid=key.split('|')[1]||'';if(
     const t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(bgmGain(),t+1.2)},520)}
 function bgmSet(on,vol){BGM.on=on;BGM.vol=vol;try{localStorage.setItem('ssm-bgm',JSON.stringify({on,vol}))}catch(e){}
   if(!BGM.ctx)return;if(on&&BGM.ctx.state!=='running')BGM.ctx.resume();const g=BGM.master.gain,t=BGM.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(bgmGain(),t+.3)}
-(()=>{const start=()=>{if(!bgmInit())return;if(BGM.ctx.state!=='running')BGM.ctx.resume();if(typeof P!=='undefined'&&P.map&&!BGM.key)bgmPlay(songFor(P.map))};
-  window.addEventListener('pointerdown',start,{passive:true});window.addEventListener('keydown',start)})();
+(()=>{const start=()=>{if(!bgmInit())return;const c=BGM.ctx;
+    try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}  // 보통 게임처럼: 무음 모드면 조용히, 다른 앱 음악과도 섞임
+    if(c.state!=='running')c.resume();
+    try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}  // iOS 잠금 해제용 무음
+    if(typeof P!=='undefined'&&P.map&&!BGM.key)bgmPlay(songFor(P.map))};
+  for(const ev of ['pointerdown','touchend','click','keydown'])window.addEventListener(ev,start,{capture:true,passive:true})})();
 function skyArrive(from){P.hp=P.mhp;P.mp=P.mmp;P.sky=P.sky||{};
   if(from&&MAPS[from]&&!P.sky[from]){P.sky[from]=1;const e=30+(MAPS[from].lvl||0)*12,st=20;gain(e);P.stars+=st;fx.push({ring:1,x:P.x+15,y:P.y+24,life:40});say('skyBonus',e,st,mapName(P.map))}
   else{msg=dL(`☁ ${mapName(P.map)}에서 쉬며 체력을 회복했어요`,`☁ You rested at ${mapName(P.map)} and recovered`);msgT=200}save()}
@@ -3032,7 +3070,8 @@ function world(){
   for(const po of m.portals){if(po.boat)boat(po.x+105);if(po.station)station(po.x+110);const lk=!!gateCheck(po.gate),wp=po.to==='world';portalFx(po,lk,wp);
     const tm=MAPS[po.to],py=po.y||GROUND,lb=wp?t('worldPortal'):isPrayerRetreat(po.to)?'☁ '+mapName(po.to):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
     label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':isPrayerRetreat(po.to)?'#bfe6ff':po.to==='garden'?'#c9f0b8':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
-  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='work'){workFront(n.x,n.wk);continue}if(n.role==='salon'||n.role==='tailor')drawShopFront(n.x,n.role);drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor'});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
+  for(const n of m.npcs)if((n.role==='salon'||n.role==='tailor')&&!isAway(P.map,n.id))drawShopFront(n.x,n.role);  // 가게 건물 먼저 → 사람은 항상 앞에
+  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='work'){workFront(n.x,n.wk);continue}drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor',bib:BIB[n.role]?n.role:''});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
     tag(npcN(n.id),n.x,GROUND+3,'#ffe27a');
     const mk=npcMark(n);if(mk){const yy=GROUND-74+Math.sin(tk*.1)*3;g.fillStyle=mk==='♥'?'#ff6a8a':'#ffe0a0';g.strokeStyle=OLC;g.lineWidth=2;g.beginPath();g.arc(n.x,yy-8,11,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='16px Jua, sans-serif';g.textAlign='center';g.fillText(mk,n.x,yy-2)}
     if(near(n.x,40))label(t('upTalk'),n.x,GROUND-100,'#ffe066',13)}
@@ -3115,6 +3154,7 @@ function hud(){
   g.fillStyle='#ff5a5a';for(const o of mobs)if(!o.dead)g.fillRect(bx+o.x*s,by0-3-(GROUND-o.y-o.h)*.13,3,3);
   g.fillStyle='#7ad0ff';for(const p of others)if(p.m===P.map)g.fillRect(bx+p.x*s,by0-6-(GROUND-p.y-48)*.13,4,4);
   g.fillStyle='#ffe066';g.beginPath();g.arc(bx+P.x*s,by0-4-(GROUND-P.y-P.h)*.13,4,0,7);g.fill();
+  drawBgmIcon();
   // 퀘스트 알리미
   const qx=W-292,qw=280,gl=wrap(goal(),qw-20,3,13*UI),qh=46+gl.length*17*UI+12;
   g.fillStyle='rgba(95,81,70,.84)';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,qx,12,qw,qh+22,8);g.fill();g.stroke();
@@ -3206,5 +3246,36 @@ document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='
   if(mode==='play')update();bg();world();hud();navRefresh();
   if(IS_MOBILE){const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(n=>near(n.x,40))||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
   requestAnimationFrame(loop)}
+// ================= 📷 사진 찍기 =================
+let shotFlash=0;
+function takePhoto(){const src=$('c');let url='';
+  try{const o=document.createElement('canvas');o.width=src.width;o.height=src.height;const c=o.getContext('2d');c.drawImage(src,0,0);
+    const d=new Date(),ds=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,txt=`TFJ World · ${mapName(P.map)} · ${ds}`;
+    c.font='15px Jua, sans-serif';const tw=c.measureText(txt).width;c.fillStyle='rgba(40,30,25,.45)';rr(c,o.width-tw-28,o.height-104,tw+18,24,10);c.fill();
+    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(txt,o.width-tw-19,o.height-92);url=o.toDataURL('image/png')}catch(e){}
+  if(!url){msg=dL('사진을 찍지 못했어요.','Could not take a photo.');msgT=160;return}
+  shotFlash=1;const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#fff;opacity:.85;pointer-events:none;transition:opacity .5s;z-index:30';src.parentElement.appendChild(fl);requestAnimationFrame(()=>{fl.style.opacity='0'});setTimeout(()=>fl.remove(),600);
+  const d=new Date(),fn=`TFJ_World_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.png`;
+  setTimeout(()=>flow(photoDlg,url,fn),350)}
+async function photoDlg(url,fn){
+  const canShare=!!(navigator.canShare&&window.File);
+  const body=`<img id="shotImg" src="${url}" alt="" style="width:100%;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)">
+    <p class="ref" style="margin:8px 0">${esc(dL('휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요.','On a phone you can also press and hold the photo to save it.'))}</p>
+    <div class="row"><button class="btn main" id="shotSave">💾 ${esc(dL('저장','Save'))}</button>${canShare?`<button class="btn" id="shotShare">📤 ${esc(dL('공유','Share'))}</button>`:''}</div><p class="ref" id="shotMsg"></p>`;
+  setTimeout(()=>{const sv=$('shotSave'),sh=$('shotShare'),m=$('shotMsg');
+    if(sv)sv.onclick=()=>{try{const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent=dL('저장했어요! (안 되면 사진을 길게 눌러 주세요)','Saved! (If not, press and hold the photo.)')}catch(e){m.textContent=dL('사진을 길게 눌러 저장해 주세요.','Press and hold the photo to save it.')}};
+    if(sh)sh.onclick=async()=>{try{const b=await (await fetch(url)).blob(),f=new File([b],fn,{type:'image/png'});if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'TFJ World'});else m.textContent=dL('이 기기에서는 공유가 안 돼요. 저장을 눌러 주세요.','Sharing isn’t available here. Try Save.')}catch(e){}}},0);
+  await step({title:'📷 '+dL('찰칵!','Snap!'),body,btn:t('ok'),noStop:1})}
+
+// 🎵 오른쪽 위(퀘스트 알리미 왼쪽) 음악 표시 — 재생 중이면 흰 막대가 춤추고, 누르면 켜고 끄기
+const BGM_ICO={x:W-292-34,y:14,w:26,h:22};
+function bgmPlaying(){return BGM.on&&BGM.ctx&&BGM.ctx.state==='running'&&!!BGM.key}
+function drawBgmIcon(){const on=bgmPlaying(),b=BGM_ICO;g.save();g.globalAlpha=on?.55:.25;g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=2;g.shadowOffsetY=1;
+  for(let i=0;i<4;i++){const h=on?5+11*(.5+.5*Math.sin(tk*.09+i*1.7)):4;rr(g,b.x+3+i*6,b.y+b.h-2-h,3.2,h,1.6);g.fill()}
+  if(!on){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(b.x+2,b.y+b.h-1);g.lineTo(b.x+b.w-2,b.y+3);g.stroke()}
+  g.restore()}
+$('c').addEventListener('pointerdown',e=>{if(mode!=='play')return;const r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,b=BGM_ICO;
+  if(x>b.x-8&&x<b.x+b.w+8&&y>b.y-8&&y<b.y+b.h+8){bgmSet(!BGM.on,BGM.vol);if(BGM.on){bgmInit();if(BGM.ctx&&BGM.ctx.state!=='running')BGM.ctx.resume();bgmPlay(songFor(P.map))}e.stopPropagation()}});
 loop();
 }
+
