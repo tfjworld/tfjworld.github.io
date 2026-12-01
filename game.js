@@ -402,6 +402,7 @@ $('padInv').addEventListener('click',()=>{if(mode==='play')flow(inventory)});
 $('padRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
 $('padSet').addEventListener('click',()=>{if(mode==='play')flow(settings)});
 function clearKeys(){for(const k in keys)keys[k]=false;airJumpReady=false}
+addEventListener('blur',clearKeys);
 // ================= 모바일 터치 조작 =================
 const IS_MOBILE=matchMedia('(pointer:coarse)').matches;
 const UI=IS_MOBILE?1.25:1;
@@ -3937,12 +3938,30 @@ function updateCareClock(timestamp){
   if(careFrame!==null)P.careClock=(P.careClock||0)+Math.max(0,timestamp-careFrame)*60/1000;
   careFrame=timestamp;
 }
-document.addEventListener('visibilitychange',()=>{careFrame=null;});
+const FRAME_MS=1000/60,MAX_FRAME_STEPS=5;
+let lastFrame=null,frameBudget=0;
+function simulationSteps(timestamp){
+  if(lastFrame===null){lastFrame=timestamp;return 1}
+  const elapsed=Math.max(0,timestamp-lastFrame);
+  lastFrame=timestamp;
+  frameBudget=Math.min(frameBudget+elapsed,FRAME_MS*MAX_FRAME_STEPS);
+  const steps=Math.floor((frameBudget+.001)/FRAME_MS);
+  frameBudget=Math.max(0,frameBudget-steps*FRAME_MS);
+  return steps;
+}
+document.addEventListener('visibilitychange',()=>{
+  careFrame=lastFrame=null;frameBudget=0;
+  if(document.hidden)clearKeys();
+});
 function loop(timestamp=performance.now()){
+  requestAnimationFrame(loop);
   updateCareClock(timestamp);
+  const steps=simulationSteps(timestamp);
+  if(!steps)return;
 document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='play'){startTrip(pendingTrip.kind,pendingTrip.to,pendingTrip.from);trip.orig=pendingTrip.orig;trip.home=pendingTrip.home;trip.ticket=pendingTrip.ticket;pendingTrip=null}
-  if(mode==='trip'){navRefresh();drawTrip();requestAnimationFrame(loop);return}
-  if(mode==='play')update();bg();world();hud();navRefresh();
+  if(mode==='trip'){navRefresh();drawTrip();return}
+  for(let i=0;i<steps&&mode==='play';i++)update();
+  bg();world();hud();navRefresh();
   if(IS_MOBILE){
     const sprint=$('tSprint');
     sprint.hidden=mode!=='play'||!canSprint(MAPS[P.map]);
@@ -3954,7 +3973,7 @@ document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='
     arrow.hidden=mode!=='play'||MAPS[P.map].safe||P.arrowAmmo<=0;
     if(!arrow.hidden){arrow.textContent='➶ '+P.arrowAmmo;arrow.setAttribute('aria-label',dL(`화살 ${P.arrowAmmo}발 쏘기`,`Shoot arrow · ${P.arrowAmmo} left`));}
     const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(nearNpc)||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
-  requestAnimationFrame(loop)}
+}
 // ================= 📷 사진 찍기 =================
 let shotFlash=0;
 async function takePhoto(){
