@@ -431,12 +431,37 @@ if(IS_MOBILE){document.body.classList.add('mobile');try{if(localStorage.getItem(
     if(up&&!keys.up)keys.upP=true;
     keys.up=up;keys.down=ny>vertical;
   };
-  joy.addEventListener('pointerdown',e=>{jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}mv(e);e.preventDefault()});
+  const portrait=matchMedia('(orientation:portrait)');
+  joy.addEventListener('pointerdown',e=>{if(jid!==null||mode!=='play'||(IS_MOBILE&&portrait.matches))return;jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mv(e)});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joy.addEventListener(ev,e=>{if(e.pointerId===jid)reset()}));
-  document.querySelectorAll('.tb[data-k]').forEach(b=>{const k=b.dataset.k;
-    b.addEventListener('pointerdown',e=>{if(mode!=='play')return;keys[k+'P']=true;keys[k]=true;b.classList.add('down');e.preventDefault()});
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('down')}))});
+  const actions=document.querySelectorAll('.tb[data-k]'),held=new Map();
+  for(const b of actions){
+    const k=b.dataset.k;
+    b.addEventListener('pointerdown',e=>{
+      if(mode!=='play'||(IS_MOBILE&&portrait.matches)||held.has(b))return;
+      held.set(b,e.pointerId);keys[k+'P']=true;keys[k]=true;b.classList.add('down');
+      try{b.setPointerCapture(e.pointerId)}catch(_){}
+      e.preventDefault();
+    });
+    for(const event of ['pointerup','pointerleave','pointercancel','lostpointercapture']){
+      b.addEventListener(event,e=>{
+        if(held.get(b)!==e.pointerId)return;
+        held.delete(b);keys[k]=false;b.classList.remove('down');
+      });
+    }
+  }
+  if(IS_MOBILE){
+    const resetTouch=()=>{
+      reset();clearKeys();
+      for(const b of held.keys())b.classList.remove('down');
+      held.clear();
+    };
+    portrait.addEventListener('change',resetTouch);
+    addEventListener('orientationchange',resetTouch);
+    addEventListener('blur',resetTouch);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch()});
+  }
   $('tBag').addEventListener('click',()=>{if(mode==='play')flow(inventory)});
   $('tRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
   $('tSet').addEventListener('click',()=>{if(mode==='play')flow(settings)});
@@ -464,6 +489,11 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   const footY=side=>by+(climb?-3+side*step*3:0);
   c.save();c.lineJoin='round';c.lineCap='round';c.lineWidth=OLW;c.strokeStyle=OL;
   const fs=col=>{if(/^#[0-9a-f]{6}$/i.test(col)){const gr=c.createLinearGradient(cx-18,hy-20,cx+18,by);gr.addColorStop(0,shade(col,24));gr.addColorStop(.55,col);gr.addColorStop(1,shade(col,-21));c.fillStyle=gr}else c.fillStyle=col;c.fill();c.stroke()};
+  const bracelet=(bx,byy)=>{
+    c.lineWidth=.8;c.beginPath();c.roundRect(bx-3.3,byy-.9,6.6,1.8,.9);c.fillStyle='#f3e4c4';c.fill();c.stroke();
+    [['#8fb08c',-1.8],['#e48f86',0],['#e7b44f',1.8]].forEach(([bc,dx])=>{c.beginPath();c.arc(bx+dx,byy+.2,.95,0,7);c.fillStyle=bc;c.fill()})
+    c.lineWidth=OLW;
+  };
   // 망토 · 배낭 (뒤)
   if(!climb&&Wr.includes('cape')){const sw=Math.sin(tk*.09)*1.6+lw*.6,b=-f,cc='#8a6aa0';
     const bx=cx+b*(19+sw),fx2=cx-b*7;
@@ -533,6 +563,15 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
     if(Wr.includes('pack')){
       c.beginPath();c.roundRect(cx-7,by-23,14,15,4);fs('#8a5631');
       c.beginPath();c.roundRect(cx-5,by-15,10,4,2);fs('#a8703f');
+    }
+    for(const side of [-1,1]){
+      const handX=cx+side*12,handY=by-29+side*step*5;
+      c.beginPath();c.moveTo(cx+side*7,by-19);
+      c.quadraticCurveTo(cx+side*16,by-18,handX+side*3,handY);
+      c.lineTo(handX-side*2,handY);c.quadraticCurveTo(cx+side*12,by-24,cx+side*7,by-23);
+      c.closePath();fs(oc);
+      c.beginPath();c.arc(handX,handY,3,0,7);fs(sk);
+      if(Wr.includes('band'))bracelet(handX,handY+2);
     }
     for(const side of [-1,1]){
       c.beginPath();c.ellipse(cx+side*15,hy+4,3.1,4.4,0,0,7);fs(sk);
@@ -688,21 +727,11 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
     c.save();c.strokeStyle=OL;c.lineWidth=4.4;const sx=hx+f*1;c.beginPath();c.moveTo(sx,by-1);c.lineTo(sx,by-36);c.quadraticCurveTo(sx,by-44,sx+f*5,by-44);c.quadraticCurveTo(sx+f*10,by-44,sx+f*10,by-38.5);c.stroke();
     c.strokeStyle='#9a6a3c';c.lineWidth=2.6;c.stroke();c.restore();
     c.strokeStyle='#7a5230';c.lineWidth=1;c.beginPath();c.moveTo(cx-f*4,by-12);c.quadraticCurveTo(cx-f*5,by-7,cx-f*3,by-5);c.stroke();c.beginPath();c.ellipse(cx-f*3,by-5,2.2,1.6,0,0,7);c.fillStyle='#9aa0a6';c.fill();c.strokeStyle=OL;c.lineWidth=OLW}
-  if(climb){
-    for(const side of [-1,1]){
-      const handX=cx+side*12,handY=by-29+side*step*5;
-      c.beginPath();c.moveTo(cx+side*7,by-19);
-      c.quadraticCurveTo(cx+side*16,by-18,handX+side*3,handY);
-      c.lineTo(handX-side*2,handY);c.quadraticCurveTo(cx+side*12,by-24,cx+side*7,by-23);
-      c.closePath();fs(oc);
-      c.beginPath();c.arc(handX,handY,3,0,7);fs(sk);
-    }
-  }else{c.beginPath();c.ellipse(cx+f*9,by-16,3.4,5.2,-f*.3,0,7);fs(oc);c.beginPath();c.arc(hx,hy2,3,0,7);fs(sk);}
+  if(!climb){c.beginPath();c.ellipse(cx+f*9,by-16,3.4,5.2,-f*.3,0,7);fs(oc);c.beginPath();c.arc(hx,hy2,3,0,7);fs(sk);}
   if(o.bib==='paul'){ // 학자의 두루마리
     c.beginPath();c.roundRect(hx-5,hy2-4.5,10,7,1.5);fs('#f2e6c8');for(const sd of[-1,1]){c.beginPath();c.roundRect(hx+sd*5.5-1.6,hy2-5.5,3.2,9,1.4);fs('#b98a55')}
     c.strokeStyle='#a08a66';c.lineWidth=.6;c.beginPath();c.moveTo(hx-3,hy2-2);c.lineTo(hx+3,hy2-2);c.moveTo(hx-3,hy2);c.lineTo(hx+2,hy2);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW}
-  if(Wr.includes('band')){for(const[bx,byy]of(climb?[-1,1].map(side=>[cx+side*12,by-27+side*step*5]):[[hx,hy2-3],[cx-f*11,by-14]])){c.lineWidth=.8;c.beginPath();c.roundRect(bx-3.3,byy-.9,6.6,1.8,.9);c.fillStyle='#f3e4c4';c.fill();c.stroke();
-    [['#8fb08c',-1.8],['#e48f86',0],['#e7b44f',1.8]].forEach(([bc,dx])=>{c.beginPath();c.arc(bx+dx,byy+.2,.95,0,7);c.fillStyle=bc;c.fill()})}c.lineWidth=OLW}
+  if(!climb&&Wr.includes('band')){bracelet(hx,hy2-3);bracelet(cx-f*11,by-14)}
   c.restore();
 }
 
@@ -892,7 +921,7 @@ $('stReset').onclick=()=>res('askReset');
 // ================= 랭킹 (R) =================
 const RANK_TABS=[['lv',r=>r.lv*1e6+r.exp],['cv',r=>r.cv*1e3+r.fu],['fu',r=>r.fu*1e3+r.cv],['st',r=>r.st]];
 let lastWhisper=null;
-function dmLog(txt){logLine(txt,'dm');$('log').classList.remove('off')}
+function dmLog(txt){logLine(txt,'dm')}
 async function whisperTo(uid,nick,text){text=String(text||'').trim().slice(0,80);if(!text)return false;
   if(!(window.NET&&NET.enabled&&NET.signedIn)){say('dmNeedSign');return false}
   try{await NET.sendDM(uid,text,name);dmLog(`💌 → ${nick}: ${text}`);return true}catch(e){say('authNetwork');return false}}
@@ -3842,7 +3871,7 @@ function hud(){
 
 // ================= 채팅 =================
 // 채팅 기록과 입력창은 함께 열리고 함께 접혀요 — 평소엔 「💬 채팅」 단추만
-function openChat(){mode='chat';clearKeys();$('chat').classList.add('on');$('log').classList.remove('off');$('logT').setAttribute('aria-expanded','true');$('logPeek').classList.remove('on');$('chatIn').value='';$('chatIn').focus();const l=$('logL');l.scrollTop=l.scrollHeight}
+function openChat(){mode='chat';clearKeys();$('chat').classList.add('on');$('log').classList.remove('off');$('logT').setAttribute('aria-expanded','true');dismissLogPeek();$('chatIn').value='';$('chatIn').focus();const l=$('logL');l.scrollTop=l.scrollHeight}
 function closeChat(){$('chat').classList.remove('on');$('log').classList.add('off');$('logT').setAttribute('aria-expanded','false');if(mode==='chat')mode='play';cv.focus()}
 function sendChat(){const v=$('chatIn').value.trim().slice(0,80);closeChat();if(v&&/^\/(r|w)\s/i.test(v)){whisperCmd(v);return}if(v){apTick('talk');chatMsg=v;chatT=420;chatId++;logLine(`${name}: ${v}`,'me');pushPresence(true)}}
 $('chatGo').addEventListener('click',sendChat);
@@ -3860,9 +3889,26 @@ $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter
 $('logT').addEventListener('click',()=>{if(mode==='chat')closeChat();else if(mode==='play')openChat()});
   $('log').classList.add('off');$('logT').setAttribute('aria-expanded','false');
 if(IS_MOBILE||matchMedia('(max-width:700px)').matches){$('log').classList.add('off');$('logT').setAttribute('aria-expanded','false')}
-let peekT=0;
-function logLine(txt,cls){const d=document.createElement('div');d.textContent=txt;if(cls)d.className=cls;const l=$('logL');l.appendChild(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight;
-  if($('log').classList.contains('off')){const pk=$('logPeek');const e=d.cloneNode(true);pk.appendChild(e);while(pk.children.length>3)pk.firstChild.remove();pk.classList.add('on');clearTimeout(peekT);peekT=setTimeout(()=>{pk.classList.remove('on');setTimeout(()=>{if(!pk.classList.contains('on'))pk.textContent=''},500)},5000)}}  // 접혀 있을 땐 새 말만 잠깐 떠올라요
+let peekT=0,peekClearT=0;
+function dismissLogPeek(){
+  const peek=$('logPeek');
+  clearTimeout(peekT);clearTimeout(peekClearT);
+  peek.classList.remove('on');peek.tabIndex=-1;peek.setAttribute('aria-hidden','true');
+  peekClearT=setTimeout(()=>{peek.textContent=''},500);
+}
+$('logPeek').addEventListener('click',dismissLogPeek);
+function logLine(txt,cls){
+  const d=document.createElement('div');d.textContent=txt;if(cls)d.className=cls;
+  const l=$('logL');l.appendChild(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight;
+  if(!$('log').classList.contains('off'))return;
+  const peek=$('logPeek'),line=document.createElement('span');line.textContent=txt;
+  if(cls)line.className=cls;
+  if(!peek.classList.contains('on'))peek.textContent='';
+  peek.appendChild(line);while(peek.children.length>3)peek.firstChild.remove();
+  peek.classList.add('on');peek.tabIndex=0;peek.removeAttribute('aria-hidden');
+  peek.setAttribute('aria-label',dL('알림 닫기','Dismiss notification'));
+  clearTimeout(peekT);clearTimeout(peekClearT);peekT=setTimeout(dismissLogPeek,5000);
+}
 
 // ================= 멀티플레이 (room) =================
 let room=null,others=[],lastSent=0,lastKey='';

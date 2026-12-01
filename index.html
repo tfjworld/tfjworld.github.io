@@ -79,12 +79,12 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;padding:
 #logL .me{color:#ffe066}#logL .sys{color:#9fd8ff}
 #log.off #logL{display:none}
 #logT::before{content:'💬'}#log #logT{font-size:17px;min-width:38px;min-height:34px;padding:2px 8px}
-#logPeek{position:absolute;left:30px;bottom:calc(16px + 11% + 38px);width:min(340px,48%);pointer-events:none;opacity:0;transition:opacity .5s;font:13px/1.45 'Jua',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.5);overflow-wrap:anywhere}
+#logPeek{position:absolute;left:30px;bottom:calc(16px + 11% + 38px);width:min(340px,48%);padding:6px 10px;border:0;border-radius:10px;background:rgba(42,26,16,.70);text-align:left;cursor:pointer;pointer-events:none;opacity:0;transition:opacity .5s;font:13px/1.45 'Jua',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.5);overflow-wrap:anywhere}
 #chat.on~#log{bottom:calc(16px + 11% + 54px)}
 body.mobile #chat.on~#log{bottom:auto}
-#logPeek.on{opacity:1}#logPeek .me{color:#ffe066}#logPeek .sys{color:#9fd8ff}
-body.mobile #logPeek{left:14px;top:calc(24% + 40px);bottom:auto;width:min(300px,40%)}
-.ov.on~#logPeek{display:none}
+#logPeek.on{opacity:1;pointer-events:auto}#logPeek span{display:block}#logPeek .dm{color:#ffb3d1}#logPeek .me{color:#ffe066}#logPeek .sys{color:#9fd8ff}
+body.mobile #logPeek{left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(24% + 40px);bottom:auto;width:min(300px,40%)}
+.ov.on~#logPeek{display:none}@media(prefers-reduced-motion:reduce){#logPeek{transition:none}}
 #log{flex-direction:column-reverse}
 .ov.on~#log{display:none}
 #chat.on{display:flex}
@@ -146,8 +146,8 @@ body.mobile #touch{display:block;position:absolute;inset:0;pointer-events:none}
 #tmenu button{font:13px 'Jua',sans-serif;min-height:34px;padding:4px 12px;border-radius:999px;border:2px solid #c9a54a;background:rgba(20,28,48,.85);color:#fff}
 body.mobile.swap #joy{left:auto;right:max(22px,env(safe-area-inset-right))}
 body.mobile.swap #acts{right:auto;left:max(14px,env(safe-area-inset-left));direction:rtl}
-body.mobile #log{left:12px;top:24%;bottom:auto;width:min(300px,40%)}
-body.mobile #chat{top:max(8px,env(safe-area-inset-top));bottom:auto}
+body.mobile #log{left:calc(env(safe-area-inset-left,0px) + 12px);top:24%;bottom:auto;width:min(300px,40%)}
+body.mobile #chat{left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);top:max(8px,env(safe-area-inset-top));bottom:auto}
 body.mobile .panel{font-size:14px;padding:12px 14px}
 body.mobile .panel .btn{min-height:40px;font-size:14px;padding:6px 12px}
 body.mobile .npcwin{grid-template-columns:76px minmax(0,1fr);gap:10px}
@@ -179,7 +179,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}button,.btn,ca
 body.mobile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}body.mobile input,body.mobile textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .li.rk[data-pf]{cursor:pointer}.li.rk[data-pf]:hover{background:#fff7e3}.pfTop{display:flex;gap:14px;align-items:center;margin-bottom:8px}.pfTop canvas{background:linear-gradient(#e9f4f6,#fffaf0);border-radius:12px;border:1px solid #e3d3b8}.pfTop h2{margin:0}
 /* TFJ World: translucent mobile action controls */
-#acts .tb{display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.68);background:rgba(45,65,59,.24);color:#fff;padding:0;box-shadow:0 1px 5px #253b3520;touch-action:none;transition:background .12s,transform .12s; -webkit-tap-highlight-color:transparent}
+#acts .tb{display:grid;place-items:center;border:0;background:rgba(45,65,59,.24);color:#fff;padding:0;box-shadow:0 1px 5px #253b3520;touch-action:none;transition:background .12s,transform .12s; -webkit-tap-highlight-color:transparent}
 #acts .tb.big{background:rgba(56,91,70,.30)}
 #acts .tb::before{content:"";width:48%;height:48%;background:currentColor;mask:var(--action-icon) center/contain no-repeat;-webkit-mask:var(--action-icon) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 1px 1px #32443b80)}
 #acts .tb.talk{display:none;width:48px;min-width:0;height:48px;border-radius:50%;background:rgba(45,65,59,.24)}
@@ -331,7 +331,7 @@ body.mobile.swap #tSprint{left:auto;right:max(22px,env(safe-area-inset-right))}
     </div>
     <div id="rot"><div><b data-t="rotate"></b><p class="rotSub" data-t="rotSub"></p></div><div class="rotBtns"><button type="button" class="btn" data-rot="chat" data-t="pChat" data-menu-icon><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg></button><button type="button" class="btn" data-rot="rank" data-t="pRank" data-menu-icon><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg></button><button type="button" class="btn" data-rot="set" data-t="pSet" data-menu-icon><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.5"/></svg></button><button type="button" class="btn" id="rotAdminExit" hidden></button></div></div>
     <div id="log"><button type="button" id="logT" aria-expanded="true" data-t="chatLog" data-menu-icon></button><div id="logL" aria-live="polite"></div></div>
-    <div id="logPeek" aria-hidden="true"></div>
+    <button type="button" id="logPeek" aria-hidden="true" tabindex="-1"></button>
   </div>
   <button class="btn" id="adminTravel" hidden style="margin-top:10px"></button> <button class="btn" id="adminExit" hidden style="margin-top:10px"></button>
   <div class="keys">
