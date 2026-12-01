@@ -268,12 +268,38 @@ function skyClimbMap(floor){
   if(MAPS[id])return id;
   const stage=floor-1,layout=SKY_STEP_LAYOUTS[stage%SKY_STEP_LAYOUTS.length];
   const theme=(stage+Math.floor(stage/SKY_STEP_LAYOUTS.length))%SKY_FLOOR_THEMES.length;
-  const plats=layout.steps.map(([x,y,w])=>L(x,y,w));
-  const ropes=layout.ladders.map(([i,x])=>({x,top:plats[i].y,bot:plats[i-1]?.y??GROUND}));
+  const scale=floor>=40?3:floor>=30?2.5:floor>=20?2.3:floor>=10?2:floor>=6?1.5:1;
+  const ladderByStep=new Map(layout.ladders);
+  const [endX,,endW]=layout.steps[layout.steps.length-1];
+  const spawn=125,portalInset=26;
+  const extraLength=Math.round((endX+endW-portalInset-spawn)*(scale-1));
+  const jumpLegs=layout.steps.length-1-layout.ladders.filter(([i])=>i>0).length;
+  const extraSteps=Math.round(extraLength/155);
+  const plats=[],ropes=[];
+  let shift=0,leg=0,added=0;
+  for(const [i,[x,y,w]] of layout.steps.entries()){
+    const from=layout.steps[i-1],ladderX=ladderByStep.get(i);
+    if(from&&ladderX===undefined){
+      leg++;
+      const count=Math.round(leg*extraSteps/jumpLegs)-added;
+      if(count){
+        const advance=Math.round(extraLength*(added+count)/extraSteps)-shift;
+        for(let j=1;j<=count;j++){
+          const fraction=j/(count+1);
+          plats.push(L(Math.round(from[0]+shift+(x+advance-from[0])*fraction),
+            Math.round(from[1]+(y-from[1])*fraction),Math.round((from[2]+w)/2)));
+        }
+        shift+=advance;
+        added+=count;
+      }
+    }
+    plats.push(L(x+shift,y,w));
+    if(ladderX!==undefined)ropes.push({x:ladderX+shift,top:y,bot:from?.[1]??GROUND});
+  }
   const finish=plats[plats.length-1];
-  MAPS[id]={w:1100,bg:'sky',safe:1,climb:floor,theme,spawn:125,n:0,mobs:[],npcs:[],plats,ropes,
+  MAPS[id]={w:1100+extraLength,bg:'sky',safe:1,climb:floor,theme,spawn,n:0,mobs:[],npcs:[],plats,ropes,
     fruit:{x:finish.x+22,y:finish.y-27,type:stage%9},
-    portals:[{x:46,to:skyClimbOrigin},{x:finish.x+finish.w-26,y:finish.y,nextClimb:true,to:id}]};
+    portals:[{x:46,to:skyClimbOrigin},{x:finish.x+finish.w-portalInset,y:finish.y,nextClimb:true,to:id}]};
   return id;
 }
 skyClimbMap(1);
