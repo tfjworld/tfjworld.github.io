@@ -254,21 +254,26 @@ const SKY_FLOOR_THEMES=[
   {top:'#eab9a7',bottom:'#fff3ce',rim:'#ffe1ab',edge:'#c58c76',base:'#e0a994'},
   {top:'#696eaa',bottom:'#d8cbea',rim:'#e0d6f3',edge:'#9585b6',base:'#a8a2ca'}
 ];
+// Each ladder connects the platform immediately before its destination, or the ground.
 const SKY_STEP_LAYOUTS=[
-  [[304,331,70],[452,293,72],[604,251,70]],
-  [[296,322,77],[441,299,73],[590,248,82]],
-  [[314,339,62],[460,285,80],[610,260,65]],
-  [[300,325,88],[468,279,62],[600,243,80]]
+  {steps:[[112,413,98],[275,374,90],[439,334,86],[603,294,92],[772,254,126]],ladders:[]},
+  {steps:[[112,407,104],[160,287,104],[321,342,91],[490,298,91],[659,257,124]],ladders:[[1,195]]},
+  {steps:[[112,365,105],[287,312,91],[458,348,94],[625,294,112],[646,166,126]],ladders:[[0,161],[4,684]]},
+  {steps:[[112,414,94],[252,352,91],[418,385,90],[573,331,97],[723,282,89],[869,224,122]],ladders:[]},
+  {steps:[[112,269,112],[291,323,94],[463,362,94],[625,310,91],[781,246,124]],ladders:[[0,157]]}
 ];
 let skyClimbOrigin='sky',skyClimbStarted=false;
 function skyClimbMap(floor){
   const id='sc'+floor;
   if(MAPS[id])return id;
-  const steps=SKY_STEP_LAYOUTS[(floor-1)%SKY_STEP_LAYOUTS.length];
-  const plats=[L(134,366,97),...steps.map(([x,y,w])=>L(x,y,w)),L(752,210,102),L(750,99,136)];
-  MAPS[id]={w:1100,bg:'sky',safe:1,climb:floor,theme:(floor-1)%SKY_FLOOR_THEMES.length,spawn:112,n:0,mobs:[],npcs:[],plats,
-    ropes:[{x:173,top:366,bot:GROUND},{x:812,top:99,bot:210}],
-    fruit:{x:766,y:182,type:(floor-1)%9},portals:[{x:46,to:skyClimbOrigin},{x:855,y:99,nextClimb:true,to:id}]};
+  const stage=floor-1,layout=SKY_STEP_LAYOUTS[stage%SKY_STEP_LAYOUTS.length];
+  const theme=(stage+Math.floor(stage/SKY_STEP_LAYOUTS.length))%SKY_FLOOR_THEMES.length;
+  const plats=layout.steps.map(([x,y,w])=>L(x,y,w));
+  const ropes=layout.ladders.map(([i,x])=>({x,top:plats[i].y,bot:plats[i-1]?.y??GROUND}));
+  const finish=plats[plats.length-1];
+  MAPS[id]={w:1100,bg:'sky',safe:1,climb:floor,theme,spawn:125,n:0,mobs:[],npcs:[],plats,ropes,
+    fruit:{x:finish.x+22,y:finish.y-27,type:stage%9},
+    portals:[{x:46,to:skyClimbOrigin},{x:finish.x+finish.w-26,y:finish.y,nextClimb:true,to:id}]};
   return id;
 }
 skyClimbMap(1);
@@ -351,11 +356,11 @@ function clearKeys(){for(const k in keys)keys[k]=false}
 // ================= 모바일 터치 조작 =================
 const IS_MOBILE=matchMedia('(pointer:coarse)').matches;
 const UI=IS_MOBILE?1.25:1;
-const JOY_DEFAULT=40;
+const JOY_DEFAULT=40,JOY_MAX=60;
 let joySensitivity=JOY_DEFAULT;
 try{
   const stored=localStorage.getItem('ssm-joy-sensitivity');
-  if(stored!==null&&/^\d+$/.test(stored))joySensitivity=Math.min(100,Number(stored));
+  if(stored!==null&&/^\d+$/.test(stored))joySensitivity=Math.min(JOY_MAX,Number(stored));
 }catch(e){}
 if(IS_MOBILE){document.body.classList.add('mobile');try{if(localStorage.getItem('ssm-swap')==='1')document.body.classList.add('swap')}catch(e){}}
 {
@@ -717,7 +722,7 @@ async function settings(){
       ${IS_MOBILE?`<div class="setSec"><label for="stJoy"><b>${esc(dL('조이스틱 민감도','Joystick sensitivity'))}</b></label>
         <p class="ref" id="stJoyHint">${esc(dL('높을수록 손가락을 조금만 움직여도 반응해요.','Higher sensitivity responds to smaller movements.'))}</p>
         <div class="row setRow" style="gap:10px;align-items:center"><span>${esc(dL('낮음','Low'))}</span>
-          <input type="range" id="stJoy" min="0" max="100" value="${joySensitivity}" aria-describedby="stJoyHint" style="flex:1">
+          <input type="range" id="stJoy" min="0" max="${JOY_MAX}" value="${joySensitivity}" aria-describedby="stJoyHint" style="flex:1">
           <span>${esc(dL('높음','High'))}</span><output id="stJoyValue" for="stJoy">${joySensitivity}</output>
           <button class="btn sm" id="stJoyReset">${esc(dL('기본값','Reset'))}</button></div>
       </div>`:''}
@@ -2709,7 +2714,7 @@ function update(){
       enterMap(SKY_CLIMB_START,P.map);
       msg=dL('1층으로 돌아왔어요. 다시 도전해요!','Back on floor 1. Try again!');msgT=180;return;
     }
-    if(P.onG&&P.y+P.h<=371)skyClimbStarted=true;
+    if(P.onG&&P.y+P.h<GROUND)skyClimbStarted=true;
     if(m.climb>(P.skyClimbFruitFloor||0)&&near(m.fruit.x,27)&&Math.abs(P.y+P.h/2-m.fruit.y)<28){
       P.skyClimbFruitFloor=m.climb;
       msg=dL(`성령의 열매 ‘${C().fruits[m.fruit.type]}’를 받았어요!`,`Fruit of the Spirit collected: ${C().fruits[m.fruit.type]}`);
