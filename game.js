@@ -3689,7 +3689,7 @@ function closeChat(){$('chat').classList.remove('on');$('log').classList.add('of
 function sendChat(){const v=$('chatIn').value.trim().slice(0,80);closeChat();if(v&&/^\/(r|w)\s/i.test(v)){whisperCmd(v);return}if(v){apTick('talk');chatMsg=v;chatT=420;chatId++;logLine(`${name}: ${v}`,'me');pushPresence(true)}}
 $('chatGo').addEventListener('click',sendChat);
 // 폰에서 길게 누르거나 끌 때 글자·버튼이 파랗게 선택되는 것 막기
-if(IS_MOBILE){document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()})}
+if(IS_MOBILE){document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea,#shotImage')))e.preventDefault()})}
 // 두 번 탭 확대 · 핀치 확대 막기 (홈 화면 웹앱에서 화면이 커져서 불편한 문제)
 (()=>{let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!(e.target.closest&&e.target.closest('input,textarea,button,a,select,label')))e.preventDefault();lastT=n},{passive:false});
   for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
@@ -4000,11 +4000,21 @@ function photoActionIcon(action,label){
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[action]}</svg><span>${esc(label)}</span>`;
 }
+function shareablePhoto(url,filename){
+  if(!IS_MOBILE||typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return null;
+  try{
+    const bytes=Uint8Array.from(atob(url.slice(url.indexOf(',')+1)),char=>char.charCodeAt(0));
+    const data={files:[new File([bytes],filename,{type:'image/png'})]};
+    return navigator.canShare(data)?data:null;
+  }catch(e){return null}
+}
 async function photoDlg(url,fn,photo=null,capture=null){
-  const body=`<img src="${url}" alt="" style="display:block;margin:0 auto;max-width:100%;max-height:38vh;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)">
+  const shared=shareablePhoto(url,fn);
+  const body=`<img id="shotImage" src="${url}" alt="" style="display:block;margin:0 auto;max-width:100%;max-height:38vh;-webkit-touch-callout:default;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)">
     <div class="row photoActions" id="shotRow"><button class="btn main photoAction" id="shotDevice">${photoActionIcon('download',dL('기기에 저장','Save to device'))}</button>
     ${capture?`<button class="btn photoAction" id="shotAlbum">${photoActionIcon('album',dL('TFJ 앨범','TFJ Album'))}</button>`:photo?`<button class="btn photoAction" id="shotHang">${photoActionIcon('hang',dL('내 집에 걸기','Hang at home'))}</button>`:''}</div>
-    <p class="ref" id="shotMsg" role="status"></p>`;
+    <p class="ref" id="shotMsg" role="status"></p>
+    ${shared?`<div class="row photoActions"><button type="button" class="btn sm" id="shotDownload" hidden>${esc(dL('PNG 다운로드','Download PNG'))}</button></div>`:''}`;
   const done=step({title:'📷 '+dL('찰칵!','Snap!'),body,btn:t('close'),noStop:1});
   const device=$('shotDevice'),album=$('shotAlbum'),hang=$('shotHang'),notice=$('shotMsg');
   const close=$('sN'),row=$('shotRow'),oldRow=close.parentElement;
@@ -4012,10 +4022,25 @@ async function photoDlg(url,fn,photo=null,capture=null){
   const download=()=>{
     const link=document.createElement('a');
     link.href=url;link.download=fn;document.body.appendChild(link);
-    try{link.click();notice.textContent=dL('다운로드를 시작했어요.','Download started.');}
-    finally{link.remove();}
+    try{
+      link.click();
+      notice.textContent=IS_MOBILE?dL('파일 앱의 다운로드를 확인해 주세요. 저장 메뉴를 열려면 사진을 길게 눌러 보세요.','Check Downloads in your Files app. You can also touch and hold the photo for saving options.'):
+        dL('브라우저의 다운로드 목록을 확인해 주세요.','Check your browser’s downloads.');
+    }finally{link.remove();}
   };
-  device.onclick=download;
+  if(shared){
+    const fallback=$('shotDownload');
+    fallback.onclick=download;
+    device.onclick=async()=>{
+      device.disabled=true;
+      notice.textContent=dL('기기 메뉴에서 사진 저장 옵션을 선택해 주세요.','Choose a photo-saving option in your device’s menu.');
+      fallback.hidden=false;
+      try{await navigator.share(shared)}
+      catch(e){
+        if(e?.name!=='AbortError')notice.textContent=dL('기기 메뉴를 열지 못했어요. PNG를 받거나 사진을 길게 눌러 보세요.','Could not open the device menu. Download the PNG or touch and hold the photo.');
+      }finally{device.disabled=false}
+    };
+  }else device.onclick=download;
   if(album)album.onclick=async()=>{
     album.disabled=true;
     try{
