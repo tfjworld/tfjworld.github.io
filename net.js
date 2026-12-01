@@ -63,11 +63,48 @@
       return true},
     // ---------- 랭킹 ----------
     // ranks/{uid} 에 내 요약 기록을 올려요 (가입한 사람만). 바뀔 때만, 10초에 한 번까지.
-    _rk:null,_rkLast:'',_rkT:null,
-    pushRank(o){if(!this.signedIn)return;const js=JSON.stringify(o);if(js===this._rkLast)return;this._rk=o;clearTimeout(this._rkT);
-      this._rkT=setTimeout(async()=>{const v=this._rk;if(!v||!this.signedIn)return;const s=JSON.stringify(v);this._rk=null;
-        try{await db.ref('ranks/'+user.uid).set(Object.assign({},v,{t:firebase.database.ServerValue.TIMESTAMP}));this._rkLast=s}catch(e){}},10000)},
-    async flushRank(){if(this._rk){clearTimeout(this._rkT);const v=this._rk;this._rk=null;try{await db.ref('ranks/'+user.uid).set(Object.assign({},v,{t:firebase.database.ServerValue.TIMESTAMP}));this._rkLast=JSON.stringify(v)}catch(e){}}},
+    _rk:null,_rkLast:'',_rkT:null,_rkWrite:null,
+    pushRank(o){
+      if(!this.signedIn)return;
+      const uid=user.uid,key=JSON.stringify([uid,o]);
+      this._rk=key===this._rkLast&&!this._rkWrite?null:{uid,key,row:o};
+      if(this._rk&&!this._rkT)this._rkT=setTimeout(()=>{this._rkT=null;this.flushRank()},10000);
+    },
+    async flushRank(){
+      if(this._rkWrite)return this._rkWrite;
+      clearTimeout(this._rkT);this._rkT=null;
+      const pending=this._rk;this._rk=null;
+      if(!pending||!this.signedIn||pending.uid!==user.uid)return;
+      this._rkWrite=(async()=>{
+        const {uid,key,row}=pending;
+        try{
+          await db.ref('ranks/'+uid).transaction(current=>({
+            ...row,sky:Math.max(Number.isSafeInteger(current?.sky)?current.sky:0,row.sky),
+            t:firebase.database.ServerValue.TIMESTAMP
+          }),undefined,false);
+          this._rkLast=key;
+        }catch(e){if(!this._rk&&user?.uid===uid)this._rk=pending}
+        finally{
+          this._rkWrite=null;
+          if(this._rk&&!this._rkT)this._rkT=setTimeout(()=>{this._rkT=null;this.flushRank()},10000);
+        }
+      })();
+      return this._rkWrite;
+    },
+    watchSkyRanks(callback){
+      const ref=db.ref('ranks');
+      const read=s=>{
+        const rows=[];
+        s.forEach(child=>{
+          const {n,sky}=child.val()||{};
+          if(typeof n==='string'&&n&&Number.isSafeInteger(sky)&&sky>0)rows.push({uid:child.key,n,sky});
+        });
+        rows.sort((a,b)=>b.sky-a.sky||a.uid.localeCompare(b.uid));
+        callback(rows.slice(0,3));
+      };
+      ref.on('value',read,()=>callback([]));
+      return ()=>ref.off('value',read);
+    },
     async getRanks(){await init();if(!user)await this.guest();const s=await db.ref('ranks').get();const v=s.val()||{};
       return Object.entries(v).map(([uid,r])=>Object.assign({uid,me:uid===user.uid},r))},
     // ---------- 접속 표시 · 귓속말 ----------
