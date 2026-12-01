@@ -285,7 +285,7 @@ for(const m of Object.values(MAPS)){for(const r of m.ropes)r.bot=r.bot||GROUND;m
 const WORLD=[{id:'af',x:520,y:270,cs:[{id:'za',camps:[{id:'uct',map:'uct'},{id:'su',map:'su'},{id:'ufs',map:'ufs'},{id:'up',map:'up'},{id:'wits',map:'wits'}]},{id:'ke',camps:[]}]},
  {id:'as',x:720,y:160,cs:[{id:'kr',camps:[{id:'icn',map:'icn'},{id:'sel',map:'sel'},{id:'dgu',map:'dgu'},{id:'bsn',map:'bsn'}]},{id:'jp',camps:[]}]},
  {id:'eu',x:500,y:120,cs:[]},{id:'na',x:200,y:130,cs:[]},{id:'sa',x:290,y:300,cs:[]},{id:'oc',x:820,y:320,cs:[]}];
-const mapName=id=>MAPS[id]?.climb?dL(`하늘정원 ${MAPS[id].climb}층`,`Sky Garden · Floor ${MAPS[id].climb}`):MAPS[id]?.dungeon?dL('광야 파티 던전','Wilderness party dungeon'):MAPS[id]?.retreat?dL(MAPS[id].retreat.ko,MAPS[id].retreat.en):/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?shopText('미용사','Stylist'):id.startsWith('tailor_')?shopText('의상실','Tailor'):C().npc[id]||id;
+const mapName=id=>MAPS[id]?.climb?dL(`하늘정원 ${MAPS[id].climb}층`,`Sky Garden · Floor ${MAPS[id].climb}`):MAPS[id]?.dungeon?dL('광야 파티 던전','Wilderness party dungeon'):MAPS[id]?.retreat?dL(MAPS[id].retreat.ko,MAPS[id].retreat.en):/^home_/.test(id)?(MAPS[id]&&MAPS[id].home?dL(`🏠 ${MAPS[id].home.n}의 집`,`🏠 ${MAPS[id].home.n}’s home`):dL('🏠 집','🏠 Home')):C().maps[id]||id,npcN=id=>id.startsWith('salon_')?'Grace · Stylist':id.startsWith('tailor_')?'Lydia · Tailor':C().npc[id]||id;
 const worldListLabel=(countryId,campId,w)=>{
   if(countryId==='za') return w[campId]||mapName(campId);
   if(countryId==='kr') return (w[campId]||mapName(campId)).split(' · ')[0];
