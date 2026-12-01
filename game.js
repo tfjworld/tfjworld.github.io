@@ -50,6 +50,10 @@ const MT={
 const TYPES=Object.keys(MT);
 // 페르소나: kind seek(복음)/sfl(성령충만). interrupt.a = 변증 질문 번호
 const PERSONA={
+ terraceIrene:{kind:'seek',circle:'unsure',want:'right',pray:'yes'},
+ terraceEden:{kind:'seek',circle:'left',want:'right',pray:'no',interrupt:{at:1,a:2}},
+ terraceTheo:{kind:'seek',heard:1,circle:'unsure',want:'right',pray:'no2',quiet:2},
+ terraceSora:{kind:'seek',circle:'right',want:'right',pray:'yes',interrupt:{at:2,a:0}},
  n1:{kind:'seek',circle:'left',want:'right',pray:'yes',interrupt:{at:1,a:6}},
  n2:{kind:'seek',event:1,circle:'unsure',want:'right',pray:'no',quiet:2},
  n3:{kind:'seek',heard:1,circle:'right',pray:'no2',interrupt:{at:2,a:0}},
@@ -65,14 +69,21 @@ const PERSONA={
  w7:{kind:'sfl'},w8:{kind:'seek',event:1,circle:'left',want:'right',pray:'no2',quiet:3}
 };
 const GROUND=470,H=540,W=960,L=(x,y,w)=>({x,y,w});
+const TERRACE_Y=260,TERRACE_LADDERS=[840,1430];
+const LTC_FRIENDS={6:['terraceIrene'],7:['terraceEden'],9:['terraceTheo','terraceSora']};
+const terraceFriend=id=>Object.values(LTC_FRIENDS).some(ids=>ids.includes(id));
 const MAPS={
  isle:{w:1900,bg:'isle',safe:1,spawn:560,plats:[L(1180,350,200)],ropes:[{x:1370,top:350}],
   npcs:[{id:'mentor',x:780,role:'mentor',look:[2,1,0,5,1]}],
   portals:[{x:90,to:'town',gate:'isle',boat:1,ride:'boat'},{x:1800,to:'isle_f'}]},
  isle_f:{w:2200,bg:'isle',town:'isle',lvl:0,mobs:['lie','envy','lie','hate'],n:9,spawn:120,
   plats:[L(380,370,240),L(760,300,220),L(1150,370,260),L(1550,300,240),L(1900,360,200)],ropes:[{x:600,top:370},{x:980,top:300},{x:1770,top:300}],npcs:[],portals:[{x:70,to:'isle'}]},
- town:{w:2300,bg:'village',safe:1,spawn:380,plats:[L(560,350,200),L(1480,340,200)],ropes:[{x:740,top:350}],
-  npcs:[{id:'guide',x:440,role:'guide',look:[1,0,1,1,0]},{id:'nltc',x:620,role:'nltc',look:[3,3,0,2,0]},{id:'n1',x:960,look:[0,2,3,3,0]},{id:'n2',x:1220,look:[1,0,2,1,0]},{id:'n3',x:1560,look:[0,2,3,4,1]},{id:'c1',x:1840,look:[1,0,0,6,1]}],
+ town:{w:2300,bg:'village',safe:1,spawn:380,plats:[L(560,350,200),L(1480,340,200),L(790,TERRACE_Y,700)],ropes:[{x:740,top:350},...TERRACE_LADDERS.map(x=>({x,top:TERRACE_Y,ladder:true}))],
+  npcs:[{id:'guide',x:440,role:'guide',look:[1,0,1,1,0]},{id:'nltc',x:620,role:'nltc',look:[3,3,0,2,0]},{id:'n1',x:960,look:[0,2,3,3,0]},{id:'n2',x:1220,look:[1,0,2,1,0]},{id:'n3',x:1560,look:[0,2,3,4,1]},{id:'c1',x:1840,look:[1,0,0,6,1]},
+    {id:'terraceIrene',x:925,y:TERRACE_Y,look:[1,5,1,3,0,0,1,3]},
+    {id:'terraceEden',x:1065,y:TERRACE_Y,look:[3,16,0,2,1,1,0,2]},
+    {id:'terraceTheo',x:1210,y:TERRACE_Y,look:[2,13,2,1,1,2,0,0]},
+    {id:'terraceSora',x:1350,y:TERRACE_Y,look:[2,11,0,4,0,0,1,1]}],
   portals:[{x:90,to:'sunjang',gate:'sunjang',ride:'train',station:1},{x:2200,to:'field'}]},
  field:{w:2700,bg:'forest',town:'town',lvl:0,mobs:['lie','hate','envy','anger'],n:12,boss:1,spawn:120,
   plats:[L(300,370,260),L(680,290,220),L(1020,370,300),L(1120,220,200),L(1480,320,260),L(1820,240,240),L(2100,360,240)],
@@ -313,7 +324,7 @@ const FU_WAIT=45000,DECL_WAIT=60000,EV_NEED=3;
 const NLTC_N=()=>C().nltc.length,SHARE_FROM=5,canShare=()=>admin||P.rank>=2||(P.rank>=1&&P.nltc>=Math.min(SHARE_FROM,NLTC_N()));
 // 거절 확률: 처음 전할 때는 사람마다 다르고, 다시 찾아가도 거절할 수 있어요
 const DECLINE={yes:.35,no:.55,no2:.85},DECLINE_AGAIN=.4,DECLINE_SFL=.35,DECLINE_SFL_AGAIN=.25;
-function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);apTick('share');if(P.rank<2&&P.evk.length>=EV_NEED&&P.nltc>=NLTC_N()&&!P._pdSaid){P._pdSaid=1;say('practiceDoneMsg');return true}}return false}
+function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);if(lessonFriends().length)apCheck();else apTick('share');if(P.rank<2&&P.evk.length>=EV_NEED&&P.nltc>=NLTC_N()&&!P._pdSaid){P._pdSaid=1;say('practiceDoneMsg');return true}}return false}
 
 // ================= 입력 =================
 const km={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray',KeyV:'arrow'};
@@ -1256,7 +1267,7 @@ async function companionEnd(comp){if(!comp)return;const cn=npcName(comp.k),was=c
   await step({who:cn,npc:npcLine(cn,was===0?dL('4영리를 그대로 읽어 주는 게 정말 중요하네요. 다음엔 제가 읽어 볼게요!','Reading the booklet just as it is really matters. Next time I will read!'):dL('떨렸는데 함께하니까 할 수 있었어요. 이제 혼자서도 해 볼게요!','I was nervous, but together I could do it. Now I want to try on my own!')),body:tgBadges(comp),btn:t('amen'),noStop:1})}
 // 순원 혼자 전도 → 영적 3세대
 async function discipleShares(c){const cn=npcName(c.k),m=MAPS[P.map];
-  const target=(m.npcs||[]).find(n=>PERSONA[n.id]&&PERSONA[n.id].kind==='seek'&&!convOf(P.map+':'+n.id)&&!P.decl[P.map+':'+n.id]&&!P.conv.some(x=>(x.g3||[]).includes(P.map+':'+n.id)));
+  const target=(m.npcs||[]).find(n=>!terraceFriend(n.id)&&PERSONA[n.id]&&PERSONA[n.id].kind==='seek'&&!convOf(P.map+':'+n.id)&&!P.decl[P.map+':'+n.id]&&!P.conv.some(x=>(x.g3||[]).includes(P.map+':'+n.id)));
   if(!target){await step({who:cn,npc:npcLine(cn,dL('여기엔 아직 복음을 듣지 못한 친구가 없어요. 캠퍼스로 가서 함께 찾아봐요!','Everyone here has heard already. Let us look for friends on a campus!')),btn:t('ok'),noStop:1});return}
   const tn=npcN(target.id),T=dL('전도로 전도를 가르쳐요','Teaching evangelism by evangelising');
   await step({who:cn,body:tgHead('🤝',T,2),npc:npcLine(cn,dL(`제가 ${tn}에게 4영리를 전해 볼게요. 기도해 주세요!`,`I will share the Four Spiritual Laws with ${tn}. Please pray for me!`)),...QQ({q:dL('순원이 혼자 전하러 가요. 나는?','Your disciple goes to share alone. You…'),ok:dL('순원과 그 친구를 위해 기도하며 기다린다','Pray for them both and wait'),bad:[dL('불안해서 따라가 대신 말한다','Follow and speak for them'),dL('결과만 나중에 물어본다','Just ask about the result later')]})});
@@ -1302,8 +1313,16 @@ function apD(){return P.ap?apDefs()[P.ap.k]:null}
 function apOn(){return !!(P.ap&&!P.ap.done&&apD())}
 function apName(){return !P.ap||!P.ap.t?'📝 Action Point':dL('🎓 수료 퀘스트','🎓 Lesson quest')}
 function apVerse(d){return (C().verses||[]).find(v=>v.id===d.v)}
-function apKindText(d){return {share:dL(`친구 ${d.n}명에게 복음 전하기`,`Share the gospel with ${d.n} friend${d.n>1?'s':''}`),kill:dL(`사냥터에서 몬스터 ${d.n}마리`,`Defeat ${d.n} monsters in a field`),pray:dL(`기도(C) ${d.n}번`,`Pray (C) ${d.n} times`),talk:dL('채팅으로 인사하거나 NPC 친구와 대화하기','Say hello in chat or talk with an NPC friend'),explore:dL('사냥터 한 곳 끝까지 가 보기','Reach the far end of a field')}[d.kind]}
-function apParts(){const d=apD(),v=apVerse(d),vOk=v&&vStage(v)>=d.s,c=Math.min(d.n,P.ap.c|0);
+function lessonFriends(){return P.ap?.t==='ltc'&&!P.ap.done?LTC_FRIENDS[P.ap.k]||[]:[]}
+function nextLessonFriend(){return lessonFriends().find(id=>!P.evk.includes('town:'+id))}
+function apKindText(d){
+  const friends=lessonFriends();
+  if(friends.length){
+    const names=friends.map(npcN).join(dL(' · ',' and '));
+    return dL(`${names}에게 복음 전하기`,`Share the gospel with ${names}`);
+  }
+  return {share:dL(`친구 ${d.n}명에게 복음 전하기`,`Share the gospel with ${d.n} friend${d.n>1?'s':''}`),kill:dL(`사냥터에서 몬스터 ${d.n}마리`,`Defeat ${d.n} monsters in a field`),pray:dL(`기도(C) ${d.n}번`,`Pray (C) ${d.n} times`),talk:dL('채팅으로 인사하거나 NPC 친구와 대화하기','Say hello in chat or talk with an NPC friend'),explore:dL('사냥터 한 곳 끝까지 가 보기','Reach the far end of a field')}[d.kind]}
+function apParts(){const d=apD(),v=apVerse(d),vOk=v&&vStage(v)>=d.s,friends=lessonFriends(),c=friends.length?friends.filter(id=>P.evk.includes('town:'+id)).length:Math.min(d.n,P.ap.c|0);
   return [{ok:vOk,txt:`${v?v.ref:''} ${C().ui.wpStages[d.s-1]}`},{ok:c>=d.n,txt:apKindText(d)+(d.n>1?` ${c}/${d.n}`:'')}]}
 function apLine(){return apName()+' · '+apParts().map(p=>(p.ok?'✓ ':'')+p.txt).join(' · ')}
 function apCard(){return `<div class="card apCard"><b>${esc(apName())}</b><ul>${apParts().map(p=>`<li class="${p.ok?'ok':''}">${p.ok?'✓':'○'} ${esc(p.txt)}</li>`).join('')}</ul><p class="ref">${esc(dL('말씀은 가방 → 말씀 탭에서 연습해요.','Practise the verse in Bag → Verses.'))}</p></div>`}
@@ -1361,9 +1380,10 @@ async function course(arr,label,prog,setProg,reqFn){
 async function nltcFlow(){
   if(admin)return course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v);
   if(P.rank<1){await step({who:npcN('nltc'),npc:npcLine(npcN('nltc'),t('nltcNeedRank')),btn:t('close'),noStop:1});return}
+  if((P.nltc<NLTC_N()||(P.rank<2&&P.ap?.t==='ltc'))&&await apGate(npcN('nltc')))return;
   if(P.nltc>=NLTC_N()&&P.rank<2&&P.evk.length<EV_NEED){await step({who:npcN('nltc'),title:t('practiceTitle'),npc:npcLine(npcN('nltc'),t('practiceTalk')),body:`<p class="cos">${esc(t('practiceN',P.evk.length,EV_NEED))}</p>`,btn:t('goShare'),noStop:1});return}
-  if(P.nltc<NLTC_N()&&await apGate(npcN('nltc')))return;
   const done=P.nltc>=NLTC_N()||await course(C().nltc,t('ltcName'),()=>P.nltc,v=>P.nltc=v,nltcReq);
+  if(done&&P.nltc>=NLTC_N()&&P.rank<2&&await apGate(npcN('nltc')))return;
   if(done&&P.nltc>=NLTC_N()&&P.rank<2&&P.evk.length<EV_NEED){await step({title:t('practiceTitle'),body:`<p>${esc(t('practiceBody'))}</p><p class="cos">${esc(t('practiceN',P.evk.length,EV_NEED))}</p>`,btn:t('goShare'),noStop:1});return}
   if(done&&P.nltc>=NLTC_N()&&P.rank<2){P.rank=2;save();say('nltcDoneMsg');const cz=unlockCos('vest');
     await milestoneStep('nltc',{title:t('nltcDoneTitle'),body:`<p>${esc(t('nltcDoneBody1'))}</p><p>${esc(t('nltcDoneBody2'))}</p>${cz}`,btn:t('goShare'),noStop:1})}
@@ -1383,7 +1403,7 @@ async function mdInviteScene(){const who=npcN('staff');
   await step({who,title:dL('제자의 여정','The Discipleship Journey'),npc:npcLine(who,dL('지금까지는 복음을 듣고 양육을 받았죠. 이제는 다른 사람을 세우는 사람이 될 차례예요.','So far you have been reached and built up. Now it is your turn to build up others.')),body:path,btn:t('next'),noStop:1});
   const card=inviteCard(name,who,dL('예비순장훈련(MDT)에 당신을 초대합니다.','You are invited to MD Training (MDT).'));
   const r=await step({who,title:dL('초대장','An Invitation'),body:card,keep:1,noStop:1,opts:[{t:dL('훈련에 참여하기','Join MD Training'),ok:1,v:1},{t:dL('조금 더 생각해 볼게요','Let me think about it'),ok:1,v:0}]});
-  if(!r.v){inviteLater=true;await step({who,npc:npcLine(who,dL('괜찮아요. 준비되면 저나 MD 훈련관에게 말을 걸어 주세요.','That is okay. When you are ready, talk to me or the MD Trainer.')),btn:t('ok'),noStop:1});return false}
+  if(!r.v){inviteLater=true;await step({who,npc:npcLine(who,dL('괜찮아요. 준비되면 저나 MD 트레이너에게 말을 걸어 주세요.','That is okay. When you are ready, talk to me or the MD Trainer.')),btn:t('ok'),noStop:1});return false}
   P.mdInvite=true;save();for(let i=0;i<14;i++)fx.push({x:P.x+15+(Math.random()-.5)*60,y:P.y-10-Math.random()*40,txt:i%2?'✨':'💛',life:70+i*3,info:1});
   navSet('sunjang:mdt');say('inviteGo');return true}
 function maybeInvite(){if(admin||P.mdInvite||inviteLater||P.rank!==2||P.mdt>0)return;setTimeout(()=>{if(mode==='play'&&P.map==='sunjang'&&!P.mdInvite){const st=MAPS.sunjang.npcs.find(n=>n.id==='staff');dlgFaceNext={look:st.look,name:npcN('staff')};flow(mdInviteScene)}},700)}
@@ -1770,6 +1790,16 @@ function talk(npc){
     if(w>0)return one(t('fuSoonLine',C().fu[c.fu].t,w),'',t('ok'));
     return flow(followUp,npc,c);
   }
+  if(terraceFriend(npc.id)){
+    if(!lessonFriends().includes(npc.id)||P.evk.includes(key))return one(cp.hi,`<p class="ref">${esc(cp.bio)}</p>`);
+    return flow(async()=>{
+      const choice=await step({who:nm,npc:npcLine(nm,cp.hi),keep:1,opts:[
+        {t:dL('복음 나누기','Share the gospel'),v:'share',ok:1},
+        {t:dL('인사만 하기','Just say hello'),v:'hello',ok:1}
+      ]});
+      if(choice.v==='share')await evangelize(npc,key);
+    });
+  }
   if(!canShare())return one(t('hello'),`<p class="ref">${esc(cp.bio)}</p><p>${esc(t(P.rank<1?'needAccept':'needNLTC'))}</p>`);
   if(!admin&&P.decl[key]&&now()-P.decl[key]<DECL_WAIT)return one(t('declWaitLine'),`<p class="ref">${esc(t('declWait',Math.ceil((P.decl[key]+DECL_WAIT-now())/1000)))}</p>`,t('willPray'));
   return flow(pe.kind==='sfl'?sfl:evangelize,npc,key);
@@ -1787,6 +1817,7 @@ function npcMark(n){
   if(n.role==='staff')return P.rank===2&&!P.mdInvite&&P.mdt===0?'!':P.rank<3&&P.mdt>=C().mdt.length?'!':'';
   const c=convOf(P.map+':'+n.id);
   if(c)return P.rank>=4&&(discipleCare(c)<=40||(c.fu<6&&now()-c.t>FU_WAIT)||(c.fu>=6&&(c.coach||0)<3))?'♥':'';
+  if(terraceFriend(n.id))return lessonFriends().includes(n.id)&&!P.evk.includes('town:'+n.id)?'!':'';
   const d=P.decl[P.map+':'+n.id];
   return canShare()&&(!d||now()-d>DECL_WAIT)?'!':'';
 }
@@ -2644,10 +2675,11 @@ function gain(e){if(admin)return;if(peaceOn())e=Math.round(e*1.1);P.exp+=e;
     for(const a of ARMOR)if(a.lv===P.lv&&!P.armor.includes(a.id)){P.armor.push(a.id);fx.push({x:P.x+15,y:P.y-30,txt:t('got',C().armor[a.id]),life:90,info:1})}}
   save()}
 const near=(x,r)=>Math.abs(P.x+P.w/2-x)<r;
+const nearNpc=n=>near(n.x,40)&&Math.abs(P.y+P.h-(n.y??GROUND))<26&&!isAway(P.map,n.id);
 function update(){
   tk++;const m=MAPS[P.map];
   if(keys.upP&&!P.rope){
-    const npc=m.npcs.find(n=>near(n.x,40)&&!isAway(P.map,n.id));if(npc){keys.upP=false;talk(npc);return}
+    const npc=m.npcs.find(nearNpc);if(npc){keys.upP=false;talk(npc);return}
     const po=m.portals.find(atPortal);
     if(po){keys.upP=false;const bad=gateCheck(po.gate);
       if(bad){msg=bad;msgT=200}else if(po.nextClimb){
@@ -3475,9 +3507,15 @@ function navRoute(from,to){
   }
  }return null;
 }
-function navSet(key){const [map,id]=key.split(':');const npc=MAPS[map]?.npcs.find(n=>n.id===id);if(!npc)return;navTarget={map,id,x:npc.x};navStamp='';}
-function navNext(){if(!navTarget)return null;const r=navRoute(P.map,navTarget.map);if(!r)return {blocked:true};return r.length?{x:r[0].portal.x,y:r[0].portal.y||GROUND,next:r[0].to,world:r[0].portal.to==='world',steps:r.length}:{x:navTarget.x,y:GROUND,steps:0};}
-function navRefresh(){const el=$('navCard');if(!navTarget||mode!=='play'){el.hidden=true;return;}const n=navNext(),d=n.blocked?0:n.x-(P.x+P.w/2),arrived=!n.blocked&&!n.steps&&Math.abs(d)<40;const dir=n.blocked?'–':arrived?'✓':Math.abs(d)<35?'↑':d<0?'←':'→';const line=n.blocked?navL('현재 단계에서는 이동할 수 없어요','Route is locked'):arrived?navL('도착했어요 · ↑ 대화','Arrived · ↑ Talk'):n.steps?navL('다음: ','Next: ')+(n.world?t('worldTitle'):mapName(n.next))+(Math.abs(d)<35?navL(' · ↑ 이동',' · ↑ Travel'):''):navL('같은 맵에서 만나기','Meet in this map');const stamp=[lang,navTarget.map,navTarget.id,dir,line].join('|');if(stamp!==navStamp){navStamp=stamp;el.querySelector('.navDir').textContent=dir;el.querySelector('.navName').textContent=npcN(navTarget.id);el.querySelector('.navSub').textContent=mapName(navTarget.map);el.querySelector('.navNext').textContent=line;}el.hidden=false;}
+function navSet(key){const [map,id]=key.split(':');const npc=MAPS[map]?.npcs.find(n=>n.id===id);if(!npc)return;navTarget={map,id,x:npc.x,y:npc.y??GROUND};navStamp='';}
+function navNext(){if(!navTarget)return null;const r=navRoute(P.map,navTarget.map);if(!r)return {blocked:true};if(r.length)return {x:r[0].portal.x,y:r[0].portal.y||GROUND,next:r[0].to,world:r[0].portal.to==='world',steps:r.length};
+  if(navTarget.map==='town'&&navTarget.y===TERRACE_Y&&P.y+P.h>TERRACE_Y+26){
+    const centre=P.x+P.w/2;
+    const x=P.rope?.ladder?P.rope.x:TERRACE_LADDERS.reduce((a,b)=>Math.abs(a-centre)<Math.abs(b-centre)?a:b);
+    return {x,y:GROUND,steps:0,ladder:true};
+  }
+  return {x:navTarget.x,y:navTarget.y,steps:0};}
+function navRefresh(){const el=$('navCard');if(!navTarget||mode!=='play'){el.hidden=true;return;}const n=navNext(),d=n.blocked?0:n.x-(P.x+P.w/2),arrived=!n.blocked&&!n.steps&&!n.ladder&&Math.abs(d)<40&&Math.abs(P.y+P.h-n.y)<26;const dir=n.blocked?'–':arrived?'✓':Math.abs(d)<35?'↑':d<0?'←':'→';const line=n.blocked?navL('현재 단계에서는 이동할 수 없어요','Route is locked'):arrived?navL('도착했어요 · ↑ 대화','Arrived · ↑ Talk'):n.ladder?navL('사다리로 위층 올라가기','Climb the ladder to the upper terrace'):n.steps?navL('다음: ','Next: ')+(n.world?t('worldTitle'):mapName(n.next))+(Math.abs(d)<35?navL(' · ↑ 이동',' · ↑ Travel'):''):navL('같은 맵에서 만나기','Meet in this map');const stamp=[lang,navTarget.map,navTarget.id,dir,line].join('|');if(stamp!==navStamp){navStamp=stamp;el.querySelector('.navDir').textContent=dir;el.querySelector('.navName').textContent=npcN(navTarget.id);el.querySelector('.navSub').textContent=mapName(navTarget.map);el.querySelector('.navNext').textContent=line;}el.hidden=false;}
 function navMarker(){if(!navTarget)return;const n=navNext();if(!n||n.blocked)return;const xx=n.x,yy=n.y-100+Math.sin(tk*.06)*3;g.save();g.fillStyle='#fff3df';g.strokeStyle='#769b79';g.lineWidth=2;g.beginPath();g.arc(xx,yy,10,0,7);g.fill();g.stroke();g.fillStyle='#527c59';g.beginPath();g.moveTo(xx-5,yy-2);g.lineTo(xx+5,yy-2);g.lineTo(xx,yy+5);g.fill();g.restore();}
 async function fullMap(){const m=MAPS[P.map], sx=x=>24+x/m.w*632,sy=y=>24+y/GROUND*190;const target=navNext(),top=Math.max(0,Math.min(124,...m.plats.map(p=>sy(p.y)-20),...m.portals.map(p=>sy(p.y||GROUND)-20)));const svg=`<svg viewBox="0 ${top} 680 ${248-top}" role="img" aria-label="${esc(mapName(P.map))}"><rect width="680" height="248" rx="16" fill="#e5eee0"/><path d="M24 214H656" stroke="#91ad84" stroke-width="8" stroke-linecap="round"/>${m.plats.map(p=>`<path d="M${sx(p.x)} ${sy(p.y)}h${p.w/m.w*632}" stroke="#9ba98b" stroke-width="6" stroke-linecap="round"/>`).join('')}${m.ropes.map(r=>`<path d="M${sx(r.x)} ${sy(r.top)}V${sy(r.bot)}" stroke="#bba383" stroke-dasharray="3 3"/>`).join('')}${m.portals.map(p=>`<circle cx="${sx(p.x)}" cy="${sy(p.y||GROUND)-8}" r="5" fill="#a18bb8"/>`).join('')}${m.npcs.map((n,i)=>`<circle cx="${sx(n.x)}" cy="206" r="4" fill="#bd9555"/><text x="${sx(n.x)}" y="${196-i%2*13}" text-anchor="middle" font-size="11" fill="#725638">${esc(npcN(n.id))}</text>`).join('')}${target&&!target.blocked?`<circle cx="${sx(target.x)}" cy="${sy(target.y)-8}" r="10" fill="none" stroke="#527c59" stroke-width="2"/>`:''}<circle cx="${sx(P.x+P.w/2)}" cy="${sy(P.y+P.h)-8}" r="7" fill="#537d60" stroke="white" stroke-width="2"/></svg>`;
  $('dlgP').innerHTML=`<div class="navMap"><div class="sp"><div><small>${navL('지역 지도','LOCAL MAP')}</small><h2>${esc(mapName(P.map))}</h2></div><button class="btn sm" id="navMapClose">${esc(t('close'))}</button></div>${svg}<div class="navLegend">● ${navL('내 위치','You')}　<span>● ${navL('포털','Portal')}</span>　<span>● NPC</span></div><h3>${navL('이동 가능한 포털','Portals')}</h3><div class="navMapList">${m.portals.map(p=>`<div><span>${esc(p.to==='world'?t('worldTitle'):mapName(p.to))}</span><small>${gateCheck(p.gate)?navL('잠김','Locked'):(p.x<P.x+P.w/2?'← ': '→ ')+Math.round(p.x/m.w*100)+'%'}</small></div>`).join('')}</div></div>`;await new Promise(resolve=>{$('navMapClose').onclick=resolve;});}
@@ -3489,7 +3527,7 @@ function world(){
   ground(m);
   if(m.bg==='village'||m.bg==='forest'||m.bg==='isle'||m.bg==='wild'){g.save();for(let i=0;i<9;i++){const x=Math.floor(camX/180)*180+i*140+Math.sin(tk*.018+i*2)*24,y=GROUND-22-(i*37%85)+Math.sin(tk*.023+i)*9;g.fillStyle='rgba(255,250,214,.35)';g.beginPath();g.ellipse(x,y,2.3,1.2,tk*.018+i,0,7);g.fill()}g.restore()}
   for(const r of m.ropes){
-    if(!m.climb){rope(r);continue;}
+    if(!m.climb&&!r.ladder){rope(r);continue;}
     g.strokeStyle='#89664d';g.lineWidth=3;g.beginPath();
     for(const x of [r.x-8,r.x+8]){g.moveTo(x,r.top);g.lineTo(x,r.bot);}
     for(let y=r.top+7;y<r.bot;y+=11){g.moveTo(r.x-8,y);g.lineTo(r.x+8,y);}
@@ -3501,14 +3539,21 @@ function world(){
     cozyEllipse(g,x+5,y-8+dy,5,2,'#719669');
   }
   for(const p of m.plats){if(m.climb)skyPlatform(p,m.theme);else platform(p.x,p.y,p.w)}
+  if(P.map==='town'){
+    for(const x of [868,1108,1390])flowerPatch(x,TERRACE_Y-4,.7);
+    for(const x of [970,1260]){
+      g.fillStyle='#9b795c';rr(g,x,TERRACE_Y-19,51,11,4);g.fill();
+      g.fillRect(x+5,TERRACE_Y-9,4,9);g.fillRect(x+42,TERRACE_Y-9,4,9);
+    }
+  }
   for(const po of m.portals){if(po.boat)boat(po.x+105);if(po.station)station(po.x+110);const lk=!!gateCheck(po.gate),wp=po.to==='world';portalFx(po,lk,wp);
     const tm=MAPS[po.to],py=po.y||GROUND,lb=po.nextClimb?dL('↑ 다음 층','↑ Next floor'):wp?t('worldPortal'):isPrayerRetreat(po.to)?'☁ '+mapName(po.to):po.to==='garden'?'🌿 '+mapName('garden'):(tm.safe?'':t('huntPrefix'))+mapName(po.to)+(tm.safe?'':' '+diffStars(tm.lvl||0));
     label(lb,po.x,po.y?py+16:py-(wp?118:104),lk?'#ccc':isPrayerRetreat(po.to)?'#bfe6ff':po.to==='garden'?'#c9f0b8':'#ffe066',14);if(atPortal(po))label(t('upMove'),po.x,po.y?py+38:py-(wp?140:126),'#fff',12)}
   for(const n of m.npcs)if((n.role==='salon'||n.role==='tailor')&&!isAway(P.map,n.id))drawShopFront(n.x,n.role);  // 가게 건물 먼저 → 사람은 항상 앞에
-  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='work'){workFront(n.x,n.wk);continue}drawChar(g,n.x,GROUND,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor',bib:BIB[n.role]?n.role:''});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
-    tag(npcN(n.id),n.x,GROUND+3,'#ffe27a');
-    const mk=npcMark(n);if(mk){const yy=GROUND-74+Math.sin(tk*.1)*3;g.fillStyle=mk==='♥'?'#ff6a8a':'#ffe0a0';g.strokeStyle=OLC;g.lineWidth=2;g.beginPath();g.arc(n.x,yy-8,11,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='16px Jua, sans-serif';g.textAlign='center';g.fillText(mk,n.x,yy-2)}
-    if(near(n.x,40))label(t('upTalk'),n.x,GROUND-100,'#ffe066',13)}
+  for(const n of m.npcs){if(isAway(P.map,n.id))continue;if(n.role==='deco'){decoSign(n.x);continue}if(n.role==='desk'){deskDraw(n.x);continue}if(n.role==='work'){workFront(n.x,n.wk);continue}const feet=n.y??GROUND;drawChar(g,n.x,feet,n.look,n.x>P.x?-1:1,0,{book:n.role==='nltc'||n.role==='guide'||n.role==='mentor',bib:BIB[n.role]?n.role:''});if(n.role==='jesus')jesusSash(g,n.x,GROUND,n.x>P.x?-1:1);
+    tag(npcN(n.id),n.x,feet+3,'#ffe27a');
+    const mk=npcMark(n);if(mk){const yy=feet-74+Math.sin(tk*.1)*3;g.fillStyle=mk==='♥'?'#ff6a8a':'#ffe0a0';g.strokeStyle=OLC;g.lineWidth=2;g.beginPath();g.arc(n.x,yy-8,11,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='16px Jua, sans-serif';g.textAlign='center';g.fillText(mk,n.x,yy-2)}
+    if(nearNpc(n))label(t('upTalk'),n.x,feet-100,'#ffe066',13)}
   for(const d of drops){const b=Math.sin(tk*.15+d.x)*2;g.strokeStyle=OLC;g.lineWidth=2;if(d.k==='star'){g.fillStyle='#ffe0a0';star(d.x,d.y-10+b,8);g.stroke()}else{g.fillStyle='#ff5a7a';g.beginPath();g.arc(d.x,d.y-12+b,9,0,7);g.fill();g.stroke();g.fillStyle='#3fae6a';g.fillRect(d.x-1,d.y-24+b,3,6)}}
   for(const o of mobs)drawMob(o);
   const peerTime=performance.now()-PEER_RENDER_DELAY;
@@ -3607,7 +3652,7 @@ function hud(){
   const s=(mw-20)/m.w,bx=22,by0=12+mh-12;
   g.fillStyle='#86d46f';g.fillRect(bx,by0,mw-20,2);for(const p of m.plats)g.fillRect(bx+p.x*s,by0-(GROUND-p.y)*.13,p.w*s,2);
   g.fillStyle='#c48aff';for(const p of m.portals)g.fillRect(bx+p.x*s-2,by0-10-(GROUND-(p.y||GROUND))*.13,4,10);
-  g.fillStyle='#ffe0a0';for(const n of m.npcs)if(!isAway(P.map,n.id))g.fillRect(bx+n.x*s-1,by0-8,3,6);
+  g.fillStyle='#ffe0a0';for(const n of m.npcs)if(!isAway(P.map,n.id))g.fillRect(bx+n.x*s-1,by0-8-(GROUND-(n.y??GROUND))*.13,3,6);
   g.fillStyle='#ff5a5a';for(const o of mobs)if(!o.dead)g.fillRect(bx+o.x*s,by0-3-(GROUND-o.y-o.h)*.13,3,3);
   g.fillStyle='#7ad0ff';for(const p of others)if(p.m===P.map)g.fillRect(bx+p.x*s,by0-6-(GROUND-p.y-48)*.13,4,4);
   g.fillStyle='#ffe066';g.beginPath();g.arc(bx+P.x*s,by0-4-(GROUND-P.y-P.h)*.13,4,0,7);g.fill();}
@@ -3615,16 +3660,23 @@ function hud(){
   if(isPrayerRetreat(P.map)&&stopSkyRanks)drawSkyRanks();
   // 퀘스트 알리미
   const qx=W-292,qw=280,gl=wrap(goal(),qw-20,3,13*UI),qh=46+gl.length*17*UI+12;
+  const questFriend=!admin&&nextLessonFriend();
+  QMIN.guideY=0;
   if(QMIN.on){ // 접힌 알리미: 제목 한 줄만
     g.fillStyle='rgba(95,81,70,.72)';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,qx,12,qw,28,8);g.fill();g.stroke();
     g.fillStyle='#ffe0a0';g.textAlign='left';g.font='13px Jua, sans-serif';g.fillText('▸ '+t('qHelper'),qx+10,31);
     g.textAlign='right';g.fillStyle='#e5d9bf';g.font='11px Jua, sans-serif';g.fillText(dL('눌러서 펼치기','Tap to open'),qx+qw-10,31);g.textAlign='left';QMIN.h=28;
   }else{QMIN.h=30;
-  g.fillStyle='rgba(95,81,70,.84)';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,qx,12,qw,qh+22,8);g.fill();g.stroke();
+  g.fillStyle='rgba(95,81,70,.84)';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,qx,12,qw,qh+22+(questFriend?27:0),8);g.fill();g.stroke();
   g.fillStyle='#ffe0a0';g.textAlign='left';g.font='13px Jua, sans-serif';g.fillText('▾ '+t('qHelper'),qx+10,30);
   g.textAlign='right';g.fillStyle='#e5d9bf';g.font='11px Jua, sans-serif';g.fillText(dL('접기','Hide'),qx+qw-10,30);g.textAlign='left';
   g.fillStyle='#fff';gl.forEach((l,i)=>{g.font=(13*UI)+'px Jua, sans-serif';g.fillText(l,qx+10,50+i*17*UI)});
-  g.fillStyle='#e5d9bf';const here=others.filter(p=>p.m===P.map).length;wrap(t('hudLine',P.conv.length,fuDone(),P.nltc,C().nltc.length,P.mdt,C().mdt.length,P.fruits.length)+' · '+(room?t('withN',here):t('solo')),qw-20,2,11).forEach((l,i)=>{g.font='11px Jua, sans-serif';g.fillText(l,qx+10,qh-2+i*14)});}
+  g.fillStyle='#e5d9bf';const here=others.filter(p=>p.m===P.map).length;wrap(t('hudLine',P.conv.length,fuDone(),P.nltc,C().nltc.length,P.mdt,C().mdt.length,P.fruits.length)+' · '+(room?t('withN',here):t('solo')),qw-20,2,11).forEach((l,i)=>{g.font='11px Jua, sans-serif';g.fillText(l,qx+10,qh-2+i*14)});
+  if(questFriend){
+    QMIN.guideY=qh+25;
+    g.fillStyle='#f4dfb6';rr(g,qx+10,QMIN.guideY,qw-20,24,6);g.fill();
+    g.fillStyle='#604b3d';fitText(dL(`↗ ${npcN(questFriend)}에게 길 안내`,`↗ Guide me to ${npcN(questFriend)}`),qx+18,QMIN.guideY+17,qw-36,13);
+  }}
   // 알림
   if(msgT>0){const toastY=navTarget&&IS_MOBILE?190:128;g.globalAlpha=Math.min(1,msgT/30);g.font='26px Jua, sans-serif';g.textAlign='center';const w=Math.min(W-40,g.measureText(msg).width+60);
     g.fillStyle='rgba(0,0,0,.45)';rr(g,W/2-w/2,toastY,w,40,20);g.fill();g.lineWidth=5;g.strokeStyle='#3a2414';g.strokeText(msg,W/2,toastY+29);g.fillStyle='#ffe066';g.fillText(msg,W/2,toastY+29);g.globalAlpha=1}
@@ -3740,7 +3792,7 @@ document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='
     const arrow=$('tArrow');
     arrow.hidden=mode!=='play'||MAPS[P.map].safe||P.arrowAmmo<=0;
     if(!arrow.hidden){arrow.textContent='➶ '+P.arrowAmmo;arrow.setAttribute('aria-label',dL(`화살 ${P.arrowAmmo}발 쏘기`,`Shoot arrow · ${P.arrowAmmo} left`));}
-    const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(n=>near(n.x,40))||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
+    const m=MAPS[P.map],on=mode==='play'&&(m.npcs.some(nearNpc)||m.portals.some(atPortal));if(on!==talkOn){talkOn=on;$('tTalk').classList.toggle('on',on)}}
   requestAnimationFrame(loop)}
 // ================= 📷 사진 찍기 =================
 let shotFlash=0;
@@ -4003,6 +4055,10 @@ function drawBgmIcon(){const on=bgmPlaying(),b=BGM_ICO;g.save();g.globalAlpha=on
   if(!on){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(b.x+2,b.y+b.h-1);g.lineTo(b.x+b.w-2,b.y+3);g.stroke()}
   g.restore()}
 $('c').addEventListener('pointerdown',e=>{if(mode!=='play')return;const r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,b=BGM_ICO;
+  if(!QMIN.on&&QMIN.guideY&&x>W-282&&x<W-22&&y>=QMIN.guideY&&y<=QMIN.guideY+24){
+    const id=nextLessonFriend();if(id)navSet('town:'+id);
+    e.stopPropagation();return;
+  }
   if(x>W-292&&x<W-12&&y>10&&y<12+QMIN.h+4){toggleQuest();e.stopPropagation();return}
   if(x>10&&x<224&&y>10&&y<38){toggleMini();e.stopPropagation();return}
   if(x>b.x-8&&x<b.x+b.w+8&&y>b.y-8&&y<b.y+b.h+8){bgmSet(!BGM.on,BGM.vol);if(BGM.on){bgmInit();if(BGM.ctx&&BGM.ctx.state!=='running')BGM.ctx.resume();bgmPlay(songFor(P.map))}e.stopPropagation()}});
