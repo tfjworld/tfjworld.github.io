@@ -3395,8 +3395,10 @@ function world(){
     if(near(n.x,40))label(t('upTalk'),n.x,GROUND-100,'#ffe066',13)}
   for(const d of drops){const b=Math.sin(tk*.15+d.x)*2;g.strokeStyle=OLC;g.lineWidth=2;if(d.k==='star'){g.fillStyle='#ffe0a0';star(d.x,d.y-10+b,8);g.stroke()}else{g.fillStyle='#ff5a7a';g.beginPath();g.arc(d.x,d.y-12+b,9,0,7);g.fill();g.stroke();g.fillStyle='#3fae6a';g.fillRect(d.x-1,d.y-24+b,3,6)}}
   for(const o of mobs)drawMob(o);
-  for(const p of others)if(p.m===P.map){p.dx+=(p.x-p.dx)*.25;p.dy+=(p.y-p.dy)*.25;
-    drawChar(g,p.dx+15,p.dy+48,p.look,p.f,0,{sword:!m.safe,book:!!m.safe,wear:p.w});tag(p.n,p.dx+15,p.dy+51,'#fff');tag(C().ranks[p.r],p.dx+15,p.dy+70,'#bfe3ff','rgba(30,60,120,.7)');if(p.c)bubble(p.c,p.dx+15,p.dy-12)}
+  const peerTime=performance.now()-PEER_RENDER_DELAY;
+  for(const p of others)if(p.m===P.map){
+    const {x,y,f}=peerPose(p.motion,peerTime);
+    drawChar(g,x+15,y+48,p.look,f,0,{sword:!m.safe,book:!!m.safe,wear:p.w});tag(p.n,x+15,y+51,'#fff');tag(C().ranks[p.r],x+15,y+70,'#bfe3ff','rgba(30,60,120,.7)');if(p.c)bubble(p.c,x+15,y-12)}
   navMarker();drawP();if(chatMsg&&chatT>0)bubble(chatMsg,P.x+15,P.y-12);
   for(const arrow of arrows){
     g.strokeStyle='#72533f';g.lineWidth=2.4;g.beginPath();g.moveTo(arrow.x-arrow.dir*14,arrow.y);g.lineTo(arrow.x,arrow.y);g.stroke();
@@ -3542,9 +3544,31 @@ function syncMobs(host){
   mobs=nl;
 }
 function clampIdx(v,n){v=Math.floor(Number(v));return v>=0&&v<n?v:0}
+// Draw slightly behind receipt time so most frames fall between two updates.
+const PEER_RENDER_DELAY=220;
+function recordPeerPose(peer,map,x,y,f,receivedAt){
+  const motion=peer.motion;
+  if(!motion||peer.m!==map){peer.motion=[{x,y,f,time:receivedAt}];return}
+  const last=motion[motion.length-1];
+  if(last.x===x&&last.y===y&&last.f===f)return;
+  const time=Math.max(last.time+1,receivedAt);
+  // A player who was standing still should not drift across the idle interval.
+  if(time-last.time>PEER_RENDER_DELAY)motion.push({...last,time:time-PEER_RENDER_DELAY});
+  motion.push({x,y,f,time});
+  if(motion.length>8)motion.splice(0,motion.length-8);
+}
+function peerPose(motion,time){
+  while(motion.length>1&&motion[1].time<=time)motion.shift();
+  const [from,to]=motion;
+  if(!to||time<=from.time)return from;
+  const progress=(time-from.time)/(to.time-from.time);
+  return {x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress,f:to.f};
+}
 function readPeer(p){const s=p.presence||{};if(typeof s.m!=='string'||!MAPS[s.m])return null;
-  const lk=Array.isArray(s.l)?s.l:[];const o=byPeer[p.peer]||{dx:Number(s.x)||0,dy:Number(s.y)||0};
-  Object.assign(o,{m:s.m,x:Number(s.x)||0,y:Number(s.y)||0,f:s.f===-1?-1:1,n:String(s.n||'?').slice(0,10),r:clampIdx(s.r,6),
+  const lk=Array.isArray(s.l)?s.l:[];const o=byPeer[p.peer]||{};
+  const x=Number(s.x)||0,y=Number(s.y)||0,f=s.f===-1?-1:1;
+  recordPeerPose(o,s.m,x,y,f,performance.now());
+  Object.assign(o,{m:s.m,x,y,f,n:String(s.n||'?').slice(0,10),r:clampIdx(s.r,6),
     look:normalizeLook(lk),
     c:typeof s.c==='string'?s.c.slice(0,80):'',peer:p.peer,w:Array.isArray(s.w)?s.w.filter(x=>COS.includes(x)).slice(0,5):[]});
   o.partyPhase=s.mb?.phase;
