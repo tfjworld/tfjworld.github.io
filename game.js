@@ -256,38 +256,49 @@ const SKY_FLOOR_THEMES=[
 ];
 // Each ladder connects the platform immediately before its destination, or the ground.
 const SKY_STEP_LAYOUTS=[
-  {steps:[[112,413,98],[275,374,90],[439,334,86],[603,294,92],[772,254,126]],ladders:[]},
-  {steps:[[112,407,104],[160,250,104],[321,342,91],[490,298,91],[659,257,124]],ladders:[[1,195]]},
-  {steps:[[112,312,105],[287,270,91],[458,348,94],[625,294,112],[646,139,126]],ladders:[[0,161],[4,684]]},
-  {steps:[[112,414,94],[252,352,91],[418,385,90],[573,331,97],[723,282,89],[869,224,122]],ladders:[]},
-  {steps:[[112,269,112],[291,323,94],[463,362,94],[625,310,91],[781,246,124]],ladders:[[0,157]]}
+  {steps:[[112,413,98],[275,327,90],[439,278,86],[603,225,92],[772,171,126]],ladders:[]},
+  {steps:[[112,407,104],[160,250,104],[321,317,91],[490,253,91],[659,187,124]],ladders:[[1,195]]},
+  {steps:[[112,312,105],[287,252,91],[458,320,94],[625,271,112],[646,116,126]],ladders:[[0,161],[4,684]]},
+  {steps:[[112,414,94],[252,313,91],[418,332,90],[573,271,97],[723,213,89],[869,158,122]],ladders:[]},
+  {steps:[[112,269,112],[291,302,94],[463,330,94],[625,263,91],[781,190,124]],ladders:[[0,157]]}
 ];
-let skyClimbOrigin='sky',skyClimbStarted=false;
+function skyCourseScale(floor){
+  return 1+4*(Math.min(40,floor)-1)/39;
+}
+let skyClimbOrigin='sky',skyClimbStarted=false,skyGroundJump=false;
 function skyClimbMap(floor){
   const id='sc'+floor;
   if(MAPS[id])return id;
   const stage=floor-1,layout=SKY_STEP_LAYOUTS[stage%SKY_STEP_LAYOUTS.length];
   const theme=(stage+Math.floor(stage/SKY_STEP_LAYOUTS.length))%SKY_FLOOR_THEMES.length;
-  const scale=floor>=40?3:floor>=30?2.5:floor>=20?2.3:floor>=10?2:floor>=6?1.5:1;
+  const scale=skyCourseScale(floor);
   const ladderByStep=new Map(layout.ladders);
   const [endX,,endW]=layout.steps[layout.steps.length-1];
   const spawn=125,portalInset=26;
   const extraLength=Math.round((endX+endW-portalInset-spawn)*(scale-1));
-  const jumpLegs=layout.steps.length-1-layout.ladders.filter(([i])=>i>0).length;
+  const firstExtension=layout.steps[0][1]>350?2:1;
+  const jumpLegs=layout.steps.length-firstExtension-layout.ladders.filter(([i])=>i>=firstExtension).length;
   const extraSteps=Math.round(extraLength/155);
   const plats=[],ropes=[];
   let shift=0,leg=0,added=0;
   for(const [i,[x,y,w]] of layout.steps.entries()){
     const from=layout.steps[i-1],ladderX=ladderByStep.get(i);
-    if(from&&ladderX===undefined){
+    if(i>=firstExtension&&ladderX===undefined){
       leg++;
       const count=Math.round(leg*extraSteps/jumpLegs)-added;
-      if(count){
+      if(!extraSteps){
+        shift=Math.round(extraLength*leg/jumpLegs);
+      }else if(count){
         const advance=Math.round(extraLength*(added+count)/extraSteps)-shift;
-        for(let j=1;j<=count;j++){
-          const fraction=j/(count+1);
-          plats.push(L(Math.round(from[0]+shift+(x+advance-from[0])*fraction),
-            Math.round(from[1]+(y-from[1])*fraction),Math.round((from[2]+w)/2)));
+        const distance=x+advance-from[0],width=Math.round((from[2]+w)/2);
+        const originalGap=distance/(count+1)-width;
+        const gapScale=1+Math.min(20,Math.max(0,floor-40))/20;
+        // Remove intermediate platforms as the target gap grows, keeping both endpoints fixed.
+        const intervals=originalGap>0?Math.min(count+1,Math.ceil(distance/(width+originalGap*gapScale))):count+1;
+        for(let j=1;j<intervals;j++){
+          const fraction=j/intervals;
+          plats.push(L(Math.round(from[0]+shift+distance*fraction),
+            Math.round(from[1]+(y-from[1])*fraction),width));
         }
         shift+=advance;
         added+=count;
@@ -358,7 +369,19 @@ const DECLINE={yes:.35,no:.55,no2:.85},DECLINE_AGAIN=.4,DECLINE_SFL=.35,DECLINE_
 function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);if(lessonFriends().length)apCheck();else apTick('share');if(P.rank<2&&P.evk.length>=EV_NEED&&P.nltc>=NLTC_N()&&!P._pdSaid){P._pdSaid=1;say('practiceDoneMsg');return true}}return false}
 
 // ================= 입력 =================
-const km={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray',KeyV:'arrow'};
+const SKY_SPRINT_FLOOR=15,SKY_DOUBLE_JUMP_FLOOR=20;
+let sprintToggle=false,airJumpReady=false;
+const skySkillUnlocked=floor=>P.skyClimbBest>=floor;
+const canSprint=m=>!m.climb&&skySkillUnlocked(SKY_SPRINT_FLOOR);
+function skyRewards(){
+  return [
+    [9,dL('열매 9종 · 화살 100발','Nine fruits · 100 arrows'),P.skyClimbFruitFloor>=9],
+    [SKY_SPRINT_FLOOR,dL('빠르게 달리기','Sprint'),skySkillUnlocked(SKY_SPRINT_FLOOR)],
+    [SKY_DOUBLE_JUMP_FLOOR,dL('이중 점프','Double jump'),skySkillUnlocked(SKY_DOUBLE_JUMP_FLOOR)]
+  ];
+}
+
+const km={ShiftLeft:'sprintLeft',ShiftRight:'sprintRight',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',AltLeft:'jump',KeyZ:'atk',ControlLeft:'atk',KeyX:'skill',KeyC:'pray',KeyV:'arrow'};
 addEventListener('keydown',e=>{
   if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
   if(e.code==='KeyM'&&mode==='play'){flow(fullMap);e.preventDefault();return}
@@ -378,7 +401,7 @@ $('padChat').addEventListener('click',()=>{if(mode==='play')openChat()});
 $('padInv').addEventListener('click',()=>{if(mode==='play')flow(inventory)});
 $('padRank').addEventListener('click',()=>{if(mode==='play')flow(ranking)});
 $('padSet').addEventListener('click',()=>{if(mode==='play')flow(settings)});
-function clearKeys(){for(const k in keys)keys[k]=false}
+function clearKeys(){for(const k in keys)keys[k]=false;airJumpReady=false}
 // ================= 모바일 터치 조작 =================
 const IS_MOBILE=matchMedia('(pointer:coarse)').matches;
 const UI=IS_MOBILE?1.25:1;
@@ -390,7 +413,12 @@ try{
 }catch(e){}
 if(IS_MOBILE){document.body.classList.add('mobile');try{if(localStorage.getItem('ssm-swap')==='1')document.body.classList.add('swap')}catch(e){}}
 {
-  const joy=$('joy'),knob=$('knob');let jid=null;
+  const joy=$('joy'),knob=$('knob'),sprint=$('tSprint');let jid=null;
+  sprint.addEventListener('click',()=>{
+    if(mode!=='play'||!canSprint(MAPS[P.map]))return;
+    sprintToggle=!sprintToggle;
+    sprint.setAttribute('aria-pressed',String(sprintToggle));
+  });
   const reset=()=>{jid=null;knob.style.transform='';keys.left=keys.right=keys.up=keys.down=false};
   const mv=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),M=r.width*.38;if(d>M){dx*=M/d;dy*=M/d}
     knob.style.transform=`translate(${dx}px,${dy}px)`;if(mode!=='play')return;const nx=dx/M,ny=dy/M;
@@ -436,7 +464,7 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   c.save();c.lineJoin='round';c.lineCap='round';c.lineWidth=OLW;c.strokeStyle=OL;
   const fs=col=>{if(/^#[0-9a-f]{6}$/i.test(col)){const gr=c.createLinearGradient(cx-18,hy-20,cx+18,by);gr.addColorStop(0,shade(col,24));gr.addColorStop(.55,col);gr.addColorStop(1,shade(col,-21));c.fillStyle=gr}else c.fillStyle=col;c.fill();c.stroke()};
   // 망토 · 배낭 (뒤)
-  if(Wr.includes('cape')){const sw=Math.sin(tk*.09)*1.6+lw*.6,b=-f,cc='#8a6aa0';
+  if(!climb&&Wr.includes('cape')){const sw=Math.sin(tk*.09)*1.6+lw*.6,b=-f,cc='#8a6aa0';
     const bx=cx+b*(19+sw),fx2=cx-b*7;
     c.beginPath();c.moveTo(cx-b*6,by-24);c.quadraticCurveTo(cx+b*9,by-25,cx+b*10,by-20);c.quadraticCurveTo(cx+b*15,by-12,bx,by-2.5);
     c.quadraticCurveTo(cx+b*(11+sw*.5),by+.2,cx+b*4,by-2.4);c.quadraticCurveTo(cx,by-1.2,fx2,by-3.5);c.lineTo(cx-b*6,by-24);c.closePath();
@@ -445,7 +473,7 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
     c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;for(const k of[2,6]){c.beginPath();c.moveTo(cx+b*k,by-22);c.quadraticCurveTo(cx+b*(k+2),by-12,cx+b*(k+1+sw*.4),by-3);c.stroke()}
     c.strokeStyle='#e7c46a';c.lineWidth=.9;c.beginPath();c.moveTo(fx2,by-5.2);c.quadraticCurveTo(cx,by-3,cx+b*4,by-4.9);c.quadraticCurveTo(cx+b*(11+sw*.5),by-1.6,bx-b*1.5,by-4.2);c.stroke();c.restore();
     c.strokeStyle=OL;c.lineWidth=OLW;c.beginPath();c.moveTo(cx+b*10,by-20);c.quadraticCurveTo(cx+b*15,by-12,bx,by-2.5);c.quadraticCurveTo(cx+b*(11+sw*.5),by+.2,cx+b*4,by-2.4);c.quadraticCurveTo(cx,by-1.2,fx2,by-3.5);c.stroke()}
-  if(Wr.includes('pack')){c.beginPath();c.roundRect(cx-f*13-6,by-26,12,15,4);fs('#8a5631');c.beginPath();c.roundRect(cx-f*13-6,by-20,12,4,1);fs('#a8703f')}
+  if(!climb&&Wr.includes('pack')){c.beginPath();c.roundRect(cx-f*13-6,by-26,12,15,4);fs('#8a5631');c.beginPath();c.roundRect(cx-f*13-6,by-20,12,4,1);fs('#a8703f')}
   if(ot===1){c.beginPath();c.ellipse(cx-f*2,by-24,11,5.5,0,0,7);fs(shade(oc,-25))}
   if(hs===1){c.beginPath();c.roundRect(cx-R-3,hy-R+2,2*R+6,R+15,9);fs(hc)}
   if(hs===2){c.beginPath();c.ellipse(cx-f*(R+4),hy+4,6,13,f*.5,0,7);fs(hc);c.beginPath();c.arc(cx-f*(R+1),hy-6,3,0,7);fs('#ff6a8a')}
@@ -470,7 +498,9 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
   // 몸통
   c.beginPath();c.roundRect(cx-9.5,by-23,19,14,6);fs(oc);
   c.save();c.beginPath();c.roundRect(cx-9.5,by-23,19,14,6);c.clip();const sh=c.createLinearGradient(cx-10,by-23,cx+10,by-9);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(1,'rgba(65,40,30,.13)');c.fillStyle=sh;c.fillRect(cx-10,by-23,20,14);c.restore();
-  c.fillStyle=shade(oc,-35);if(ot===1){c.fillRect(cx-5,by-16,10,3);c.strokeStyle=shade(oc,45);c.lineWidth=.85;c.beginPath();c.moveTo(cx-2,by-22);c.lineTo(cx-2.5,by-18);c.moveTo(cx+2,by-22);c.lineTo(cx+2.5,by-18);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW}
+  c.fillStyle=shade(oc,-35);if(climb){
+    if(ot===1){c.beginPath();c.roundRect(cx-8,by-24,16,6,3);fs(shade(oc,-12))}
+  }else if(ot===1){c.fillRect(cx-5,by-16,10,3);c.strokeStyle=shade(oc,45);c.lineWidth=.85;c.beginPath();c.moveTo(cx-2,by-22);c.lineTo(cx-2.5,by-18);c.moveTo(cx+2,by-22);c.lineTo(cx+2.5,by-18);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW}
   else{c.beginPath();c.moveTo(cx-3.5,by-23);c.lineTo(cx,by-19);c.lineTo(cx+3.5,by-23);c.fill()}
   if(Wr.includes('vest')){const vc='#9dbb92',vd=shade(vc,-28);c.save();c.beginPath();c.roundRect(cx-9.5,by-23,19,14,6);c.clip();
     for(const sd of[-1,1]){c.beginPath();c.moveTo(cx+sd*3.2,by-23.5);c.lineTo(cx+sd*10,by-23.5);c.lineTo(cx+sd*10,by-8.5);c.lineTo(cx+sd*.6,by-8.5);c.lineTo(cx+sd*.6,by-15.5);c.closePath();
@@ -480,9 +510,9 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
     c.strokeStyle=vd;c.lineWidth=1;c.beginPath();c.moveTo(cx-3.2,by-23.5);c.lineTo(cx-.6,by-15.5);c.lineTo(cx-.6,by-9);c.moveTo(cx+3.2,by-23.5);c.lineTo(cx+.6,by-15.5);c.lineTo(cx+.6,by-9);c.stroke();
     c.fillStyle='#f6ecd6';for(const yy of[by-14,by-11.8]){c.beginPath();c.arc(cx-2.1,yy+.4,.85,0,7);c.fill()}c.restore();
     c.strokeStyle=OL;c.lineWidth=OLW;c.beginPath();c.roundRect(cx-9.5,by-23,19,14,6);c.stroke()}
-  if(Wr.includes('cape')&&!Wr.includes('scarf')){c.lineWidth=1;for(const sd of[-1,1]){c.beginPath();c.moveTo(cx+sd*7.5,by-22.5);c.quadraticCurveTo(cx+sd*3.5,by-21.2,cx+sd*1.6,by-21.6);c.strokeStyle=shade('#8a6aa0',-10);c.lineWidth=1.6;c.stroke()}
+  if(!climb&&Wr.includes('cape')&&!Wr.includes('scarf')){c.lineWidth=1;for(const sd of[-1,1]){c.beginPath();c.moveTo(cx+sd*7.5,by-22.5);c.quadraticCurveTo(cx+sd*3.5,by-21.2,cx+sd*1.6,by-21.6);c.strokeStyle=shade('#8a6aa0',-10);c.lineWidth=1.6;c.stroke()}
     c.lineWidth=.9;c.strokeStyle=OL;c.beginPath();c.arc(cx,by-21.6,1.9,0,7);c.fillStyle='#e7c46a';c.fill();c.stroke();c.lineWidth=OLW}
-  if(Wr.includes('badge')){c.fillStyle='#ffd23f';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?1.6:3.6;c.lineTo(cx+5+Math.cos(a)*q,by-19+Math.sin(a)*q)}c.closePath();c.fill();c.lineWidth=1;c.stroke();c.lineWidth=OLW}
+  if(!climb&&Wr.includes('badge')){c.fillStyle='#ffd23f';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?1.6:3.6;c.lineTo(cx+5+Math.cos(a)*q,by-19+Math.sin(a)*q)}c.closePath();c.fill();c.lineWidth=1;c.stroke();c.lineWidth=OLW}
   if(bib){ // 긴 옷자락
     const hm=by-bib.hem;c.beginPath();c.moveTo(cx-9.5,by-17);c.lineTo(cx+9.5,by-17);c.lineTo(cx+12.5,hm-1.5);c.quadraticCurveTo(cx,hm+1.5,cx-12.5,hm-1.5);c.closePath();fs(oc);
     c.strokeStyle=shade(oc,-22);c.lineWidth=.8;c.beginPath();c.moveTo(cx-3,by-15);c.lineTo(cx-4.5,hm-1);c.moveTo(cx+3.5,by-15);c.lineTo(cx+5,hm-1);c.stroke();c.strokeStyle=OL;c.lineWidth=OLW;
@@ -493,6 +523,49 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
       c.strokeStyle='#9c8558';c.lineWidth=.7;for(let k=-30;k<30;k+=3.2){c.beginPath();c.moveTo(cx+k,by-26);c.lineTo(cx+k+16,by-4);c.moveTo(cx+k+16,by-26);c.lineTo(cx+k,by-4);c.stroke()}c.restore();
       c.fillStyle='#f0e2b8';for(const[dx,dy]of[[16,-9],[12,-7]]){c.beginPath();c.arc(cx-f*dx,by+dy,1.3,0,7);c.fill()}c.strokeStyle=OL;c.lineWidth=OLW}
   }
+  if(climb){
+    if(Wr.includes('cape')){
+      c.beginPath();c.moveTo(cx-8,by-24);c.quadraticCurveTo(cx-10,by-17,cx-13,by-6);
+      c.quadraticCurveTo(cx,by-2,cx+13,by-6);c.quadraticCurveTo(cx+10,by-17,cx+8,by-24);
+      c.closePath();fs('#8a6aa0');
+    }
+    if(Wr.includes('pack')){
+      c.beginPath();c.roundRect(cx-7,by-23,14,15,4);fs('#8a5631');
+      c.beginPath();c.roundRect(cx-5,by-15,10,4,2);fs('#a8703f');
+    }
+    for(const side of [-1,1]){
+      c.beginPath();c.ellipse(cx+side*15,hy+4,3.1,4.4,0,0,7);fs(sk);
+    }
+    const long=[1,4,5].includes(hs),curly=[3,10,16,17].includes(hs);
+    const rx=hs===17?21:17.5,ry=hs===17?20:16;
+    c.beginPath();
+    if(curly){
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8,b=a+Math.PI/8,mid=(a+b)/2;
+        if(i===0)c.moveTo(cx+rx,hy-2);
+        c.quadraticCurveTo(cx+(rx+2.5)*Math.cos(mid),hy-2+(ry+2.5)*Math.sin(mid),
+          cx+rx*Math.cos(b),hy-2+ry*Math.sin(b));
+      }
+    }else{
+      c.moveTo(cx-17,hy+4);
+      c.bezierCurveTo(cx-21,hy-25,cx+21,hy-25,cx+17,hy+4);
+      if(long){
+        const hem=hy+(hs===1?16:27);
+        c.bezierCurveTo(cx+16,hy+12,cx+20,hem,cx+13,hem);
+        c.quadraticCurveTo(cx,hem+5,cx-13,hem);
+        c.bezierCurveTo(cx-20,hem,cx-16,hy+12,cx-17,hy+4);
+      }else c.bezierCurveTo(cx+12,hy+17,cx-12,hy+17,cx-17,hy+4);
+    }
+    c.closePath();fs(hc);
+    if(hs===2||hs===6){
+      const tailY=hs===6?hy-17:hy+8;
+      c.beginPath();c.ellipse(cx,tailY,7,hs===6?6:13,-step*.12,0,7);fs(hc);
+      c.beginPath();c.ellipse(cx,tailY+(hs===6?4:-7),3.6,1.8,0,0,7);fs('#d8a9b5');
+    }
+    c.strokeStyle='rgba(255,244,228,.28)';c.lineWidth=1.3;c.beginPath();
+    c.moveTo(cx-10,hy-8);c.quadraticCurveTo(cx-2,hy-16,cx+7,hy-12);c.stroke();
+    c.strokeStyle=OL;c.lineWidth=OLW;
+  }else{
   // 머리
   c.beginPath();c.ellipse(cx,hy,R,R*.91,0,0,7);fs(sk);
   if(hs===99){ // 바울: 대머리 + 옆머리
@@ -596,6 +669,7 @@ function drawChar(c,cx,by,lk,f,walk,o={}){
     c.quadraticCurveTo(cx+R-4,hy+10,ex+4.5,hy+12);c.quadraticCurveTo(ex,hy+13.5,ex-4.5,hy+12);c.quadraticCurveTo(cx-R+4,hy+10,cx-R+3.5,hy-.5);c.closePath();fs(bc);
     c.strokeStyle=shade(bc,-25);c.lineWidth=.7;for(const dx of[-6,-2,2,6]){c.beginPath();c.moveTo(ex+dx,hy+14);c.lineTo(ex+dx*1.1,hy+R+L2-3);c.stroke()}
     c.strokeStyle=OL;c.lineWidth=1;for(const sd of[-1,1]){c.beginPath();c.ellipse(ex+sd*2.7,hy+6.9,3,1.4,-sd*.25,0,7);c.fillStyle=bc;c.fill();c.stroke()}c.lineWidth=OLW}
+  }
   if(Wr.includes('scarf')){const sc='#e7a94f',st='#fbf1dc',tx=cx+f*3.5;c.lineWidth=1.1;
     c.beginPath();c.roundRect(tx-2.3,by-19.5,4.6,9,1.6);fs(sc);c.fillStyle=st;c.fillRect(tx-2.3,by-15.6,4.6,1.1);c.fillRect(tx-2.3,by-13.3,4.6,1.1);
     c.strokeStyle=shade(sc,-30);c.lineWidth=.7;for(const dx of[-1.6,-.5,.6,1.7]){c.beginPath();c.moveTo(tx+dx,by-10.5);c.lineTo(tx+dx,by-9);c.stroke()}
@@ -1739,11 +1813,16 @@ async function inventory(){
       const A=C().armor;
       body=`<div class="list"><div class="li">${esc(t('nameL'))}<span>${esc(name)}</span></div><div class="li">${esc(t('rankL'))}<span>${esc(rankLabel())}</span></div><div class="li">${esc(t('levelL'))}<span>Lv.${P.lv} · EXP ${P.exp}/${P.next}</span></div>
        <div class="li">${esc(t('atkDef'))}<span>${10+P.lv*3+stat('atk')+swordBonus()} · ${stat('def')+Math.floor(P.lv/2)}</span></div><div class="li">${esc(t('starsL'))}<span>${P.stars}</span></div></div>
+       <p class="who" style="margin-top:10px">${esc(dL('하늘기도정원 보상','Sky Garden rewards'))}</p>
+       <div class="list"><div class="li">${esc(dL('빠르게 달리기','Sprint'))}<span>${esc(skySkillUnlocked(SKY_SPRINT_FLOOR)?IS_MOBILE?dL('정원 밖에서 달리기 버튼','Tap Run outside the garden'):dL('정원 밖에서 Shift 누르기','Hold Shift outside the garden'):dL('15층에서 해금','Unlocks on Floor 15'))}</span></div>
+       <div class="li">${esc(dL('이중 점프','Double jump'))}<span>${esc(skySkillUnlocked(SKY_DOUBLE_JUMP_FLOOR)?dL('공중에서 한 번 더 점프','Press jump again in mid-air'):dL('20층에서 해금','Unlocks on Floor 20'))}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('armorTitle'))}</p><div class="list">${ARMOR.map(a=>`<div class="li"><div class="itemName">${itemIcon(a.id)}${esc(A[a.id])}</div><span class="${P.armor.includes(a.id)?'ok':''}">${esc(P.armor.includes(a.id)?t('equipped'):a.lv?'Lv.'+a.lv:t('bossDrop'))}</span></div>`).join('')}<div class="li"><div class="itemName">${itemIcon('sword')}${esc(A.sword)}</div><span class="ok">${esc(t('equipped'))}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><p class="ref">${esc(dL(`화살 ${P.arrowAmmo}발 · 열매 종류 ${P.arrowSet.length}/9 · V로 쏘기`,`Arrows: ${P.arrowAmmo} · Fruit types: ${P.arrowSet.length}/9 · V to shoot`))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
     }else{
       const row=(n,v,ok)=>`<div class="li">${esc(n)}<span class="${ok?'ok':''}">${esc(v)}</span></div>`;
-      body=`<div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${row(dL('파송한 순원','Disciples sent'),t('peopleN',P.conv.filter(c=>c.sent).length),P.conv.some(c=>c.sent))}${row(dL('푸르고 푸른 그리스도의 계절 캠퍼스','Green, green Season-of-Christ campuses'),String(Object.keys(P.bloom||{}).length),Object.keys(P.bloom||{}).length>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
+      const stage=journeyStage();
+      body=`<p class="who">${esc(dL('제자의 여정','Discipleship journey'))}</p><div class="list">${journeyStages().map((label,i)=>row(label,i<stage?t('done'):i===stage?dL('진행 중','In progress'):dL('예정','Upcoming'),i<=stage)).join('')}</div>
+      <p class="ref">${esc(goal())}</p><div class="list">${row(t('stAccept'),P.rank>=1?t('done'):t('notYet'),P.rank>=1)}${row(t('stMy'),`${P.my}/6`,P.my>=6)}${row(t('ltcName'),`${P.nltc}/${C().nltc.length} · ${t('practiceShort')} ${Math.min(P.evk.length,EV_NEED)}/${EV_NEED}`,P.rank>=2)}${row('MDT',`${P.mdt}/${C().mdt.length}`,P.mdt>=C().mdt.length)}${row(t('reqPledge'),P.pledge?t('done'):t('notYet'),P.pledge)}${row(t('stPMD'),P.rank>=3?t('passedI'):t('notYet'),P.rank>=3)}${row(t('stMD'),P.rank>=4?t('appointed'):t('convN',P.conv.length),P.rank>=4)}${row(t('stFuDone'),t('peopleN',fuDone()),fuDone()>0)}${row(t('wpStVerse'),`${versesMastered()}/${(C().verses||[]).length}`,versesMastered()>0)}${row(dL('영적 3세대','Third generation'),t('peopleN',P.g3|0),(P.g3|0)>0)}${row(dL('파송한 순원','Disciples sent'),t('peopleN',P.conv.filter(c=>c.sent).length),P.conv.some(c=>c.sent))}${row(dL('푸르고 푸른 그리스도의 계절 캠퍼스','Green, green Season-of-Christ campuses'),String(Object.keys(P.bloom||{}).length),Object.keys(P.bloom||{}).length>0)}${P.rank>=5?row(dL('영적 4세대','Four spiritual generations'),P.fourGenerations?t('done'):dL('대표간사와 대화','Talk to the staff leader'),P.fourGenerations):''}</div><p class="who" style="margin-top:10px">${esc(dL('하늘기도정원 보상','Sky Garden rewards'))}</p><div class="list">${skyRewards().map(([floor,reward,earned])=>row(dL(`${floor}층 · ${reward}`,`Floor ${floor} · ${reward}`),t(earned?'done':'notYet'),earned)).join('')}</div>${P.mdWho&&P.mdWho.length?`<div class="card"><b>${esc(t('idTitle'))}</b><p>${esc(idSentence(P.mdWho))}</p></div>`:''}`;
     }
     $('dlgP').innerHTML=`<div class="sp"><h2>${esc(t('bag'))}</h2><div class="langs">${['ko','en'].map(l=>`<button class="btn sm ${l===lang?'main':''}" data-l="${l}">${l==='ko'?'한국어':'English'}</button>`).join('')}</div></div><div class="row tabs">${tabs.map(([k,l])=>`<button class="btn ${k===tab?'main':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${body}<div class="row"><button class="btn main" id="iX">${esc(t('close'))}</button></div>`;
     const wp=$('wPv');if(wp){const x=wp.getContext('2d');x.save();x.scale(2,2);drawChar(x,30,66,look,1,0,{wear:P.wear});x.restore()}
@@ -1861,8 +1940,24 @@ function gateCheck(gt){
   if(gt==='home')return P.rank>=4?null:dL('🏠 순장(MD)이 되면 대표간사에게 집 열쇠를 받아요','🏠 You receive your house key from the staff leader when you become an MD');
   return null;
 }
+function journeyStages(){
+  return [dL('팔로우업 순모임','Follow-up'),dL('LTC','NLTC'),'MDT','MD','ML',dL('평생순장','Lifelong MD')];
+}
+function journeyStage(){
+  if(P.path)return 6;
+  if(P.rank>=5)return 5;
+  if(P.rank>=4)return 4;
+  if(P.rank>=3||(P.rank===2&&P.mdt>=C().mdt.length&&!(P.ap?.t==='mdt'&&apOn())))return 3;
+  if(P.rank>=2)return 2;
+  if(P.my>=6&&!(P.ap&&!P.ap.t&&apOn()))return 1;
+  return 0;
+}
 function goal(){
   if(admin)return adminText("관리자 점검 모드 · N 키로 맵 이동","Test mode · N to travel");
+  if(isPrayerRetreat(P.map)){
+    const next=skyRewards().find(([, ,earned])=>!earned);
+    if(next){const [floor,reward]=next;return dL(`하늘기도정원 다음 보상 · ${floor}층 · ${reward}`,`Sky Garden next reward · Floor ${floor} · ${reward}`);}
+  }
   if(P.rank<1)return t('gAccept');
   if(apOn())return apLine();
   if(P.my<6)return P.lv<myReq(P.my)?t('gMyGrow',myReq(P.my),P.my+1):t('gMyFu',P.my+1,C().fu[P.my].t);
@@ -1873,10 +1968,21 @@ function goal(){
     if(P.lv<5)return t('gShareGrow');
     if(P.map==='town'||P.map==='field')return t('gGoSunjang');
     if(P.mdt<C().mdt.length)return t('gMDT',P.mdt,C().mdt.length);
+    if(P.lv<12)return dL('Lv.12에 도달하면 폴 대표간사에게 인터뷰를 받아요.','Reach Lv.12 for your interview with Paul.');
     return t('gStaff');
   }
   if(P.rank<4)return t('gGetConv');
-  if(P.rank===4&&P.conv.some(c=>(c.coach||0)>=3))return dL('대표간사를 만나 리더십 순장으로 성장하세요','Meet the staff leader to become a leadership MD');
+  if(P.rank===4){
+    const coached=P.conv.some(c=>(c.coach||0)>=3);
+    if(coached)return P.lv<18?dL('Lv.18에 도달하면 폴 대표간사를 만나요.','Reach Lv.18, then meet Paul.'):
+      dL('폴 대표간사를 만나 리더십 순장으로 헌신해요.','Meet Paul to commit as a leadership MD.');
+    const disciple=P.conv.find(c=>c.fu>=6);
+    if(disciple)return togetherDone(disciple)?dL(`${npcName(disciple.k)}와 코칭 3회를 마쳐요.`,`Complete three coaching sessions with ${npcName(disciple.k)}.`):
+      dL('순원과 함께 기도·말씀·전도 실습을 마쳐 코칭을 열어요.','Finish praying, practising Scripture and sharing together to unlock coaching.');
+    return dL('순원 한 명과 팔로우업 순모임 6과를 마쳐요.','Complete all six follow-up sessions with one disciple.');
+  }
+  if(!P.path)return P.lv<LIFE_LV?dL(`Lv.${LIFE_LV}에 도달하면 평생순장 파송이 열려요.`,`Reach Lv.${LIFE_LV} to unlock lifelong MD commissioning.`):
+    dL('폴 대표간사를 만나 평생순장 파송을 받아요.','Meet Paul for your lifelong MD commissioning.');
   const due=P.conv.find(c=>c.fu<6&&now()-c.t>FU_WAIT);
   if(due)return t('gFu',npcName(due.k),C().fu[due.fu].t);
   const base=MAPS[P.map].town||P.map,camp=WORLD.some(ct=>ct.cs.some(co=>co.camps.some(y=>y.map===base)));
@@ -2013,7 +2119,7 @@ function enterMap(id,fromId){
   if(MAPS[id]?.climb){
     if(MAPS[fromId]?.bg==='sky'&&!MAPS[fromId].climb)skyClimbOrigin=fromId;
     MAPS[id].portals[0].to=skyClimbOrigin;
-    skyClimbStarted=false;
+    skyClimbStarted=false;skyGroundJump=false;
     if(!admin&&!adminBuild)P.skyClimbBest=Math.max(previousBest,MAPS[id].climb);
   }
   if(oldFloor>1&&P.map!==id)delete MAPS[P.map];
@@ -2024,13 +2130,21 @@ function enterMap(id,fromId){
   if(id==='sky'&&fromId&&MAPS[fromId])MAPS.sky.portals[0].to=fromId;
   P.map=id;const m=MAPS[id];mobs=[];drops=[];fx=[];arrows=[];
   const back=!m.climb&&fromId&&m.portals.find(p=>p.to===fromId||(/^home_/.test(fromId)&&p.to==='myhome'));
-  P.x=back?back.x-15:m.spawn;P.y=(back&&back.y||GROUND)-P.h;P.vx=P.vy=0;P.rope=null;camX=Math.max(0,Math.min(m.w-W,P.x-W/2));
+  P.x=back?back.x-15:m.spawn;P.y=(back&&back.y||GROUND)-P.h;P.vx=P.vy=0;P.rope=null;airJumpReady=false;keys.jumpP=false;camX=Math.max(0,Math.min(m.w-W,P.x-W/2));
   wasHost=true;
   if(!(room&&others.some(p=>p.m===id&&p.peer<myPeer)))for(let i=0;i<m.n;i++){const o=mkMob(m.mobs[i%m.mobs.length],m.lvl);placeMob(o);mobs.push(o)}
   bossT=m.boss?600:0;msg=mapName(id)+' · '+t(m.safe?'town':'field')+(m.safe?'':' '+diffStars(m.lvl||0));msgT=120;
   if(isPrayerRetreat(id)&&!m.climb&&!oldFloor)skyArrive(fromId===m.portals[0].to?fromId:null);
   if(window.NET&&NET.signedIn&&!admin)NET.setOnline({n:name,m:m.dungeon?'field2':id});save();pushPresence(true);
   watchSkyRanks(id);
+  if(previousBest<SKY_DOUBLE_JUMP_FLOOR&&skySkillUnlocked(SKY_DOUBLE_JUMP_FLOOR)){
+    msg=dL('이중 점프 해금! 공중에서 점프를 한 번 더 눌러요.','Double jump unlocked! Press jump again in mid-air.');
+    msgT=280;
+  }else if(previousBest<SKY_SPRINT_FLOOR&&skySkillUnlocked(SKY_SPRINT_FLOOR)){
+    msg=IS_MOBILE?dL('빠르게 달리기 해금! 정원 밖에서 달리기 버튼을 눌러요.','Sprint unlocked! Tap Run outside the garden.'):
+      dL('빠르게 달리기 해금! 정원 밖에서 Shift를 누른 채 이동해요.','Sprint unlocked! Hold Shift to run outside the garden.');
+    msgT=280;
+  }
   if(P.skyClimbBest>previousBest&&window.NET?.signedIn&&!admin&&!adminBuild)NET.flushRank();
   if(id==='sunjang')maybeInvite();
   if(/^home_/.test(id)&&m.home&&m.home.own){publishHome();if(!P.homeSeen){P.homeSeen=1;msg=dL('🏠 내 집에 오신 걸 환영해요! 왼쪽 ✏ 꾸미기에서 꾸며 보세요','🏠 Welcome home! Decorate with ✏ on the left');msgT=240}}
@@ -2719,21 +2833,28 @@ function update(){
         }else if(m.climb<Number.MAX_SAFE_INTEGER)enterMap(skyClimbMap(m.climb+1),P.map);
       }else if(po.to==='world')flow(worldMap,P.map);else if(po.ride)startTrip(po.ride,po.to,P.map);else enterMap(po.to,P.map);return}
   }
-  const spd=((P.onG?4:3.6)+stat('spd'))*(job('arts')?1.1:1);
+  const sprinting=canSprint(m)&&(IS_MOBILE?sprintToggle:keys.sprintLeft||keys.sprintRight);
+  const spd=((P.onG?4:3.6)+stat('spd'))*(job('arts')?1.1:1)*(sprinting?1.3:1);
   if(P.rope){P.vx=0;P.vy=0;if(keys.up)P.y-=3;if(keys.down)P.y+=3;
     if(P.y+P.h<P.rope.top){P.y=P.rope.top-P.h;P.rope=null;P.onG=true}
     else if(P.y+P.h>P.rope.bot){P.y=P.rope.bot-P.h;P.rope=null}
     else if(keys.jump&&(keys.left||keys.right)){P.rope=null;P.vy=-8;P.vx=keys.left?-4:4;P.face=keys.left?-1:1}
   }else{
     if(P.atkT<=0||!P.onG){if(keys.left){P.vx=-spd;P.face=-1}else if(keys.right){P.vx=spd;P.face=1}else P.vx*=P.onG?.6:.95}else P.vx*=.5;
-    if(keys.down&&keys.jump&&P.onG&&P.y+P.h<GROUND){P.y+=10;P.onG=false;keys.jump=false}
-    else if(keys.jump&&P.onG){P.vy=-12.5;P.onG=false}
+    if(keys.down&&keys.jump&&P.onG&&P.y+P.h<GROUND){P.y+=10;P.onG=false;keys.jump=airJumpReady=false}
+    else if(keys.jump&&P.onG){
+      skyGroundJump=!!m.climb&&P.y+P.h>=GROUND;
+      P.vy=-12.5;P.onG=false;airJumpReady=true;
+    }else if(keys.jumpP&&airJumpReady&&skySkillUnlocked(SKY_DOUBLE_JUMP_FLOOR)){
+      P.vy=-11.5;airJumpReady=false;skyGroundJump=false;
+    }
     if(keys.up||keys.down){for(const r of m.ropes){
-      if(Math.abs(P.x+P.w/2-r.x)<16&&((keys.up&&P.y+P.h>r.top+6&&P.y+P.h<=r.bot+2)||(keys.down&&P.onG&&Math.abs(P.y+P.h-r.top)<6))){P.rope=r;P.x=r.x-P.w/2;if(keys.down)P.y+=8;break}}}
+      if(Math.abs(P.x+P.w/2-r.x)<16&&((keys.up&&P.y+P.h>r.top+6&&P.y+P.h<=r.bot+2)||(keys.down&&P.onG&&Math.abs(P.y+P.h-r.top)<6))){P.rope=r;airJumpReady=false;skyGroundJump=false;P.x=r.x-P.w/2;if(keys.down)P.y+=8;break}}}
     P.vy=Math.min(14,P.vy+.6);const pb=P.y+P.h;P.x+=P.vx;P.y+=P.vy;P.onG=false;
     if(P.vy>=0){if(P.y+P.h>=GROUND){P.y=GROUND-P.h;P.vy=0;P.onG=true}
-      for(const p of m.plats)if(P.x+P.w>p.x+4&&P.x<p.x+p.w-4&&pb<=p.y+1&&P.y+P.h>=p.y){P.y=p.y-P.h;P.vy=0;P.onG=true}}
+      for(const p of m.plats)if((!m.climb||!skyGroundJump||p===m.plats[0])&&P.x+P.w>p.x+4&&P.x<p.x+p.w-4&&pb<=p.y+1&&P.y+P.h>=p.y){P.y=p.y-P.h;P.vy=0;P.onG=true}}
   }
+  if(P.onG)airJumpReady=false;
   P.x=Math.max(0,Math.min(m.w-P.w,P.x));
   if(m.climb){
     if(skyClimbStarted&&P.onG&&P.y+P.h>=GROUND){
@@ -2761,7 +2882,7 @@ function update(){
   if(keys.prayP&&P.prayCD<=0){const pc=job('pastor')?10:15;if(P.mp>=pc){P.mp-=pc;P.prayCD=job('pastor')?150:240;apTick('pray');const h=Math.round(P.mhp*(job('care')?.6:.4));P.hp=Math.min(P.mhp,P.hp+h);fx.push({x:P.x+15,y:P.y-12,txt:'+'+h,heal:1,life:60});fx.push({ring:1,pray:1,x:P.x+15,y:P.y+24,life:40})}
     else fx.push({x:P.x+15,y:P.y-12,txt:t('noMP'),life:40,info:1})}
   updateArrows(m,atkB);
-  keys.upP=keys.skillP=keys.prayP=keys.atkP=keys.arrowP=false;
+  keys.upP=keys.jumpP=keys.skillP=keys.prayP=keys.atkP=keys.arrowP=false;
   if(apOn()&&apD().kind==='explore'&&FIELD_CFG[P.map]&&P.x>MAPS[P.map].w-260)apTick('explore');
   if(skillLearnPending&&mode==='play'){skillLearnPending=false;flow(skillLearn)}
   if(tk%30===0)syncSkillLock();
@@ -3690,19 +3811,22 @@ function hud(){
   drawBgmIcon();
   if(isPrayerRetreat(P.map)&&stopSkyRanks)drawSkyRanks();
   // 퀘스트 알리미
-  const qx=W-292,qw=280,gl=wrap(goal(),qw-20,3,13*UI),qh=46+gl.length*17*UI+12;
+  const qx=W-292,qw=280,gl=wrap(goal(),qw-20,3,13*UI),qh=38+gl.length*17*UI;
+  const stage=journeyStage(),questTitle=isPrayerRetreat(P.map)?dL('하늘기도정원','Sky Garden'):
+    journeyStages()[Math.min(stage,5)];
+  const questHeading=`${t('qHelper')} · ${questTitle}`;
   const questFriend=!admin&&nextLessonFriend();
   QMIN.guideY=0;
   if(QMIN.on){ // 접힌 알리미: 제목 한 줄만
     g.fillStyle='rgba(95,81,70,.72)';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,qx,12,qw,28,8);g.fill();g.stroke();
-    g.fillStyle='#ffe0a0';g.textAlign='left';g.font='13px Jua, sans-serif';g.fillText('▸ '+t('qHelper'),qx+10,31);
+    g.fillStyle='#ffe0a0';g.textAlign='left';g.font='13px Jua, sans-serif';fitText('▸ '+questHeading,qx+10,31,qw-112,13);
     g.textAlign='right';g.fillStyle='#e5d9bf';g.font='11px Jua, sans-serif';g.fillText(dL('눌러서 펼치기','Tap to open'),qx+qw-10,31);g.textAlign='left';QMIN.h=28;
   }else{QMIN.h=30;
   g.fillStyle='rgba(95,81,70,.84)';g.strokeStyle='#bfa78f';g.lineWidth=1.5;rr(g,qx,12,qw,qh+22+(questFriend?27:0),8);g.fill();g.stroke();
-  g.fillStyle='#ffe0a0';g.textAlign='left';g.font='13px Jua, sans-serif';g.fillText('▾ '+t('qHelper'),qx+10,30);
+  g.fillStyle='#ffe0a0';g.textAlign='left';g.font='13px Jua, sans-serif';fitText('▾ '+questHeading,qx+10,30,qw-70,13);
   g.textAlign='right';g.fillStyle='#e5d9bf';g.font='11px Jua, sans-serif';g.fillText(dL('접기','Hide'),qx+qw-10,30);g.textAlign='left';
   g.fillStyle='#fff';gl.forEach((l,i)=>{g.font=(13*UI)+'px Jua, sans-serif';g.fillText(l,qx+10,50+i*17*UI)});
-  g.fillStyle='#e5d9bf';const here=others.filter(p=>p.m===P.map).length;wrap(t('hudLine',P.conv.length,fuDone(),P.nltc,C().nltc.length,P.mdt,C().mdt.length,P.fruits.length)+' · '+(room?t('withN',here):t('solo')),qw-20,2,11).forEach((l,i)=>{g.font='11px Jua, sans-serif';g.fillText(l,qx+10,qh-2+i*14)});
+
   if(questFriend){
     QMIN.guideY=qh+25;
     g.fillStyle='#f4dfb6';rr(g,qx+10,QMIN.guideY,qw-20,24,6);g.fill();
@@ -3820,6 +3944,12 @@ document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='
   if(mode==='trip'){navRefresh();drawTrip();requestAnimationFrame(loop);return}
   if(mode==='play')update();bg();world();hud();navRefresh();
   if(IS_MOBILE){
+    const sprint=$('tSprint');
+    sprint.hidden=mode!=='play'||!canSprint(MAPS[P.map]);
+    if(!sprint.hidden){
+      sprint.textContent=dL('달리기','Run');
+      sprint.setAttribute('aria-pressed',String(sprintToggle));
+    }
     const arrow=$('tArrow');
     arrow.hidden=mode!=='play'||MAPS[P.map].safe||P.arrowAmmo<=0;
     if(!arrow.hidden){arrow.textContent='➶ '+P.arrowAmmo;arrow.setAttribute('aria-label',dL(`화살 ${P.arrowAmmo}발 쏘기`,`Shoot arrow · ${P.arrowAmmo} left`));}
