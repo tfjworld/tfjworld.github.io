@@ -265,7 +265,7 @@ const SKY_STEP_LAYOUTS=[
 function skyCourseScale(floor){
   return 1+4*(Math.min(40,floor)-1)/39;
 }
-let skyClimbOrigin='sky',skyClimbStarted=false,skyGroundJump=false;
+let skyClimbOrigin='sky',skyClimbStarted=false,skyGroundJump=false,skyRunFruitFloor=0;
 function skyClimbMap(floor){
   const id='sc'+floor;
   if(MAPS[id])return id;
@@ -372,7 +372,7 @@ function countShare(key){if(!P.evk.includes(key)){P.evk.push(key);if(lessonFrien
 const SKY_SPRINT_FLOOR=15,SKY_DOUBLE_JUMP_FLOOR=20;
 let sprintToggle=false,airJumpReady=false;
 const skySkillUnlocked=floor=>P.skyClimbBest>=floor;
-const canSprint=m=>!m.climb&&skySkillUnlocked(SKY_SPRINT_FLOOR);
+const canSprint=()=>skySkillUnlocked(SKY_SPRINT_FLOOR);
 function skyRewards(){
   return [
     [9,dL('열매 9종 · 화살 100발','Nine fruits · 100 arrows'),P.skyClimbFruitFloor>=9],
@@ -416,7 +416,7 @@ if(IS_MOBILE){document.body.classList.add('mobile');try{if(localStorage.getItem(
 {
   const joy=$('joy'),knob=$('knob'),sprint=$('tSprint');let jid=null;
   sprint.addEventListener('click',()=>{
-    if(mode!=='play'||!canSprint(MAPS[P.map]))return;
+    if(mode!=='play'||!canSprint())return;
     sprintToggle=!sprintToggle;
     sprint.setAttribute('aria-pressed',String(sprintToggle));
   });
@@ -1815,7 +1815,7 @@ async function inventory(){
       body=`<div class="list"><div class="li">${esc(t('nameL'))}<span>${esc(name)}</span></div><div class="li">${esc(t('rankL'))}<span>${esc(rankLabel())}</span></div><div class="li">${esc(t('levelL'))}<span>Lv.${P.lv} · EXP ${P.exp}/${P.next}</span></div>
        <div class="li">${esc(t('atkDef'))}<span>${10+P.lv*3+stat('atk')+swordBonus()} · ${stat('def')+Math.floor(P.lv/2)}</span></div><div class="li">${esc(t('starsL'))}<span>${P.stars}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(dL('하늘기도정원 보상','Sky Garden rewards'))}</p>
-       <div class="list"><div class="li">${esc(dL('빠르게 달리기','Sprint'))}<span>${esc(skySkillUnlocked(SKY_SPRINT_FLOOR)?IS_MOBILE?dL('정원 밖에서 달리기 버튼','Tap Run outside the garden'):dL('정원 밖에서 Shift 누르기','Hold Shift outside the garden'):dL('15층에서 해금','Unlocks on Floor 15'))}</span></div>
+       <div class="list"><div class="li">${esc(dL('빠르게 달리기','Sprint'))}<span>${esc(skySkillUnlocked(SKY_SPRINT_FLOOR)?IS_MOBILE?dL('달리기 버튼','Tap Run'):dL('Shift 누르기','Hold Shift'):dL('15층에서 해금','Unlocks on Floor 15'))}</span></div>
        <div class="li">${esc(dL('이중 점프','Double jump'))}<span>${esc(skySkillUnlocked(SKY_DOUBLE_JUMP_FLOOR)?dL('공중에서 한 번 더 점프','Press jump again in mid-air'):dL('20층에서 해금','Unlocks on Floor 20'))}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('armorTitle'))}</p><div class="list">${ARMOR.map(a=>`<div class="li"><div class="itemName">${itemIcon(a.id)}${esc(A[a.id])}</div><span class="${P.armor.includes(a.id)?'ok':''}">${esc(P.armor.includes(a.id)?t('equipped'):a.lv?'Lv.'+a.lv:t('bossDrop'))}</span></div>`).join('')}<div class="li"><div class="itemName">${itemIcon('sword')}${esc(A.sword)}</div><span class="ok">${esc(t('equipped'))}</span></div></div>
        <p class="who" style="margin-top:10px">${esc(t('fruitTitle',P.fruits.length))}</p><p class="ref">${esc(dL(`화살 ${P.arrowAmmo}발 · 열매 종류 ${P.arrowSet.length}/9 · V로 쏘기`,`Arrows: ${P.arrowAmmo} · Fruit types: ${P.arrowSet.length}/9 · V to shoot`))}</p><div class="chips">${C().fruits.map((f,i)=>`<span class="${P.fruits.includes(i)?'on':''}">${esc(f)}</span>`).join('')}</div>`;
@@ -2121,6 +2121,7 @@ function enterMap(id,fromId){
     if(MAPS[fromId]?.bg==='sky'&&!MAPS[fromId].climb)skyClimbOrigin=fromId;
     MAPS[id].portals[0].to=skyClimbOrigin;
     skyClimbStarted=false;skyGroundJump=false;
+    if(id===SKY_CLIMB_START)skyRunFruitFloor=0;
     if(!admin&&!adminBuild)P.skyClimbBest=Math.max(previousBest,MAPS[id].climb);
   }
   if(oldFloor>1&&P.map!==id)delete MAPS[P.map];
@@ -2142,8 +2143,8 @@ function enterMap(id,fromId){
     msg=dL('이중 점프 해금! 공중에서 점프를 한 번 더 눌러요.','Double jump unlocked! Press jump again in mid-air.');
     msgT=280;
   }else if(previousBest<SKY_SPRINT_FLOOR&&skySkillUnlocked(SKY_SPRINT_FLOOR)){
-    msg=IS_MOBILE?dL('빠르게 달리기 해금! 정원 밖에서 달리기 버튼을 눌러요.','Sprint unlocked! Tap Run outside the garden.'):
-      dL('빠르게 달리기 해금! 정원 밖에서 Shift를 누른 채 이동해요.','Sprint unlocked! Hold Shift to run outside the garden.');
+    msg=IS_MOBILE?dL('빠르게 달리기 해금! 달리기 버튼을 눌러요.','Sprint unlocked! Tap Run.'):
+      dL('빠르게 달리기 해금! Shift를 누른 채 이동해요.','Sprint unlocked! Hold Shift to run.');
     msgT=280;
   }
   if(P.skyClimbBest>previousBest&&window.NET?.signedIn&&!admin&&!adminBuild)NET.flushRank();
@@ -2829,12 +2830,12 @@ function update(){
     const po=m.portals.find(atPortal);
     if(po){keys.upP=false;const bad=gateCheck(po.gate);
       if(bad){msg=bad;msgT=200}else if(po.nextClimb){
-        if(m.climb>(P.skyClimbFruitFloor||0)){
+        if(m.climb>skyRunFruitFloor){
           msg=dL('이 층의 열매를 먼저 찾아보세요.','Find this floor’s fruit first.');msgT=120;
         }else if(m.climb<Number.MAX_SAFE_INTEGER)enterMap(skyClimbMap(m.climb+1),P.map);
       }else if(po.to==='world')flow(worldMap,P.map);else if(po.ride)startTrip(po.ride,po.to,P.map);else enterMap(po.to,P.map);return}
   }
-  const sprinting=canSprint(m)&&(IS_MOBILE?sprintToggle:keys.sprintLeft||keys.sprintRight);
+  const sprinting=canSprint()&&(IS_MOBILE?sprintToggle:keys.sprintLeft||keys.sprintRight);
   const spd=((P.onG?4:3.6)+stat('spd'))*(job('arts')?1.1:1)*(sprinting?1.3:1);
   if(P.rope){P.vx=0;P.vy=0;if(keys.up)P.y-=3;if(keys.down)P.y+=3;
     if(P.y+P.h<P.rope.top){P.y=P.rope.top-P.h;P.rope=null;P.onG=true}
@@ -2863,8 +2864,9 @@ function update(){
       msg=dL('1층으로 돌아왔어요. 다시 도전해요!','Back on floor 1. Try again!');msgT=180;return;
     }
     if(P.onG&&P.y+P.h<GROUND)skyClimbStarted=true;
-    if(m.climb>(P.skyClimbFruitFloor||0)&&near(m.fruit.x,27)&&Math.abs(P.y+P.h/2-m.fruit.y)<28){
-      P.skyClimbFruitFloor=m.climb;
+    if(m.climb>skyRunFruitFloor&&near(m.fruit.x,27)&&Math.abs(P.y+P.h/2-m.fruit.y)<28){
+      skyRunFruitFloor=m.climb;
+      P.skyClimbFruitFloor=Math.max(P.skyClimbFruitFloor||0,m.climb);
       msg=dL(`성령의 열매 ‘${C().fruits[m.fruit.type]}’를 받았어요!`,`Fruit of the Spirit collected: ${C().fruits[m.fruit.type]}`);
       msgT=160;
       collectFruit(m.fruit.type);save();
@@ -3686,7 +3688,7 @@ function world(){
     for(let y=r.top+7;y<r.bot;y+=11){g.moveTo(r.x-8,y);g.lineTo(r.x+8,y);}
     g.stroke();
   }
-  if(m.climb&&m.climb>(P.skyClimbFruitFloor||0)){
+  if(m.climb&&m.climb>skyRunFruitFloor){
     const {x,y,type}=m.fruit,dy=Math.sin(tk*.06)*3;
     cozyEllipse(g,x,y+dy,12,11,['#df8980','#ddb667','#a9bb87'][type%3]);
     cozyEllipse(g,x+5,y-8+dy,5,2,'#719669');
@@ -3964,7 +3966,7 @@ document.body.classList.toggle('playing',mode==='play');if(pendingTrip&&mode==='
   bg();world();hud();navRefresh();
   if(IS_MOBILE){
     const sprint=$('tSprint');
-    sprint.hidden=mode!=='play'||!canSprint(MAPS[P.map]);
+    sprint.hidden=mode!=='play'||!canSprint();
     if(!sprint.hidden){
       sprint.textContent=dL('달리기','Run');
       sprint.setAttribute('aria-pressed',String(sprintToggle));
